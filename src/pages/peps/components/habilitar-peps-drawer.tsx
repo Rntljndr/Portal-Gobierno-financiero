@@ -47,7 +47,7 @@ export function HabilitarPepsDrawer({ open, onClose, onApplied }: HabilitarPepsD
       <MultiSelect placeholder="Selecciona los PEPs N7" options={PEP_N7_OPCIONES} values={selected} onChange={setSelected} />
       <p className="mt-2.5 text-[12px] leading-relaxed text-muted-foreground">
         Se listan todos los PEP N7. La línea se crea en 0 en el ejercicio en planificación y el 100% se reparte entre los PEP N7 habilitados
-        de un mismo PEP N4. Los que ya tengan presupuesto, o cuyo PEP N4 ya lo tenga, se informan sin cambios.
+        de un mismo PEP N4. Los que ya tengan plan, o cuyo PEP N4 ya lo tenga, se informan sin cambios.
       </p>
     </Drawer>
   )

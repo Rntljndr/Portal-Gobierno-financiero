@@ -26,7 +26,7 @@ export function ForecastN7DetalleDatosCard({ round, n4, n7, identidad }: Forecas
     <div className="mx-8 mb-5 rounded-xl border border-border bg-white">
       <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full items-center justify-between p-[16px_20px] text-left">
         <span className="text-[15px] font-bold text-primary">Datos del PEP N7</span>
-        <Icon name={open ? 'chevron_up' : 'chevron_down'} size={16} color="#0047B0" />
+        <Icon name={open ? 'chevron_up' : 'chevron_down'} size={16} color="var(--color-primary)" />
       </button>
 
       {open && (

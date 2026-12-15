@@ -2,19 +2,17 @@ import { useMemo } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { Breadcrumb, BulkUploadDrawer, EmptyState, Toast, VolverBar } from '@/shared/ui'
 import type { PreliminarRow } from '@/data/preliminares'
-import { useRole } from '@/shared/context/use-role'
 import { useComparisonsState } from '@/pages/reales/lib/use-comparisons-state'
 import { usePreliminaresStore } from './lib/use-preliminares-store'
 import { usePrelimToolbar } from './lib/use-prelim-toolbar'
-import { calcPrelimStats } from './lib/preliminares-calc'
 import { downloadPreliminaresCsv } from './lib/download-csv'
 import { PreliminaresCountrySummary } from './components/preliminares-country-summary'
-import { PreliminaresStatsRow } from './components/preliminares-stats-row'
 import { PreliminaresToolbar } from './components/preliminares-toolbar'
 import { PreliminaresTopActions } from './components/preliminares-top-actions'
 import { PreliminaresSearchPanel } from './components/preliminares-search-panel'
 import { PreliminaresSubPepHeader } from './components/preliminares-subpep-header'
 import { PreliminaresTable } from './components/preliminares-table'
+import { MIGAS } from '@/shared/lib/migas'
 
 /** SubPEP como fila de tabla N7: hereda la identidad del N7 padre y prorratea sus montos según el peso de cada SubPEP. */
 function buildSubPepRows(n7: PreliminarRow): PreliminarRow[] {
@@ -40,13 +38,10 @@ export function PreliminaresSubPepPage() {
   const { codigo, n7codigo } = useParams()
   const navigate = useNavigate()
   const store = usePreliminaresStore()
-  const { role } = useRole()
-  const isCdG = role === 'cdg'
   const n4 = store.rows.find((r) => r.codigo === codigo)
   const n7 = n4?.children.find((c) => c.codigo === n7codigo)
 
   const rows = useMemo(() => (n7 ? buildSubPepRows(n7) : []), [n7])
-  const stats = useMemo(() => calcPrelimStats(rows), [rows])
   const t = usePrelimToolbar({ rows, markCodigos: () => [] }) // P6: SubPEPs son solo visualización, sin Guardar Definitivo
   const { activeForecastLabel } = useComparisonsState()
 
@@ -63,9 +58,7 @@ export function PreliminaresSubPepPage() {
       <div className="flex-1 overflow-y-auto">
       <Breadcrumb
         items={[
-          { label: 'SIP', to: '/' },
-          { label: 'Presupuesto', to: '/ejercicios' },
-          { label: 'Preliminares', to: '/preliminares' },
+          ...MIGAS.enCurso, { label: 'Preliminares', to: '/preliminares' },
           { label: `N4 — ${n4.servicio}`, to: `/preliminares/${encodeURIComponent(n4.codigo)}` },
           { label: `N7 — ${n7.servicio}` },
         ]}
@@ -81,7 +74,6 @@ export function PreliminaresSubPepPage() {
         showCierreContable={false}
       />
       <PreliminaresCountrySummary rows={rows} zeroFill />
-      {isCdG && <PreliminaresStatsRow totalServicio={stats.total} conPrelim={stats.conPrelim} definitivos={stats.definitivos} />}
 
       <PreliminaresToolbar
         filtersOpen={t.filtersOpen}

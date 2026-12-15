@@ -7,6 +7,7 @@ import { ForecastN7DetalleFooter } from './components/forecast-n7-detalle-footer
 import { ForecastEstadoHistorialTag } from './components/forecast-estado-historial-tag'
 import { ForecastHistorialDrawer } from './components/forecast-historial-drawer'
 import { useRestoreScroll } from './lib/use-restore-scroll'
+import { MIGAS } from '@/shared/lib/migas'
 
 /** "Forecast Nivel 7" en pantalla completa — desde A5 esto solo se usa para VER un PEP N7 de un
  * forecast anterior (solo lectura, con breadcrumb/Volver propios); para editar uno del forecast
@@ -41,8 +42,7 @@ export function ForecastN7DetallePage() {
       <div ref={scrollRef} className="flex-1 overflow-y-auto">
         <Breadcrumb
           items={[
-            { label: 'SIP', to: '/' },
-            { label: 'Forecast', to: '/forecast' },
+            ...MIGAS.enCurso, { label: 'Forecast', to: '/forecast' },
             ...(readOnly ? [{ label: 'Forecasts Anteriores', to: '/forecast' }] : []),
             { label: n4.n4Nombre, to: volverHref },
             { label: n7.n7Nombre },

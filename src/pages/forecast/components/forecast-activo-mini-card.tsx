@@ -17,7 +17,7 @@ interface ForecastActivoMiniCardProps {
 export function ForecastActivoMiniCard({ activo, onIr }: ForecastActivoMiniCardProps) {
   return (
     <div className="mb-4 rounded-lg border border-primary/30 bg-[#F7FAFF] px-3 py-2.5">
-      <div className="text-[10px] font-bold tracking-[0.04em] text-primary/70 uppercase">Forecast activo</div>
+      <div className="text-[10px] font-bold tracking-[0.04em] text-primary/70 uppercase">Forecast en edición</div>
       <div className="mt-1 flex items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
@@ -30,7 +30,7 @@ export function ForecastActivoMiniCard({ activo, onIr }: ForecastActivoMiniCardP
         </div>
         {onIr && (
           <Button variant="outline" size="sm" onClick={onIr}>
-            <Icon name="arrow_right" size={12} color="#0047B0" /> Ir
+            <Icon name="arrow_right" size={12} color="var(--color-primary)" /> Ir
           </Button>
         )}
       </div>

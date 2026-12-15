@@ -18,7 +18,7 @@ function TasasCambioHeader({ readOnly, collapsible, open, onToggle }: { readOnly
   return (
     <div className={cn('flex items-start justify-between pb-3.5', open && 'mb-4 border-b border-border')}>
       <button type="button" disabled={!collapsible} onClick={onToggle} className={cn('flex items-center gap-2 text-left', collapsible && 'cursor-pointer')}>
-        {collapsible && <Icon name={open ? 'chevron_up' : 'chevron_down'} size={14} color="#0047B0" />}
+        {collapsible && <Icon name={open ? 'chevron_up' : 'chevron_down'} size={14} color="var(--color-primary)" />}
         <div>
           <div className="text-[13px] font-bold text-foreground">Tasas de Cambio</div>
           <div className="mt-0.5 text-[11.5px] text-muted-foreground">
@@ -29,11 +29,11 @@ function TasasCambioHeader({ readOnly, collapsible, open, onToggle }: { readOnly
       <div className="flex gap-2">
         {!readOnly && (
           <button type="button" className="inline-flex items-center gap-1.5 rounded-lg border border-border-strong bg-white px-3 py-[7px] text-xs font-semibold text-primary hover:bg-[#F4F7FE]">
-            <Icon name="upload" size={12} color="#0047B0" /> Importar
+            <Icon name="upload" size={12} color="var(--color-primary)" /> Importar
           </button>
         )}
         <Button variant="outline" size="sm">
-          <Icon name="download" size={12} color="#0047B0" /> Descargar
+          <Icon name="download" size={12} color="var(--color-primary)" /> Descargar
         </Button>
       </div>
     </div>

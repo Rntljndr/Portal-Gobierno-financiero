@@ -52,15 +52,15 @@ export function PreliminaresToolbar({
       <div className="flex items-center gap-2">
         {isCdG && showSelection && (
           <Button variant="outline" size="sm" onClick={onToggleSelectAll}>
-            <Icon name={allSelected ? 'minus' : 'check'} size={12} color="#0047B0" /> {allSelected ? 'Deseleccionar todo' : 'Seleccionar todos'}
+            <Icon name={allSelected ? 'minus' : 'check'} size={12} color="var(--color-primary)" /> {allSelected ? 'Deseleccionar todo' : 'Seleccionar todos'}
           </Button>
         )}
         <Button variant="outline" size="sm" onClick={onDownload}>
-          <Icon name="download" size={12} color="#0047B0" /> Descargar
+          <Icon name="download" size={12} color="var(--color-primary)" /> Descargar
         </Button>
         {isCdG && (
           <Button variant="outline" size="sm" onClick={onOpenCargaMasiva}>
-            <Icon name="upload" size={12} color="#0047B0" /> Carga masiva
+            <Icon name="upload" size={12} color="var(--color-primary)" /> Carga masiva
           </Button>
         )}
         {isCdG && (

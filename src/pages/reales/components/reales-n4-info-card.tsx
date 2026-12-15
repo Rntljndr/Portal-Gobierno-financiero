@@ -21,7 +21,7 @@ export function RealesN4InfoCard({ n4 }: RealesN4InfoCardProps) {
         <span className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-[15px] font-bold text-primary">
           {n4.codigo} – {n4.nombre}
         </span>
-        <Icon name={open ? 'chevron_up' : 'chevron_down'} size={16} color="#0047B0" />
+        <Icon name={open ? 'chevron_up' : 'chevron_down'} size={16} color="var(--color-primary)" />
       </button>
 
       {open && (

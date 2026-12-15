@@ -4,7 +4,7 @@ import { agrupar, mesesPendientes, mesOrigenDesvio, pesoSobreVenta, totales, typ
 export type Causa = 'venta' | 'forecast' | 'noPlanificado' | 'postergado'
 
 export const CAUSA_META: Record<Causa, { label: string; accion: string }> = {
-  venta: { label: 'Desvío explicado por mayor venta', accion: 'Ajustar el plan al nuevo nivel de venta y validar el supuesto con el dueño del gasto.' },
+  venta: { label: 'Variación explicada por mayor venta', accion: 'Ajustar el plan al nuevo nivel de venta y validar el supuesto con el dueño del gasto.' },
   forecast: { label: 'Forecast sin actualizar', accion: 'Pedir al dueño del gasto que actualice el forecast: hoy subestima el cierre.' },
   noPlanificado: { label: 'Gasto no planificado', accion: 'Validar con el dueño del gasto el origen del mayor gasto y si se mantiene.' },
   postergado: { label: 'Gasto postergado', accion: 'Confirmar si el gasto se posterga al próximo año y liberar o reasignar el saldo.' },

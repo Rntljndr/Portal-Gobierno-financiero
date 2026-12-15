@@ -24,7 +24,7 @@ interface DesvioRankingProps {
 /** "¿Dónde están los desvíos?" — desvío proyectado al cierre por la dimensión elegida, como barras
  * divergentes desde cero (derecha = sobre plan, izquierda = bajo plan), ordenado de mayor sobregasto a
  * mayor subejecución. */
-export function DesvioRanking({ lineas, dimensiones, titulo = '¿Dónde están los desvíos?' }: DesvioRankingProps) {
+export function DesvioRanking({ lineas, dimensiones, titulo = '¿Dónde están las variaciones?' }: DesvioRankingProps) {
   const [dimValue, setDimValue] = useState(dimensiones[0].value)
   const dim = dimensiones.find((d) => d.value === dimValue) ?? dimensiones[0]
   const grupos = agrupar(lineas, dim.keyFn).sort((a, b) => b.t.desvProy - a.t.desvProy)
@@ -35,7 +35,7 @@ export function DesvioRanking({ lineas, dimensiones, titulo = '¿Dónde están l
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="text-[14px] font-bold text-foreground">{titulo}</div>
-          <div className="text-[12px] text-muted-foreground">Desvío proyectado al cierre vs. plan anual, por {dim.label.toLowerCase()}.</div>
+          <div className="text-[12px] text-muted-foreground">Variación proyectada al cierre vs. plan anual, por {dim.label.toLowerCase()}.</div>
         </div>
         {dimensiones.length > 1 && (
           <div className="max-w-full overflow-x-auto">
@@ -50,7 +50,7 @@ export function DesvioRanking({ lineas, dimensiones, titulo = '¿Dónde están l
           <span>← Bajo</span>
           <span>Sobre →</span>
         </span>
-        <span className="w-[150px] text-right">Desvío</span>
+        <span className="w-[150px] text-right">Variación</span>
       </div>
 
       <div className="flex flex-col">
@@ -62,7 +62,7 @@ export function DesvioRanking({ lineas, dimensiones, titulo = '¿Dónde están l
             <div
               key={g.key}
               className="grid grid-cols-[minmax(110px,1.1fr)_2fr_auto] items-center gap-3 border-t border-border-table py-2"
-              title={`${g.label}: plan ${fmtUSD(g.t.planAnual)} · proyección ${fmtUSD(g.t.proyeccion)} · desvío ${fmtUSD(g.t.desvProy, true)} (${fmtPct(g.t.desvProyPct, true)})`}
+              title={`${g.label}: plan ${fmtUSD(g.t.planAnual)} · proyección ${fmtUSD(g.t.proyeccion)} · variación ${fmtUSD(g.t.desvProy, true)} (${fmtPct(g.t.desvProyPct, true)})`}
             >
               <div className="min-w-0">
                 <div className="truncate text-[13px] font-medium text-foreground">{g.label}</div>

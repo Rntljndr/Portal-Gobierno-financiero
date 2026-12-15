@@ -79,8 +79,8 @@ export function DireccionSummaryCard({ nombre, flag, levelBadge, node, denomReal
               {levelBadge}
             </Badge>
           )}
-          <span className="text-[9px] font-bold tracking-wide text-[#8A90A2]">{isDolar ? 'US$' : 'ML'}</span>
-          {onClick && <Icon name="chevron_right" size={11} color="#8A90A2" />}
+          <span className="text-[9px] font-bold tracking-wide text-muted-foreground">{isDolar ? 'US$' : 'ML'}</span>
+          {onClick && <Icon name="chevron_right" size={11} color="var(--muted-foreground)" />}
         </span>
       </div>
       <div className="flex flex-col gap-1">

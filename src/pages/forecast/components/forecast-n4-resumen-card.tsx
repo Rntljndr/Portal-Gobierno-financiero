@@ -46,9 +46,9 @@ export function ForecastN4ResumenCard({ n4, cutoff }: ForecastN4ResumenCardProps
         <div className="h-8 w-px shrink-0 bg-border" />
         <Metric label="Forecast" value={formatForecastAmount(totals.realMasForecast)} />
         <div className="h-8 w-px shrink-0 bg-border" />
-        <Metric label="Variación %" value={variacion === 0 ? '—' : `${Math.abs(varPct).toFixed(1)}%`} tone={tone} />
+        <Metric label="Var. %" value={variacion === 0 ? '—' : `${Math.abs(varPct).toFixed(1)}%`} tone={tone} />
         <div className="h-8 w-px shrink-0 bg-border" />
-        <Metric label="Variación $" value={variacion === 0 ? '—' : formatForecastAmount(Math.abs(variacion))} tone={tone} />
+        <Metric label="Var. $" value={variacion === 0 ? '—' : formatForecastAmount(Math.abs(variacion))} tone={tone} />
       </div>
       <div className="h-px bg-border" />
       <CountryDistributionBar segments={segments} />

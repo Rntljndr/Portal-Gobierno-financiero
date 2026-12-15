@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router'
 import { cn } from '@/shared/lib/utils'
+import { marcarNavegacionMenu } from '@/shared/lib/migas'
 import { TOP_TABS, getActiveTopTab } from './top-tabs'
 
 /** Tabs del menú superior (Gestión de Gasto / Gestión de Proyectos / Solicitudes / Administración) — determinan qué sección del sidebar se muestra. */
@@ -8,7 +9,7 @@ export function TopbarTabs() {
   const active = getActiveTopTab(pathname)
 
   return (
-    <div className="flex h-full flex-1 items-stretch overflow-x-auto">
+    <div className="flex h-full flex-1 items-stretch overflow-x-auto" onClickCapture={marcarNavegacionMenu}>
       {TOP_TABS.map((tab) => (
         <Link
           key={tab.key}

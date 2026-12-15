@@ -27,19 +27,19 @@ export function PepsPage() {
           { label: 'ABM PEPS – Nivel 4' },
         ]}
       />
-      <PageHeader title="ABM PEPS – Nivel 4" subtitle="Gestión de PEPs presupuestarios de Nivel 4" />
+      <PageHeader title="ABM PEPS – Nivel 4" subtitle="Gestión de PEPs del plan de Nivel 4" />
 
       <div className="mx-8 mb-4 flex flex-wrap items-center justify-between gap-3">
         <span className="text-[12.5px] text-muted-foreground">{state.totalFiltered} PEPs encontrados</span>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" disabled className="opacity-50">
-            <Icon name="download" size={12} color="#0047B0" /> Descargar
+            <Icon name="download" size={12} color="var(--color-primary)" /> Descargar
           </Button>
           <Button variant="outline" size="sm" onClick={() => setOpenModal('crearN7Masivo')}>
-            <Icon name="upload" size={12} color="#0047B0" /> Crear PEP N7 masivamente
+            <Icon name="upload" size={12} color="var(--color-primary)" /> Crear PEP N7 masivamente
           </Button>
           <Button variant="outline" size="sm" onClick={() => setOpenModal('crearN4Masivo')}>
-            <Icon name="upload" size={12} color="#0047B0" /> Crear PEP N4 masivamente
+            <Icon name="upload" size={12} color="var(--color-primary)" /> Crear PEP N4 masivamente
           </Button>
           <Button variant="primary" size="sm" onClick={() => setOpenModal('editarEquipo')}>
             <Icon name="edit" size={12} color="#fff" /> Editar equipo
@@ -77,6 +77,7 @@ export function PepsPage() {
       <CrearPepN4Drawer
         open={showCrear}
         onClose={() => setShowCrear(false)}
+        peps={state.rows}
         onCreated={(row) => {
           state.addPep(row)
           showToast('PEP N4 creado exitosamente.')

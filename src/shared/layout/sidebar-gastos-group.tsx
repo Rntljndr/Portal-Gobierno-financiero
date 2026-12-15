@@ -1,70 +1,93 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
-import { Icon } from '@/shared/ui'
-import { cn } from '@/shared/lib/utils'
-import { SidebarTooltip } from './sidebar-tooltip'
+import type { IconName } from '@/shared/ui'
+import { currentExercise, nextExercise } from '@/data/exercises'
+import type { AdminGroup, AdminItem } from './sidebar-admin-items'
 
-interface GastosItem {
-  label: string
-  to: string
+export interface GastoGrupo extends AdminItem {
+  icon: IconName
+  /** Año del ejercicio, como etiqueta (Ejercicios anteriores no lleva: el año se elige dentro). */
+  anio?: number
+  hijos: AdminItem[]
 }
 
-const GASTOS_ITEMS: GastosItem[] = [
-  { label: 'Ejercicios', to: '/ejercicios' },
-  { label: 'Reporte ejercicio en curso', to: '/reporte-ejercicio-curso' },
-  { label: 'Reporte de plan', to: '/reporte-plan' },
-  { label: 'Forecast', to: '/forecast' },
-  { label: 'Reales', to: '/reales' },
-  { label: 'Preliminares', to: '/preliminares' },
+/** Gestión de Gastos, del año que viene hacia atrás: planificación, en curso (con Forecast, Reales y Preliminares)
+ * y Ejercicios anteriores (solo lectura, con Forecast y Reales del año elegido). Los reportes van aparte, en su
+ * propia sección: muchos usuarios solo ven reportes. */
+export const GASTOS_GRUPOS: GastoGrupo[] = [
+  {
+    label: 'Ejercicio de Plan',
+    icon: 'ejercicios',
+    anio: nextExercise.year,
+    to: '/ejercicios/mis-servicios',
+    match: ['/ejercicios/mis-servicios/'],
+    hijos: [],
+  },
+  {
+    label: 'Ejercicio en curso',
+    icon: 'calendar',
+    anio: currentExercise.year,
+    to: '/ejercicios/en-curso',
+    hijos: [
+      { label: 'Forecast', to: '/forecast', match: ['/forecast/'] },
+      { label: 'Reales', to: '/reales', match: ['/reales/'] },
+      { label: 'Preliminares', to: '/preliminares', match: ['/preliminares/'] },
+    ],
+  },
+  {
+    label: 'Ejercicios anteriores',
+    icon: 'lock',
+    to: '/ejercicios/anteriores',
+    hijos: [
+      { label: 'Forecast', to: '/ejercicios/anteriores/forecast' },
+      { label: 'Reales', to: '/ejercicios/anteriores/reales' },
+    ],
+  },
 ]
 
-interface SidebarGastosGroupProps {
-  active: boolean
-  collapsed: boolean
-  currentPath: string
-}
+/** Reportes, agrupados como en Administración para que puedan crecer. "Seguimiento" son los reportes de datos
+ * que aún se están procesando (forecast en edición y preliminares), separados de las visiones con datos cerrados. */
+export const REPORTES_GRUPOS: AdminGroup[] = [
+  {
+    label: 'Reporte eje. plan',
+    icon: 'dashboard',
+    anio: nextExercise.year,
+    items: [
+      { label: 'Reportería planificación', to: '/reporte-plan?reporte=reporteria', match: ['/reporte-plan', '/reporteria-consolidada'] },
+      { label: 'Reporte Negocio', to: '/reporte-plan?reporte=negocio' },
+      { label: 'Reporte Tecnología', to: '/reporte-plan?reporte=tecnologia' },
+    ],
+  },
+  {
+    label: 'Reporte eje. en curso',
+    icon: 'chart',
+    anio: currentExercise.year,
+    items: [
+      { label: 'Visión Tecnología', to: '/reporte-ejercicio-curso?vista=corporativo', match: ['/reporte-ejercicio-curso'] },
+      { label: 'Visión Negocio', to: '/reporte-ejercicio-curso?vista=negocio' },
+      { label: 'Seguimiento del forecast', to: '/reporte-ejercicio-curso?vista=gestion&sub=forecast' },
+      { label: 'Seguimiento de preliminares', to: '/reporte-ejercicio-curso?vista=gestion&sub=preliminares' },
+    ],
+  },
+  {
+    label: 'R. Ejercicios anteriores',
+    icon: 'lock',
+    items: [
+      { label: 'Visión Tecnología', to: '/reporte-ejercicios-anteriores?vista=corporativo', match: ['/reporte-ejercicios-anteriores'] },
+      { label: 'Visión Negocio', to: '/reporte-ejercicios-anteriores?vista=negocio' },
+    ],
+  },
+]
 
-export function SidebarGastosGroup({ active, collapsed, currentPath }: SidebarGastosGroupProps) {
-  const navigate = useNavigate()
-  const [open, setOpen] = useState(true)
-
-  return (
-    <>
-      <div
-        className={cn(
-          'group relative my-0.5 flex cursor-pointer items-center rounded-[10px] text-[13px] font-medium text-white/78 hover:bg-white/8 hover:text-white',
-          collapsed ? 'mx-1.5 justify-center gap-0 px-0 py-2.5' : 'mx-3 gap-3 px-3.5 py-2.5',
-          active && 'border border-white/22 bg-sidebar-active font-semibold text-white',
-          active && (collapsed ? 'py-[9px]' : 'p-[9px_13px]'),
-        )}
-        onClick={() => (collapsed ? navigate(GASTOS_ITEMS[0].to) : setOpen((v) => !v))}
-      >
-        <Icon name="calendar" size={16} color={active ? '#fff' : 'rgba(255,255,255,0.78)'} />
-        {!collapsed && (
-          <>
-            <span className="flex-1">Gestión de Gastos</span>
-            <Icon name={open ? 'chevron_up' : 'chevron_down'} size={12} color="rgba(255,255,255,0.6)" />
-          </>
-        )}
-        {collapsed && <SidebarTooltip label="Gestión de Gastos" />}
-      </div>
-
-      {!collapsed && open && (
-        <div className="ml-9 flex flex-col gap-0.5 border-l border-white/12 py-0.5 pl-3.5">
-          {GASTOS_ITEMS.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              className={cn(
-                'mx-2 my-px rounded-lg px-3 py-1.5 text-[12.5px] text-white/70',
-                currentPath === item.to && 'border border-white/22 bg-white/12 py-[6px] font-semibold text-white',
-              )}
-            >
-              {item.label}
-            </Link>
-          ))}
-        </div>
-      )}
-    </>
-  )
+/** Un ítem está activo en su ruta (con su consulta, si la tiene) y en las que se abren desde él (`match`).
+ * `path` incluye la consulta (`?vista=…`). Sin consulta, la ruta base marca el primer ítem del grupo. */
+export function itemActivo(item: AdminItem, path: string) {
+  const [base, query = ''] = path.split('?')
+  const [toBase, toQuery] = item.to.split('?')
+  if (toQuery) {
+    const want = new URLSearchParams(toQuery)
+    const have = new URLSearchParams(query)
+    // `match` exacto: la ruta sin consulta abre la vista por defecto (p. ej. la Visión Tecnología).
+    if ((item.match ?? []).some((m) => path === m || (m !== toBase && path.startsWith(m)))) return true
+    return base === toBase && [...want].every(([k, v]) => have.get(k) === v)
+  }
+  return base === item.to || (item.match ?? []).some((m) => path.startsWith(m))
 }

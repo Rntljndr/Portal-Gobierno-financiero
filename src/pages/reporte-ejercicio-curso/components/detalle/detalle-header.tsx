@@ -44,7 +44,7 @@ export function DetalleHeader({ vistas, nombreActiva, onCambiarVista, opexValue,
         onClick={onOpenConfig}
         className="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-white px-3 py-2 text-[12.5px] font-bold text-primary hover:bg-[#F4F7FE]"
       >
-        <Icon name="config" size={13} color="#0047B0" /> Configurar vista
+        <Icon name="config" size={13} color="var(--color-primary)" /> Configurar vista
       </button>
     </div>
   )

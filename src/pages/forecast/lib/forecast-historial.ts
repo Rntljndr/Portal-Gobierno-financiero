@@ -33,7 +33,7 @@ export function forecastEstadoVigente(n7: ForecastN7Linea): ForecastHistorialEst
 }
 
 export const FORECAST_HISTORIAL_ESTILO: Record<ForecastHistorialEstado, { bg: string; border: string; color: string; icon: 'send' | 'alert' | 'check' | 'x_close' }> = {
-  Enviado: { bg: '#EFF4FF', border: '#B6CCF7', color: '#0047B0', icon: 'send' },
+  Enviado: { bg: '#EFF4FF', border: '#B6CCF7', color: 'var(--color-primary)', icon: 'send' },
   'Requiere revisión': { bg: '#FFFBEB', border: '#FCD34D', color: '#B45309', icon: 'alert' },
   Aprobado: { bg: '#ECFDF3', border: '#ABEFC6', color: '#067647', icon: 'check' },
   Rechazado: { bg: '#FEE8E8', border: '#FCA5A5', color: '#B42318', icon: 'x_close' },

@@ -10,6 +10,7 @@ import { FORECAST_CHECKBOX_COL_W, FORECAST_NAME_STICKY_LEFT } from '../lib/forec
 import { ForecastMonthCell } from './forecast-month-cell'
 import { ForecastIdentityCells } from './forecast-identity-cells'
 import { ForecastN4AccionesCell } from './forecast-n4-acciones'
+import { ProyectadoPill } from './proyectado-pill'
 import { TriCheckbox } from './tri-checkbox'
 
 const td = 'p-[10px_8px] text-[12px] whitespace-nowrap text-cs-gris-oscuro'
@@ -69,6 +70,7 @@ export function ForecastN4TableRow({ roundId, n4, cutoff, onEditar, readOnly = f
             {hasManual && <Icon name="alert" size={11} color="#B45309" />}
             <span className="max-w-[200px] truncate">{n4.n4Nombre}</span>
           </Link>
+          <ProyectadoPill />
         </div>
       </td>
       <ForecastIdentityCells identidad={n4Identidad(n4)} visibleCols={visibleCols} />
@@ -77,7 +79,7 @@ export function ForecastN4TableRow({ roundId, n4, cutoff, onEditar, readOnly = f
         return <ForecastMonthCell key={k} value={meses[k] || 0} locked={closed} positionClassName={positionClass(closed, i, cutoff)} />
       })}
       <ResumenCells totals={totals} fmt={formatForecastAmount} hideDesvio />
-      <ForecastN4AccionesCell onEditar={!readOnly && onEditar ? () => onEditar(n4) : undefined} />
+      <ForecastN4AccionesCell n4={n4} onEditar={!readOnly && onEditar ? () => onEditar(n4) : undefined} />
     </tr>
   )
 }

@@ -18,7 +18,7 @@ export function AiAssistantComposer({ sugsHidden, input, onInputChange, onSend }
               key={s}
               type="button"
               onClick={() => onSend(s)}
-              className="rounded-full border-[0.5px] border-[#A0C4FF] bg-[#E4F0FF] px-3 py-1.5 text-left text-xs text-[#0047B0]"
+              className="rounded-full border-[0.5px] border-[#A0C4FF] bg-[#E4F0FF] px-3 py-1.5 text-left text-xs text-primary"
             >
               {s}
             </button>

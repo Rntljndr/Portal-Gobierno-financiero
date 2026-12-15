@@ -13,7 +13,7 @@ export function ForecastCargaMasivaDrawer({ cm, onDownloadTemplate }: ForecastCa
       <div className="mb-5 flex items-center justify-between rounded-lg border border-border bg-[#F8F9FD] p-3">
         <div className="text-[12.5px] text-cs-gris-oscuro">1. Descargá el template con las líneas de este forecast.</div>
         <Button variant="outline" size="sm" onClick={onDownloadTemplate}>
-          <Icon name="download" size={12} color="#0047B0" /> Descargar template
+          <Icon name="download" size={12} color="var(--color-primary)" /> Descargar template
         </Button>
       </div>
 
@@ -39,7 +39,7 @@ export function ForecastCargaMasivaDrawer({ cm, onDownloadTemplate }: ForecastCa
       <div className="mt-6 flex justify-end gap-2.5">
         {cm.step === 'result' && cm.result && cm.result.errorCount > 0 && (
           <Button variant="outline" onClick={cm.reintentar}>
-            <Icon name="upload" size={12} color="#0047B0" /> Subir otro archivo
+            <Icon name="upload" size={12} color="var(--color-primary)" /> Subir otro archivo
           </Button>
         )}
         {cm.step === 'result' && cm.result?.errorCount === 0 && (
@@ -94,7 +94,7 @@ function ResultView({ result }: { result: NonNullable<ReturnType<typeof useForec
       <div className="mb-3 grid grid-cols-3 gap-3">
         <SummaryBox label="Total antes" value={formatForecastAmount(preview.totalAntes)} />
         <SummaryBox label="Total después" value={formatForecastAmount(preview.totalDespues)} />
-        <SummaryBox label="Diferencia" value={`${delta >= 0 ? '+' : ''}${formatForecastAmount(delta)}`} accent={delta !== 0} />
+        <SummaryBox label="Variación" value={`${delta >= 0 ? '+' : ''}${formatForecastAmount(delta)}`} accent={delta !== 0} />
       </div>
       <div className="mb-2 text-[11px] font-bold tracking-[0.04em] text-muted-foreground uppercase">{preview.lineas.length} líneas afectadas</div>
       <div className="max-h-[280px] overflow-y-auto rounded-lg border border-border">

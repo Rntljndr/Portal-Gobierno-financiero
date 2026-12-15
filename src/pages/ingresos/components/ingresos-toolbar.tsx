@@ -20,10 +20,10 @@ export function IngresosToolbar({ ejercicio, ejercicios, onChangeEjercicio, onAg
         <Icon name="plus" size={13} color="#fff" /> Agregar
       </Button>
       <Button variant="outline" size="default" onClick={onImportar}>
-        <Icon name="upload" size={13} color="#0047B0" /> Importar
+        <Icon name="upload" size={13} color="var(--color-primary)" /> Importar
       </Button>
       <Button variant="outline" size="default" onClick={onDescargar}>
-        <Icon name="download" size={13} color="#0047B0" /> Descargar
+        <Icon name="download" size={13} color="var(--color-primary)" /> Descargar
       </Button>
     </div>
   )

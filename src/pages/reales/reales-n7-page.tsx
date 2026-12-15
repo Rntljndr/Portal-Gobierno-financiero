@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
+import { currentExercise } from '@/data/exercises'
+import { fijarAnioReales } from './lib/reales-anio'
 import { Breadcrumb, BulkUploadDrawer, EmptyState, Toast, VolverBar } from '@/shared/ui'
 import { realesRows } from '@/data/reales'
 import { useRole } from '@/shared/context/use-role'
@@ -13,9 +15,12 @@ import { RealesDetailHeader } from './components/reales-detail-header'
 import { RealesTopActions } from './components/reales-top-actions'
 import { RealesTable } from './components/reales-table'
 import { RealesN4InfoCard } from './components/reales-n4-info-card'
+import { MIGAS } from '@/shared/lib/migas'
 
 export function RealesN7Page() {
   const { codigo } = useParams()
+  // Año del ejercicio (cerrado si viene de Ejercicios anteriores).
+  fijarAnioReales(Number(useSearchParams()[0].get('anio')) || currentExercise.year)
   const navigate = useNavigate()
   const n4 = realesRows.find((r) => r.codigo === codigo)
   const { role } = useRole()
@@ -48,10 +53,7 @@ export function RealesN7Page() {
       <div className="flex-1 overflow-y-auto">
         <Breadcrumb
           items={[
-            { label: 'SIP', to: '/' },
-            { label: 'Presupuesto', to: '/ejercicios' },
-            { label: 'Ejercicios', to: '/ejercicios' },
-            { label: 'Reales', to: '/reales' },
+            ...MIGAS.enCurso, { label: 'Reales', to: '/reales' },
             { label: `N4 — ${n4.nombre}` },
           ]}
         />

@@ -22,12 +22,12 @@ export function NextExerciseSection() {
   return (
     <>
       <div className="px-8 pb-2.5 text-[10.5px] font-bold tracking-[0.14em] text-muted-foreground uppercase">
-        Próximo ejercicio
+        Plan {nextExercise.year}
       </div>
       <div className="mx-8 mb-[18px] grid grid-cols-2 gap-[18px]">
         <NavShortcutCard
           icon={<CalendarBadgeGreen year={nextExercise.year} />}
-          label="Próximo ejercicio"
+          label="Plan"
           title={`Ejercicio ${nextExercise.year}`}
           description={nextExercise.description}
           buttonLabel="Ir a gestionar"

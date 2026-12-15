@@ -11,7 +11,7 @@ interface ForecastAnterioresButtonProps {
 export function ForecastAnterioresButton({ anterioresCount, onClick }: ForecastAnterioresButtonProps) {
   return (
     <Button variant="outline" size="sm" disabled={anterioresCount === 0} onClick={onClick}>
-      <Icon name="calendar" size={12} color="#0047B0" /> Otros forecast
+      <Icon name="calendar" size={12} color="var(--color-primary)" /> Otros forecast
     </Button>
   )
 }

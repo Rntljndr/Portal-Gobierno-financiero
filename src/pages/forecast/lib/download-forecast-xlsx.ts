@@ -14,7 +14,7 @@ function monthHeaders(cutoff: number): string[] {
   return monthLabels.map((label, i) => `${label} (${i < cutoff ? 'Real' : 'FC'})`)
 }
 
-const TOTALS_HEADERS = ['Real (YTD)', 'Desvío (Acum.)', 'Desvío % (Acum.)', 'Real + Forecast (Full Year)', 'Desvío (Anual)', 'Desvío % (Anual)']
+const TOTALS_HEADERS = ['Real (YTD)', 'Var. (Acum.)', 'Var. % (Acum.)', 'Real + Forecast (Full Year)', 'Var. (Anual)', 'Var. % (Anual)']
 
 function totalsCols(t: ResumenTotals): (number | string)[] {
   return [round2(t.real), round2(t.desvioAcumMonto), t.desvioAcumPct === null ? '' : round2(t.desvioAcumPct), round2(t.realMasForecast), round2(t.desvio), round2(t.pctDesvio)]

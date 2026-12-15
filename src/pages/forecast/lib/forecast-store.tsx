@@ -1,5 +1,5 @@
 import { useState, type Dispatch, type ReactNode, type SetStateAction } from 'react'
-import { forecastRoundsIniciales, FORECAST_MES_ACTUAL, type ForecastRound } from '@/data/forecast'
+import { forecastRoundsAnteriores, forecastRoundsIniciales, FORECAST_MES_ACTUAL, type ForecastRound } from '@/data/forecast'
 import type { ForecastMesNota } from '@/data/forecast-lineas'
 import { ForecastContext, type ForecastStore } from './forecast-context'
 import { distribuirMontoN4Completo, restablecerLlaveN7 } from './forecast-llave'
@@ -82,7 +82,7 @@ function createForecastActions(
 }
 
 export function ForecastProvider({ children }: { children: ReactNode }) {
-  const [rounds, setRounds] = useState<ForecastRound[]>(forecastRoundsIniciales)
+  const [rounds, setRounds] = useState<ForecastRound[]>(() => [...forecastRoundsIniciales, ...forecastRoundsAnteriores])
   // Comparativa de tabla (botón "Comparar") — a nivel de store para que persista al navegar entre
   // pantallas (F: "debe permanecer en todas las vistas donde existe el campo de comparación").
   const [comparativa, setComparativa] = useState<ForecastTablaComparativa>(EMPTY_TABLA_COMPARATIVA)

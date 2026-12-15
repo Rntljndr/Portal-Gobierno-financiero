@@ -68,7 +68,7 @@ export function RealesComparisonDrawer({ open, onClose, applied, onApply }: Real
     >
       <fieldset disabled={applying} className="contents">
         <RealesCompareCheck
-          label="Presupuesto"
+          label="Plan"
           hint="Plan aprobado 2026"
           checked={draft.presupuesto}
           onChange={(v) => setDraft({ ...draft, presupuesto: v })}

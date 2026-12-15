@@ -1,7 +1,7 @@
-import type { ReactNode } from 'react'
+import type { HTMLAttributes, ReactNode } from 'react'
 import { cn } from '@/shared/lib/utils'
 
-interface CardProps {
+interface CardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'className' | 'children'> {
   /** `lg` = Slot / Card-chart (padding 24) · `md` = KpiCard LG / rr-svc-card (padding 16). */
   padding?: 'md' | 'lg'
   className?: string
@@ -9,8 +9,12 @@ interface CardProps {
 }
 
 /** Slot / Card del design system: fondo blanco, radius 12, borde 1px #F1F3F8. */
-export function Card({ padding = 'lg', className, children }: CardProps) {
-  return <div className={cn('rounded-xl border border-border-table bg-white', padding === 'lg' ? 'p-6' : 'p-4', className)}>{children}</div>
+export function Card({ padding = 'lg', className, children, ...rest }: CardProps) {
+  return (
+    <div className={cn('rounded-xl border border-border-table bg-white', padding === 'lg' ? 'p-6' : 'p-4', className)} {...rest}>
+      {children}
+    </div>
+  )
 }
 
 interface CardTitleProps {
@@ -23,7 +27,7 @@ interface CardTitleProps {
 export function CardTitle({ title, subtitle, className }: CardTitleProps) {
   return (
     <div className={className}>
-      <div className="text-lg leading-snug font-bold text-primary">{title}</div>
+      <div data-marca="titulo" className="text-lg leading-snug font-bold text-primary">{title}</div>
       {subtitle && <div className="mt-0.5 text-xs text-muted-foreground">{subtitle}</div>}
     </div>
   )

@@ -13,7 +13,7 @@ export function ForecastConfigCerrarButtons({ onOpenConfiguraciones, onCerrar }:
   return (
     <>
       <Button variant="outline" size="sm" onClick={onOpenConfiguraciones}>
-        <Icon name="config" size={12} color="#0047B0" /> Configuraciones
+        <Icon name="config" size={12} color="var(--color-primary)" /> Configuraciones
       </Button>
       <Button variant="primary" size="sm" className="bg-[#B42318] hover:bg-[#941d15]" onClick={onCerrar}>
         <Icon name="lock" size={12} color="#fff" /> Cerrar Forecast

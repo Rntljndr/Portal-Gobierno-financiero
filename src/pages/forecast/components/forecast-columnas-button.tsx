@@ -18,7 +18,7 @@ export function ForecastColumnasButton({ variant, visibleCols, onChange }: Forec
   return (
     <>
       <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
-        <Icon name="eye" size={12} color="#0047B0" /> Columnas
+        <Icon name="eye" size={12} color="var(--color-primary)" /> Columnas
       </Button>
       <ColumnsDrawer open={open} cols={FORECAST_IDENTITY_COLS[variant]} visibleCols={visibleCols} onApply={onChange} onClose={() => setOpen(false)} />
     </>

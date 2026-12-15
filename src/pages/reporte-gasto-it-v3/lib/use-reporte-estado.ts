@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { V3_PAISES, V3_RESPONSABLES, type V3Pais } from '@/data/gasto-it-v3'
 import type { Ajustes } from './contexto'
@@ -8,6 +8,7 @@ import type { DimId } from './pivot'
 import { VISTAS_PREDEFINIDAS, type DetalleEstado } from './vistas'
 import { TOLERANCIA_DEFAULT } from './estado'
 import { PERIODO_DEFAULT, type GrupoRubro, type Periodo } from './medida'
+import { guardarMemoria, leerMemoria } from './memoria'
 
 const VISTA_POR_ROL: Record<Rol, string> = {
   corporativo: 'País',
@@ -37,7 +38,8 @@ function leerAlcance(params: URLSearchParams): Alcance {
   const v = params.get('vista') as Rol | null
   const rol: Rol = v && ROLES.some((r) => r.value === v) ? v : 'corporativo'
   const d = ALCANCE_DEFAULT[rol]
-  const p = params.get('pais')
+  // Sin país en la URL (se entró desde el menú): el que se dejó elegido en esta visión durante la sesión.
+  const p = params.get('pais') ?? leerMemoria(rol)?.pais ?? null
   const m = params.get('marca')
   const g = params.get('gestor')
   return {
@@ -52,26 +54,32 @@ function leerAlcance(params: URLSearchParams): Alcance {
 export function useReporteEstado() {
   const [params, setParams] = useSearchParams()
   const alcance = leerAlcance(params)
-  const [vistaMonedaSel, setVistaMoneda] = useState<VistaMoneda>(ROL_CONFIG[alcance.rol].monedaVista)
+  const mem = useRef(leerMemoria(alcance.rol)).current
+  const [vistaMonedaSel, setVistaMoneda] = useState<VistaMoneda>(mem?.vistaMoneda ?? ROL_CONFIG[alcance.rol].monedaVista)
   const [ajustes, setAjustes] = useState<Ajustes>({ tolerancia: TOLERANCIA_DEFAULT, pesoParaIT: false, rankingOrden: 'pct' })
-  const [detalle, setDetalle] = useState<DetalleEstado>(() => detalleInicial(alcance.rol))
+  const [detalle, setDetalle] = useState<DetalleEstado>(() => mem?.detalle ?? detalleInicial(alcance.rol))
   const [drill, setDrill] = useState(0)
-  const [periodo, setPeriodo] = useState<Periodo>(PERIODO_DEFAULT)
-  const [grupoRubro, setGrupoRubro] = useState<GrupoRubro | null>(null)
-  // Moneda local solo con un país seleccionado: sin moneda común no se puede totalizar.
-  // Origen ML no aplica a la Visión Negocio: ahí la moneda local siempre es la de destino.
-  const local = monedaLocalDisponible(alcance.pais) ? vistaMonedaSel : 'usd'
+  const [periodo, setPeriodo] = useState<Periodo>(mem?.periodo ?? PERIODO_DEFAULT)
+  const [rubros, setRubros] = useState<GrupoRubro[]>(mem?.rubros ?? [])
+  useMemoriaPorVision(alcance, { periodo, rubros, vistaMoneda: vistaMonedaSel, detalle }, { setPeriodo, setRubros, setVistaMoneda, setDetalle })
+  // Origen ML solo con un país seleccionado. Destino ML con todos los países muestra cada país en su moneda,
+  // sin totalizar. Origen ML no aplica a la Visión Negocio: ahí la moneda local siempre es la de destino.
+  // Seguimiento del forecast y de preliminares: moneda local con el país elegido en su barra.
+  const prelim = alcance.rol === 'gestion'
+  const local = monedaLocalDisponible(alcance.pais) || prelim || (vistaMonedaSel === 'destino' && alcance.rol !== 'gestion') ? vistaMonedaSel : 'usd'
   const vistaMoneda: VistaMoneda = !ROL_CONFIG[alcance.rol].conOrigen && local === 'origen' ? 'destino' : local
 
   const cambiarAlcance = (patch: Partial<Alcance>) => {
     const cambiaRol = patch.rol && patch.rol !== alcance.rol
     const next: Alcance = cambiaRol ? { rol: patch.rol!, ...ALCANCE_DEFAULT[patch.rol!], ...patch } : { ...alcance, ...patch }
-    setParams({ vista: next.rol, pais: next.pais, marca: next.marca }, { replace: true })
+    // El reporte de seguimiento elegido (forecast o preliminares) se conserva al cambiar de país.
+    const sub = next.rol === 'gestion' ? params.get('sub') : null
+    setParams({ vista: next.rol, pais: next.pais, marca: next.marca, ...(sub ? { sub } : {}) }, { replace: true })
     if (cambiaRol) {
       setVistaMoneda(ROL_CONFIG[next.rol].monedaVista)
       setDetalle(detalleInicial(next.rol))
       setDrill(0)
-      setGrupoRubro(null)
+      setRubros([])
     }
   }
 
@@ -84,5 +92,32 @@ export function useReporteEstado() {
     setTimeout(() => document.getElementById('detalle')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60)
   }
 
-  return { alcance, vistaMoneda, setVistaMoneda, ajustes, setAjustes, detalle, setDetalle, drill, cambiarAlcance, profundizar, periodo, setPeriodo, grupoRubro, setGrupoRubro }
+  return { alcance, vistaMoneda, setVistaMoneda, ajustes, setAjustes, detalle, setDetalle, drill, cambiarAlcance, profundizar, periodo, setPeriodo, rubros, setRubros }
+}
+
+interface Setters {
+  setPeriodo: (p: Periodo) => void
+  setRubros: (r: GrupoRubro[]) => void
+  setVistaMoneda: (v: VistaMoneda) => void
+  setDetalle: (d: DetalleEstado) => void
+}
+
+/** Conserva la selección de cada visión al salir y volver (Handoff, 2-nov) y, al pasar de una visión a otra desde
+ * el menú, recupera la de la visión de destino (o sus valores por defecto). */
+function useMemoriaPorVision(alcance: Alcance, sel: { periodo: Periodo; rubros: GrupoRubro[]; vistaMoneda: VistaMoneda; detalle: DetalleEstado }, set: Setters) {
+  const rolPrevio = useRef(alcance.rol)
+  useEffect(() => {
+    if (rolPrevio.current === alcance.rol) return
+    rolPrevio.current = alcance.rol
+    const m = leerMemoria(alcance.rol)
+    set.setPeriodo(m?.periodo ?? PERIODO_DEFAULT)
+    set.setRubros(m?.rubros ?? [])
+    set.setVistaMoneda(m?.vistaMoneda ?? ROL_CONFIG[alcance.rol].monedaVista)
+    set.setDetalle(m?.detalle ?? detalleInicial(alcance.rol))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [alcance.rol])
+  useEffect(() => {
+    if (rolPrevio.current !== alcance.rol) return
+    guardarMemoria(alcance.rol, { pais: alcance.pais, ...sel })
+  }, [alcance.rol, alcance.pais, sel.periodo, sel.rubros, sel.vistaMoneda, sel.detalle]) // eslint-disable-line react-hooks/exhaustive-deps
 }

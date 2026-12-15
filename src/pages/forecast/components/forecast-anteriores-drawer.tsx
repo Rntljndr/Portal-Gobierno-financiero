@@ -21,7 +21,7 @@ const labelClass = 'mb-1 block text-[11px] font-bold tracking-[0.04em] text-mute
 
 /** Card de un forecast anterior en el listado — tag Global/Parcial al lado del título, botón "Ver" en
  * el lugar donde antes iba el tag (F). */
-function ForecastAnteriorCard({ round, onVer }: { round: ForecastRound; onVer: () => void }) {
+export function ForecastAnteriorCard({ round, onVer }: { round: ForecastRound; onVer: () => void }) {
   return (
     <div
       onClick={onVer}
@@ -44,7 +44,7 @@ function ForecastAnteriorCard({ round, onVer }: { round: ForecastRound; onVer: (
           onVer()
         }}
       >
-        <Icon name="eye" size={12} color="#0047B0" /> Ver
+        <Icon name="eye" size={12} color="var(--color-primary)" /> Ver
       </Button>
     </div>
   )

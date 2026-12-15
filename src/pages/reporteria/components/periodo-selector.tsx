@@ -76,7 +76,7 @@ export function PeriodoSelector({ value, onChange }: PeriodoSelectorProps) {
                     }}
                     className="inline-flex items-center p-0.5 text-muted-foreground"
                   >
-                    <Icon name={isExpanded ? 'chevron_up' : 'chevron_down'} size={11} color="#8A90A2" />
+                    <Icon name={isExpanded ? 'chevron_up' : 'chevron_down'} size={11} color="var(--muted-foreground)" />
                   </button>
                 </div>
                 {isExpanded &&

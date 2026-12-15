@@ -1,5 +1,6 @@
 import { Breadcrumb } from '@/shared/ui'
 import type { Servicio } from '@/data/services'
+import { MIGAS } from '@/shared/lib/migas'
 
 const ESTADO_STYLE: Record<string, string> = {
   Borrador: 'bg-[#F1F4FA] text-cs-gris-oscuro',
@@ -13,11 +14,7 @@ export function DetailHeader({ s }: { s: Servicio }) {
     <>
       <Breadcrumb
         items={[
-          { label: 'SIP', to: '/' },
-          { label: 'Presupuesto', to: '/ejercicios' },
-          { label: 'Ejercicios', to: '/ejercicios' },
-          { label: 'Mis Servicios', to: '/ejercicios/mis-servicios' },
-          { label: s.nombre },
+          ...MIGAS.planificacion, { label: s.nombre },
         ]}
       />
       <div className="flex items-center gap-3 p-[10px_32px_20px]">

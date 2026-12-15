@@ -16,7 +16,7 @@ export function PepN7Toolbar({ filters, onChangeFilter, onClearFilters, onMasivo
       <PepN7FiltersBar filters={filters} onChange={onChangeFilter} onClear={onClearFilters} />
       <div className="mb-3 flex gap-2">
         <Button variant="outline" size="sm" onClick={onMasivo}>
-          <Icon name="upload" size={12} color="#0047B0" /> Crear PEP N7 masivamente
+          <Icon name="upload" size={12} color="var(--color-primary)" /> Crear PEP N7 masivamente
         </Button>
         <Button size="sm" variant="onGreenCard" className="border-[#1F8A5B] bg-[#22976B] text-white hover:bg-[#1F8A5B]" onClick={onCrear}>
           <Icon name="plus" size={13} color="#fff" /> Crear PEP N7

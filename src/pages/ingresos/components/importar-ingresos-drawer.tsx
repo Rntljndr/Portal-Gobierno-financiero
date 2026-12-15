@@ -99,7 +99,7 @@ export function ImportarIngresosDrawer({ open, onClose, ejercicio, onAplicar }: 
         onClick={exportPlantillaImportacionXlsx}
         className="mt-3 inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-primary hover:underline"
       >
-        <Icon name="download" size={13} color="#0047B0" /> Descargar plantilla
+        <Icon name="download" size={13} color="var(--color-primary)" /> Descargar plantilla
       </button>
 
       {status === 'procesando' && (

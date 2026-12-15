@@ -41,7 +41,7 @@ export function RecoeCountrySummaryPanel({ resumen, vista, onChangeVista, paisMo
   }
 
   return (
-    <div className="rounded-[18px] bg-[linear-gradient(180deg,var(--color-cs-azul)_0%,#003685_100%)] p-5.5">
+    <div className="rounded-[18px] bg-[linear-gradient(180deg,var(--panel-azul)_0%,var(--panel-azul-2)_100%)] p-5.5">
       <div className={cn('flex flex-wrap items-center gap-x-4 gap-y-2', open && 'mb-4.5')}>
         <button type="button" onClick={() => setOpen((v) => !v)} className="min-w-0 flex-1 text-left">
           <div className="text-[17px] leading-tight font-extrabold tracking-tight text-white">Resumen por país</div>
@@ -59,7 +59,7 @@ export function RecoeCountrySummaryPanel({ resumen, vista, onChangeVista, paisMo
                   onClick={() => cambiarVista(v.id)}
                   className={cn(
                     'rounded-lg px-4.5 py-1.5 text-[12.5px] font-bold whitespace-nowrap',
-                    vista === v.id ? 'bg-white text-[#0047B0] shadow-[0_1px_3px_rgba(6,20,60,0.2)]' : 'text-white/80 hover:text-white',
+                    vista === v.id ? 'bg-white text-primary shadow-[0_1px_3px_rgba(6,20,60,0.2)]' : 'text-white/80 hover:text-white',
                   )}
                 >
                   {v.label}

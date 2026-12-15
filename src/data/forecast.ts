@@ -155,3 +155,35 @@ export const forecastRoundsIniciales: ForecastRound[] = [
 ]
 
 export { buildDefaultTasas }
+
+/** Año de un forecast (por su fecha de inicio). */
+export const anioForecast = (r: ForecastRound) => Number(r.fechaInicio.slice(0, 4))
+
+/** Forecasts de ejercicios cerrados (solo lectura), para "Ejercicios anteriores": tres por año. Mock con las mismas
+ * líneas del ejercicio en curso y todos los meses ya cerrados. */
+const ANTERIORES: { n: number; desde: string; hasta: string; desvio: number }[] = [
+  { n: 1, desde: '01-01', hasta: '03-31', desvio: 2.1 },
+  { n: 2, desde: '04-01', hasta: '06-30', desvio: 3.4 },
+  { n: 3, desde: '09-01', hasta: '10-31', desvio: 1.8 },
+]
+
+export const forecastRoundsAnteriores: ForecastRound[] = [2025, 2024].flatMap((anio) =>
+  ANTERIORES.map((f) => ({
+    id: `F${f.n}_${anio}`,
+    titulo: `Forecast ${f.n} — ${anio}`,
+    descripcion: '',
+    tipo: 'global' as const,
+    estado: 'Cerrado' as const,
+    cerradoManual: true,
+    fechaInicio: `${anio}-${f.desde}`,
+    fechaTermino: `${anio}-${f.hasta}`,
+    horaInicio: '09:00',
+    horaTermino: '18:00',
+    desvio: f.desvio,
+    pepsCount: null,
+    selPeps: [],
+    notificar: false,
+    tasasCambio: buildDefaultTasas(),
+    lineas: buildInitialLineas([], 12),
+  })),
+)

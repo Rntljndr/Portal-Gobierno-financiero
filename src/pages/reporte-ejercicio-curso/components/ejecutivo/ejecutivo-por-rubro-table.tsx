@@ -22,8 +22,8 @@ export function EjecutivoPorRubroTable() {
             <th className={th}>Rubro</th>
             <th className={thRight}>Plan</th>
             <th className={thRight}>Real</th>
-            <th className={thRight}>Desvío $</th>
-            <th className={thRight}>Desvío %</th>
+            <th className={thRight}>Var. $</th>
+            <th className={thRight}>Var. %</th>
           </tr>
         </thead>
         <tbody>

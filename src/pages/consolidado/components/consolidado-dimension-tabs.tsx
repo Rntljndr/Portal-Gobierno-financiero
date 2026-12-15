@@ -1,4 +1,4 @@
-import { DimensionTabs } from '@/shared/ui'
+import { ReporteTabs } from '@/shared/ui'
 import { DIMENSIONES, type DimensionKey } from '../lib/dimensiones'
 
 interface ConsolidadoDimensionTabsProps {
@@ -11,7 +11,8 @@ interface ConsolidadoDimensionTabsProps {
 
 export function ConsolidadoDimensionTabs({ dim, onChangeDim, showExpandAll, allExpanded, onExpandAll }: ConsolidadoDimensionTabsProps) {
   return (
-    <DimensionTabs
+    <ReporteTabs
+      className="px-4"
       value={dim}
       onChange={onChangeDim}
       options={DIMENSIONES.map((d) => ({ value: d.key, label: d.label }))}

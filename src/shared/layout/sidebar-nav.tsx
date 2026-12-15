@@ -1,10 +1,10 @@
 import { useLocation } from 'react-router'
 import { SidebarNavItem } from './sidebar-nav-item'
-import { SidebarGastosGroup } from './sidebar-gastos-group'
+import { SidebarGastosTree } from './sidebar-gastos-tree'
+import { REPORTES_GRUPOS } from './sidebar-gastos-group'
 import { SidebarAdminItems } from './sidebar-admin-items'
 import { getActiveTopTab } from './top-tabs'
-
-const GASTOS_PREFIXES = ['/ejercicios', '/reporteria', '/reales', '/preliminares', '/forecast', '/reporte-plan', '/reporte-ejercicio-curso']
+import { SidebarProyectos } from './sidebar-proyectos'
 
 const sectionLabel = 'px-[22px] pt-[18px] pb-2.5 text-[10.5px] font-semibold tracking-[0.18em] text-white/45 uppercase'
 
@@ -13,7 +13,7 @@ interface SidebarNavProps {
 }
 
 export function SidebarNav({ collapsed }: SidebarNavProps) {
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const tab = getActiveTopTab(pathname)
 
   if (tab === 'admin') {
@@ -26,12 +26,14 @@ export function SidebarNav({ collapsed }: SidebarNavProps) {
     )
   }
 
-  if (tab === 'proyectos' || tab === 'solicitudes') {
+  if (tab === 'proyectos') return <SidebarProyectos collapsed={collapsed} pathname={pathname} />
+
+  if (tab === 'solicitudes') {
     return (
       <div className="min-h-0 flex-1 overflow-y-auto pb-2">
         {!collapsed && (
           <div className="px-5 pt-8 pb-4 text-center text-[12px] leading-relaxed text-white/40">
-            {tab === 'proyectos' ? 'Gestión de Proyectos' : 'Solicitudes'}
+            Solicitudes
             <br />
             Próximamente disponible.
           </div>
@@ -40,19 +42,18 @@ export function SidebarNav({ collapsed }: SidebarNavProps) {
     )
   }
 
-  const isGastosActive = GASTOS_PREFIXES.some((prefix) => pathname.startsWith(prefix))
-
   return (
     <div className="min-h-0 flex-1 overflow-y-auto pb-2">
-      {!collapsed && <div className={sectionLabel}>MÓDULOS</div>}
-
       <SidebarNavItem to="/" icon="home" label="Inicio" active={pathname === '/'} collapsed={collapsed} />
-
-      <SidebarGastosGroup active={isGastosActive} collapsed={collapsed} currentPath={pathname} />
-
-      <SidebarNavItem to="/notificaciones" icon="bell" label="Notificaciones" active={pathname === '/notificaciones'} collapsed={collapsed} />
-
-      <SidebarNavItem to="/reportes" icon="chart" label="Reportes" active={pathname === '/reportes'} collapsed={collapsed} />
+      <Seccion titulo="Gestión de gastos" collapsed={collapsed} />
+      <SidebarGastosTree collapsed={collapsed} currentPath={pathname} />
+      <Seccion titulo="Reportes" collapsed={collapsed} />
+      <SidebarAdminItems collapsed={collapsed} currentPath={`${pathname}${search}`} groups={REPORTES_GRUPOS} />
     </div>
   )
+}
+
+/** Rótulo de sección; con el sidebar colapsado a íconos, una línea divisoria. */
+function Seccion({ titulo, collapsed }: { titulo: string; collapsed: boolean }) {
+  return collapsed ? <div className="mx-3 my-2 border-t border-white/12" /> : <div className={sectionLabel}>{titulo}</div>
 }

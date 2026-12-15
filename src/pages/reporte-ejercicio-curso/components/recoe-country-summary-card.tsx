@@ -12,7 +12,7 @@ const FLAG_BY_PAIS: Record<string, string> = {
 }
 
 function MetricRow({ label, value, tone, title }: { label: string; value: string; tone?: 'up' | 'down' | 'hl' | 'muted'; title?: string }) {
-  const toneClass = tone === 'up' ? 'text-[#067647]' : tone === 'down' ? 'text-[#DC2626]' : tone === 'hl' ? 'text-primary' : tone === 'muted' ? 'text-[#8A90A2]' : 'text-foreground'
+  const toneClass = tone === 'up' ? 'text-[#067647]' : tone === 'down' ? 'text-[#DC2626]' : tone === 'hl' ? 'text-primary' : tone === 'muted' ? 'text-muted-foreground' : 'text-foreground'
   return (
     <div className="flex h-[15px] items-center justify-between gap-3">
       <span title={title} className="text-[8.5px] font-semibold tracking-wide text-muted-foreground uppercase">
@@ -43,19 +43,19 @@ export function RecoeCountrySummaryCard({ r }: RecoeCountrySummaryCardProps) {
         <span className="text-[10.5px] font-extrabold tracking-wide text-primary">
           {FLAG_BY_PAIS[r.pais] ?? ''} {r.pais}
         </span>
-        <span className="text-[9px] font-bold tracking-wide text-[#8A90A2]">{r.moneda}</span>
+        <span className="text-[9px] font-bold tracking-wide text-muted-foreground">{r.moneda}</span>
       </div>
       <div className="flex flex-col gap-1">
         <MetricRow label="Forecast" value={fmtReales(r.totals.realMasForecast, r.moneda)} tone="hl" />
         <MetricRow label="Plan" value={fmtReales(r.totals.plan, r.moneda)} />
-        <MetricRow label="Desvío $" title="Forecast − Plan" value={fmtReales(r.totals.desvio, r.moneda)} tone={r.totals.desvio >= 0 ? 'up' : 'down'} />
-        <MetricRow label="Desvío %" title="(Forecast − Plan) / Plan" value={fmtPctOrDash(r.totals.pctDesvio)} tone={r.totals.desvio >= 0 ? 'up' : 'down'} />
+        <MetricRow label="Var. $" title="Forecast − Plan" value={fmtReales(r.totals.desvio, r.moneda)} tone={r.totals.desvio >= 0 ? 'up' : 'down'} />
+        <MetricRow label="Var. %" title="(Forecast − Plan) / Plan" value={fmtPctOrDash(r.totals.pctDesvio)} tone={r.totals.desvio >= 0 ? 'up' : 'down'} />
         <div className="my-px h-px bg-border" />
         <MetricRow label="Real" value={fmtReales(r.totals.real, r.moneda)} tone="hl" />
         <MetricRow label="Real año anterior" value={fmtReales(r.realAnioAnterior, r.moneda)} tone="muted" />
-        <MetricRow label="Variación $" title="Real − Real año anterior" value={fmtReales(variacionAnioAnterior, r.moneda)} tone={variacionAnioAnterior >= 0 ? 'up' : 'down'} />
+        <MetricRow label="Var. $" title="Real − Real año anterior" value={fmtReales(variacionAnioAnterior, r.moneda)} tone={variacionAnioAnterior >= 0 ? 'up' : 'down'} />
         <MetricRow
-          label="Variación %"
+          label="Var. %"
           title="(Real − Real año anterior) / Real año anterior"
           value={fmtPctOrDash(pctAnioAnterior)}
           tone={variacionAnioAnterior >= 0 ? 'up' : 'down'}

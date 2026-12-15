@@ -13,6 +13,7 @@ import { ForecastEditarMontosModal } from './forecast-editar-montos-modal'
 import { ForecastTablaCompararDrawer } from './forecast-tabla-comparar-drawer'
 import { ForecastListOverlays } from './forecast-list-overlays'
 import { ForecastRoundModals } from './forecast-round-modals'
+import { MIGAS } from '@/shared/lib/migas'
 
 interface DetailHeaderProps {
   round: ForecastRound
@@ -32,13 +33,13 @@ export function DetailHeader({ round, esAnterior, tab, onTabChange, onVolver }: 
       <Breadcrumb
         items={
           esAnterior
-            ? [{ label: 'SIP', to: '/' }, { label: 'Forecast', to: '/forecast' }, { label: 'Forecasts Anteriores', to: '/forecast' }, { label: round.titulo }]
-            : [{ label: 'SIP', to: '/' }, { label: 'Forecast', to: '/forecast' }, { label: round.titulo }]
+            ? [...MIGAS.enCurso, { label: 'Forecast', to: '/forecast' }, { label: 'Forecasts Anteriores', to: '/forecast' }, { label: round.titulo }]
+            : [...MIGAS.enCurso, { label: 'Forecast', to: '/forecast' }, { label: round.titulo }]
         }
       />
       <PageHeader
         title={round.titulo}
-        subtitle="Gestión de ejercicios de proyección presupuestaria"
+        subtitle="Gestión de ejercicios de proyección del plan"
         action={<ForecastDetailHeaderActions tab={tab} onTabChange={onTabChange} onDescargar={() => downloadForecastAnteriorXlsx(round)} onVolver={onVolver} />}
       />
     </>

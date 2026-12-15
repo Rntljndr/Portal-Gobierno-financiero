@@ -134,6 +134,13 @@ export const GLYPHS_B: Partial<Record<IconName, (p: GlyphProps) => React.ReactNo
       <rect x="6" y="11.5" width="8" height="5" stroke={color} strokeWidth={sw} strokeLinejoin="round" />
     </svg>
   ),
+  /** Volver / restaurar: flecha circular en sentido antihorario. */
+  restore: ({ s, color, sw }) => (
+    <svg width={s} height={s} viewBox="0 0 20 20" fill="none">
+      <path d="M4.5 10a5.5 5.5 0 105.5-5.5H5.5" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M7.5 2L5 4.5 7.5 7" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  ),
   flagCL: ({ s }) => (
     <svg width={s} height={Math.round(s * 0.72)} viewBox="0 0 25 18" fill="none">
       <rect width="25" height="9" fill="#fff" />

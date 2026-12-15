@@ -22,8 +22,8 @@ export interface Accion {
 const SUGERENCIA_SOBRE: Record<GitCategoria, string> = {
   Cloud: 'Revisar consumo por ambiente y activar reservas de capacidad (Savings Plans).',
   'Licencias SaaS': 'Cruzar usuarios activos vs. licencias contratadas y liberar las ociosas.',
-  Comunicaciones: 'Renegociar tarifas: el ajuste por inflación supera lo presupuestado.',
-  'Soporte y mantención': 'Validar renovaciones no presupuestadas antes de su próximo cobro.',
+  Comunicaciones: 'Renegociar tarifas: el ajuste por inflación supera el plan.',
+  'Soporte y mantención': 'Validar renovaciones fuera del plan antes de su próximo cobro.',
   'Servicios profesionales': 'Revisar horas consumidas vs. alcance comprometido en las órdenes de trabajo.',
   Hardware: 'Postergar compras no críticas al próximo ejercicio.',
   'Proyectos CAPEX': 'Revisar hitos del proyecto y re-planificar el gasto restante.',
@@ -73,7 +73,7 @@ export function accionesSugeridas(lineas: GitLinea[]): Accion[] {
         tipo: 'reasignar',
         titulo: donde,
         detalle: `Ejecuta ${fmtPct(t.desvAcumPct, true)} bajo el plan a la fecha (${fmtUSD(t.desvAcum, true)}).`,
-        sugerencia: 'Confirmar si el gasto se posterga o si el saldo puede liberarse para cubrir desvíos de otras líneas.',
+        sugerencia: 'Confirmar si el gasto se posterga o si el saldo puede liberarse para cubrir variaciones de otras líneas.',
         responsable: quien,
         impacto: Math.abs(t.planAnual - t.proyeccion),
       })

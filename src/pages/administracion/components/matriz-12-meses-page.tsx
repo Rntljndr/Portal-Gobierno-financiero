@@ -49,10 +49,10 @@ export function Matriz12MesesPage({ title, subtitle, note, ejercicio, ejercicios
               <Select value={String(ejercicio)} onChange={(v) => onChangeEjercicio(Number(v))} options={ejercicios.map((e) => String(e))} className="w-[120px]" />
             </div>
             <Button variant="outline" size="default">
-              <Icon name="upload" size={13} color="#0047B0" /> Importar
+              <Icon name="upload" size={13} color="var(--color-primary)" /> Importar
             </Button>
             <Button variant="outline" size="default" onClick={() => showToast('Exportación generada correctamente.')}>
-              <Icon name="download" size={13} color="#0047B0" /> Exportar
+              <Icon name="download" size={13} color="var(--color-primary)" /> Exportar
             </Button>
           </div>
         }

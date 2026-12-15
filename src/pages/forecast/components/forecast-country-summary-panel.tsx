@@ -18,13 +18,15 @@ interface ForecastCountrySummaryPanelProps {
 export function ForecastCountrySummaryPanel({ activo, anterior }: ForecastCountrySummaryPanelProps) {
   const [open, setOpen] = useState(true)
   const rows = buildForecastCountrySummary(activo, anterior)
+  // Conceptos homologados con los reportes (revisión con Dahiana, dic 2026): la versión abierta es el forecast en edición.
+  const etiqueta = activo.estado === 'Abierto' ? 'Forecast en edición' : 'Forecast'
 
   return (
-    <div className="mx-8 mb-5 rounded-[18px] bg-[linear-gradient(180deg,var(--color-cs-azul)_0%,#003685_100%)] p-5.5">
+    <div className="mx-8 mb-5 rounded-[18px] bg-[linear-gradient(180deg,var(--panel-azul)_0%,var(--panel-azul-2)_100%)] p-5.5">
       <div className={cn('flex items-center gap-4', open && 'mb-4.5')}>
         <button type="button" onClick={() => setOpen((v) => !v)} className="min-w-0 flex-1 text-left">
           <div className="text-[17px] leading-tight font-extrabold tracking-tight text-white">Resumen forecast por país</div>
-          <div className="mt-0.5 text-xs text-white/72">Forecast actual vs. forecast anterior y plan, en moneda de origen</div>
+          <div className="mt-0.5 text-xs text-white/72">{etiqueta} vs. plan y forecast anterior, en moneda de origen</div>
         </button>
         <button
           type="button"
@@ -40,7 +42,7 @@ export function ForecastCountrySummaryPanel({ activo, anterior }: ForecastCountr
         <div className="flex gap-2.5 overflow-x-auto pb-1">
           {rows.map((c) => (
             <div key={c.pais} className="w-[calc((100%-12.5px)/6)] shrink-0">
-              <ForecastCountrySummaryCard c={c} />
+              <ForecastCountrySummaryCard c={c} etiqueta={etiqueta} />
             </div>
           ))}
         </div>

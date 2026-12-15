@@ -38,7 +38,7 @@ function MonthTable({ colLabel, values, format, color }: { colLabel: string; val
 export function PaisDrawerTasaTab({ macro }: { macro: PaisMacroData }) {
   return (
     <div>
-      <SectionHeader title="Tasa de Cambio utilizada en presupuesto 2027" sub={`${macro.monedaLocal} / USD · Valores mensuales`} />
+      <SectionHeader title="Tasa de Cambio utilizada en plan 2027" sub={`${macro.monedaLocal} / USD · Valores mensuales`} />
       <MonthTable colLabel={`${macro.monedaLocal} / USD`} values={macro.tasaCambio.map((r) => r.tasa)} format={(v) => v.toLocaleString('es-CL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} />
     </div>
   )
@@ -47,7 +47,7 @@ export function PaisDrawerTasaTab({ macro }: { macro: PaisMacroData }) {
 export function PaisDrawerIpcTab({ macro }: { macro: PaisMacroData }) {
   return (
     <div>
-      <SectionHeader title="IPC utilizado en presupuesto 2027" sub="Variación mensual · Valores en %" />
+      <SectionHeader title="IPC utilizado en plan 2027" sub="Variación mensual · Valores en %" />
       <MonthTable
         colLabel="IPC (%)"
         values={macro.ipc.map((r) => r.valor)}

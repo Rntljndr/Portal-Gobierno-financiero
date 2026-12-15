@@ -1,8 +1,7 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState } from 'react'
 import { Breadcrumb, Icon, PageHeader, SegmentedTabs } from '@/shared/ui'
 import { servicios, type Pais } from '@/data/services'
 import { currencyViews, type CurrencyView } from '@/data/reporteria'
-import { useBreadcrumbFrom } from '@/shared/lib/breadcrumb-origin'
 import { ConsolidadoFiltersBar } from './components/consolidado-filters'
 import { ConsolidadoKpiStrip } from './components/consolidado-kpi-strip'
 import { ConsolidadoRubroCards } from './components/consolidado-rubro-cards'
@@ -13,17 +12,11 @@ import { ConsolidadoSelectPaisEmpty } from './components/consolidado-select-pais
 import { useConsolidadoFilters } from './lib/use-consolidado-filters'
 import { filterServicios } from './lib/filter-servicios'
 import { requierePaisUnico } from './lib/vista-amounts'
+import { MIGAS } from '@/shared/lib/migas'
 
-const BREADCRUMB_TRAILS: Record<'default' | 'reportes', { label: string; to?: string }[]> = {
-  default: [{ label: 'SIP', to: '/' }, { label: 'Presupuesto', to: '/ejercicios' }, { label: 'Tecnología' }],
-  reportes: [{ label: 'SIP', to: '/' }, { label: 'Reportes', to: '/reportes' }, { label: 'Tecnología' }],
-}
+const TRAIL_PLAN = [...MIGAS.reportePlanificacion, { label: 'Reporte Tecnología' }]
 
-const TRAIL_PLAN = [{ label: 'SIP', to: '/' }, { label: 'Reporte de plan' }]
-
-/** `selector`: dentro del Reporte de plan, las tarjetas para cambiar de reporte (el encabezado pasa a ser el del plan). */
-export function ConsolidadoPage({ selector }: { selector?: ReactNode } = {}) {
-  const breadcrumbFrom = useBreadcrumbFrom()
+export function ConsolidadoPage() {
   const [vista, setVista] = useState<CurrencyView>('dolar')
   const [paisMoneda, setPaisMoneda] = useState<Pais | null>(null)
   const { filters, onChange } = useConsolidadoFilters()
@@ -39,10 +32,10 @@ export function ConsolidadoPage({ selector }: { selector?: ReactNode } = {}) {
 
   return (
     <div className="h-full overflow-y-auto">
-      <Breadcrumb items={selector ? TRAIL_PLAN : BREADCRUMB_TRAILS[breadcrumbFrom === 'reportes' ? 'reportes' : 'default']} />
+      <Breadcrumb items={TRAIL_PLAN} />
       <PageHeader
-        title={selector ? 'Reporte de plan' : 'Reporte Tecnología Cencosud'}
-        subtitle={selector ? undefined : 'Propuesta de plan, composición del gasto y distribución regional.'}
+        title="Reporte Tecnología"
+        subtitle="Propuesta de plan, composición del gasto y distribución regional."
         action={
           <div className="flex flex-col items-end gap-1.5">
             <div className="flex items-center gap-3">
@@ -52,7 +45,7 @@ export function ConsolidadoPage({ selector }: { selector?: ReactNode } = {}) {
             {necesitaPais && <PaisMonedaSelector vista={vista} value={paisMoneda} onChange={setPaisMoneda} />}
             {necesitaPais && !paisMoneda && (
               <span className="inline-flex items-center gap-1 text-[11.5px] text-muted-foreground">
-                <Icon name="info" size={12} color="#8A90A2" /> Selecciona un {vista === 'origen' ? 'país origen' : 'país destino'}.
+                <Icon name="info" size={12} color="var(--muted-foreground)" /> Selecciona un {vista === 'origen' ? 'país origen' : 'país destino'}.
               </span>
             )}
             {necesitaPais && paisMoneda && (
@@ -63,7 +56,6 @@ export function ConsolidadoPage({ selector }: { selector?: ReactNode } = {}) {
           </div>
         }
       />
-      {selector && <div className="mx-8 mb-6">{selector}</div>}
 
       <ConsolidadoFiltersBar
         filters={filters}

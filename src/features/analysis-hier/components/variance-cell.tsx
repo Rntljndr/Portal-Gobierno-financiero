@@ -9,7 +9,7 @@ interface VarianceCellProps {
 
 export function VarianceCell({ a, b, pct, bold }: VarianceCellProps) {
   const diff = a - b
-  const color = diff > 0 ? '#DC2626' : diff < 0 ? '#067647' : '#0047B0'
+  const color = diff > 0 ? '#DC2626' : diff < 0 ? '#067647' : 'var(--color-primary)'
   const icon = diff > 0 ? '↑' : diff < 0 ? '↓' : ''
   let text: string
   if (diff === 0) {

@@ -36,11 +36,11 @@ export const forecastVersions = [
 export const origenServicioOptions = ['Gasto post implementación', 'Nuevo CDG pendiente', 'Nuevo real pendiente', 'Nuevo servicio', 'Servicio recurrente']
 export const referenciaOptions = ['AG-CT-6601-EF', 'AG-OE-6601-EN', 'AG-OK-0247-GG', 'AG-SI-0346-HP']
 export const justificacionOptions = [
-  'Desvío por estacionalidad',
-  'Desvío por sub/sobre estimación de plan',
-  'Desvío por tipo de cambio',
+  'Variación por estacionalidad',
+  'Variación por sub/sobre estimación de plan',
+  'Variación por tipo de cambio',
   'Nuevo servicio pedido por unidad de negocio',
   'Reclasificación por cambio de PEP',
-  'Sin desvío presupuestario',
+  'Sin variación vs plan',
 ]
 export const descripcionOptions = ['Amortizaciones nuevos proyectos', 'Amortizaciones recurrentes centrales', 'Consumo Cloud', 'Licencias y suscripciones', 'Soporte y mantenimiento']

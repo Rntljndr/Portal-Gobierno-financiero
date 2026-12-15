@@ -20,7 +20,7 @@ export function PaisDrawer({ pais, onClose }: { pais: string; onClose: () => voi
     .filter((g) => g.children.length > 0)
 
   return (
-    <Drawer open onClose={onClose} title={`${countryFlags[pais] || ''} ${pais}`} subtitle="Indicadores presupuesto 2027" wide>
+    <Drawer open onClose={onClose} title={`${countryFlags[pais] || ''} ${pais}`} subtitle="Indicadores plan 2027" wide>
       <div className="-mx-[22px] -mt-5 flex border-b-2 border-[#E8EFFE] bg-[#F8FAFF]">
         {TABS.map((t) => (
           <button

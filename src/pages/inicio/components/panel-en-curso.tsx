@@ -4,7 +4,8 @@ import { currentExercise } from '@/data/exercises'
 import { forecastRoundsIniciales } from '@/data/forecast'
 import { getCierreSapFechasOrdenadas, PRELIM_MES_OPEN_LABEL } from '@/data/preliminares'
 import { REALES_LAST_CLOSED, REALES_ULTIMO_REAL_LABEL } from '@/data/reales'
-import { estadoEnCurso, fmtPct, fmtUsd } from '../lib/estado-ejercicios'
+import { estadoEnCurso, fmtPct, fmtUsd, lineasDelRol } from '../lib/estado-ejercicios'
+import { useRole } from '@/shared/context/use-role'
 import { Cifra, Proceso, Var } from './proceso'
 import { CicloMeses } from './ciclo-meses'
 
@@ -14,7 +15,8 @@ const fechaCorta = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateStri
  * forecast → cierre contable), cada etapa con acceso a su pantalla. */
 export function PanelEnCurso() {
   const navigate = useNavigate()
-  const e = estadoEnCurso()
+  const { role } = useRole()
+  const e = estadoEnCurso(lineasDelRol(role))
   const fcst = forecastRoundsIniciales.find((r) => r.estado === 'Abierto')
   const cierre = getCierreSapFechasOrdenadas(PRELIM_MES_OPEN_LABEL)[0]
   const mesAbierto = PRELIM_MES_OPEN_LABEL.split(' ')[0].toLowerCase()
@@ -52,7 +54,7 @@ export function PanelEnCurso() {
             detalle: (
               <>
                 {fcst ? `Hasta el ${fechaCorta(fcst.fechaTermino)} · ` : ''}
-                {e.fcstModificadas} líneas modificadas · <Var n={e.fcstDif}>{fmtUsd(e.fcstDif, true)} vs el anterior</Var>
+                {e.fcstModificadas} líneas modificadas · <Var n={e.fcstDif}>{fmtUsd(e.fcstDif, true)} vs el forecast anterior</Var>
               </>
             ),
             estado: fcst ? 'actual' : 'pendiente',
@@ -64,7 +66,7 @@ export function PanelEnCurso() {
 
       <div className="mt-auto flex flex-wrap gap-2">
         <Button onClick={() => navigate('/reporte-ejercicio-curso')}>
-          Reporte ejercicio en curso <Icon name="arrow_right" size={16} color="currentColor" />
+          Reporte eje. en curso {currentExercise.year} <Icon name="arrow_right" size={16} color="currentColor" />
         </Button>
         <Button variant="outline" onClick={() => navigate('/reporte-ejercicio-curso?vista=gestion')}>
           Ver en destino

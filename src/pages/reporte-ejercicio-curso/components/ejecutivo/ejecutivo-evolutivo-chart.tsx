@@ -14,7 +14,7 @@ const PAD_L = 6
 const PAD_B = 24
 const PAD_T = 10
 const PLAN_COLOR = '#94A3B8'
-const REAL_COLOR = '#0047B0'
+const REAL_COLOR = 'var(--color-primary)'
 const FORECAST_COLOR = '#7FB2F0'
 const ANTERIOR_COLOR = '#F59E0B'
 

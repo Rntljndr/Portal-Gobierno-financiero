@@ -21,7 +21,7 @@ export const ADMIN_SECCION_GRUPOS: AdminSeccionGrupo[] = [
   {
     label: 'Servicios',
     icon: 'drives',
-    secciones: [{ label: 'PEPS', to: '/administracion/peps', descripcion: 'Gestión de PEPs presupuestarios de Nivel 4.', icon: 'drives' }],
+    secciones: [{ label: 'PEPS', to: '/administracion/peps', descripcion: 'Gestión de PEPs del plan de Nivel 4.', icon: 'drives' }],
   },
   {
     label: 'Estructura organizacional',
@@ -50,7 +50,7 @@ export const ADMIN_SECCION_GRUPOS: AdminSeccionGrupo[] = [
     icon: 'control',
     secciones: [
       { label: 'Tipos de Solicitud', to: '/administracion/tipos-solicitud', descripcion: 'Tipos de solicitud y sus aprobadores.', icon: 'upload' },
-      { label: 'Justificación de Desvío', to: '/administracion/justificacion-desvio', descripcion: 'Justificaciones disponibles para explicar desvíos.', icon: 'alert' },
+      { label: 'Justificación de Variación', to: '/administracion/justificacion-desvio', descripcion: 'Justificaciones disponibles para explicar variaciones.', icon: 'alert' },
     ],
   },
   {

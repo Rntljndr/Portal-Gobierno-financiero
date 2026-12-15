@@ -29,17 +29,42 @@ interface ForecastTablaHeaderProps {
   ocultarComparar?: boolean
 }
 
-/** Header de la sección de servicios en la pantalla principal de Forecast. Orden de botones igual al
- * de Preliminares: Seleccionar todos — Contraer/Expandir todo — Columnas — Descargar — Carga masiva
- * — Comparar. "Enviar a Control de Gestión"/Aprobar/Rechazar ya no viven acá — están en
- * ForecastEnviarCdgBar, bajo la tabla (mismo lugar que en Presupuesto). Extraído aparte para mantener
- * ForecastListPage bajo el límite de líneas del linter. */
-export function ForecastTablaHeader({
-  activo,
+/** Encabezado de la sección de servicios en Forecast, en tres piezas (F, 5-nov):
+ * - `ForecastTablaHeader`: el título; sin pestañas de estado, lleva también Descargar y Carga masiva a la derecha.
+ * - `ForecastArchivoBotones`: Descargar y Carga masiva, a la derecha de las pestañas de estado (N4).
+ * - `ForecastTablaAcciones`: Seleccionar todos — Contraer/Expandir todo — Columnas — Comparar, arriba a la
+ *   derecha de la tabla.
+ * "Enviar a Control de Gestión"/Aprobar/Rechazar viven en ForecastEnviarCdgBar, bajo la tabla. */
+export function ForecastTablaHeader({ activo, roundMostrado, tab, onImportar, onDescargar, conArchivo }: Pick<ForecastTablaHeaderProps, 'activo' | 'roundMostrado' | 'tab' | 'onImportar' | 'onDescargar'> & { conArchivo: boolean }) {
+  return (
+    <div className="mx-8 mb-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="text-[13px] font-bold text-foreground">{tab === 'n4' ? 'Detalle forecast - Servicios N4' : 'Detalle forecast - Servicios N7'}</div>
+      {roundMostrado && conArchivo && <ForecastArchivoBotones activo={activo} onImportar={onImportar} onDescargar={onDescargar} />}
+    </div>
+  )
+}
+
+/** Descargar y Carga masiva (la carga, solo con un forecast abierto). */
+export function ForecastArchivoBotones({ activo, onImportar, onDescargar }: Pick<ForecastTablaHeaderProps, 'activo' | 'onImportar' | 'onDescargar'>) {
+  return (
+    <div className="flex flex-wrap items-center gap-2.5">
+      <Button variant="outline" size="sm" onClick={onDescargar}>
+        <Icon name="download" size={12} color="var(--color-primary)" /> Descargar
+      </Button>
+      {/* "el botón de edición masiva debe ser igual al de carga masiva de reales": mismo ícono y texto. */}
+      {activo && (
+        <Button variant="outline" size="sm" onClick={onImportar}>
+          <Icon name="upload" size={12} color="var(--color-primary)" /> Carga masiva
+        </Button>
+      )}
+    </div>
+  )
+}
+
+/** Acciones de la tabla, arriba a la derecha: Seleccionar todos — Contraer/Expandir todo — Columnas — Comparar. */
+export function ForecastTablaAcciones({
   roundMostrado,
   tab,
-  onImportar,
-  onDescargar,
   comparativaCount,
   onComparar,
   colapsoToggle,
@@ -47,39 +72,24 @@ export function ForecastTablaHeader({
   onChangeVisibleCols,
   seleccionarTodo,
   ocultarComparar,
-}: ForecastTablaHeaderProps) {
+}: Omit<ForecastTablaHeaderProps, 'activo' | 'onImportar' | 'onDescargar'>) {
+  if (!roundMostrado) return null
   return (
-    <div className="mx-8 mb-3 flex flex-wrap items-center justify-between gap-3">
-      <div className="text-[13px] font-bold text-foreground">{tab === 'n4' ? 'Detalle forecast - Servicios N4' : 'Detalle forecast - Servicios N7'}</div>
-      {roundMostrado && (
-        <div className="flex flex-wrap items-center gap-2.5">
-          {seleccionarTodo && (
-            <Button variant="outline" size="sm" onClick={seleccionarTodo.onToggle}>
-              <Icon name={seleccionarTodo.allSelected ? 'minus' : 'check'} size={12} color="#0047B0" />
-              {seleccionarTodo.allSelected ? 'Deseleccionar todo' : 'Seleccionar todos'}
-            </Button>
-          )}
-          {colapsoToggle && (
-            <Button variant="outline" size="sm" onClick={colapsoToggle.onToggleAll}>
-              <Icon name={colapsoToggle.allCollapsed ? 'chevron_down' : 'chevron_up'} size={12} color="#0047B0" />
-              {colapsoToggle.allCollapsed ? 'Expandir todo' : 'Contraer todo'}
-            </Button>
-          )}
-          <ForecastColumnasButton variant={tab} visibleCols={visibleCols} onChange={onChangeVisibleCols} />
-          <Button variant="outline" size="sm" onClick={onDescargar}>
-            <Icon name="download" size={12} color="#0047B0" /> Descargar
-          </Button>
-          {/* F: "el botón de edición masiva debe ser igual al de carga masiva de reales" — mismo ícono
-           * y texto que RealesToolbar/RealesDetailToolbar ("upload" + "Carga masiva"), ya coincide con
-           * el título del propio drawer (ForecastCargaMasivaDrawer). */}
-          {activo && (
-            <Button variant="outline" size="sm" onClick={onImportar}>
-              <Icon name="upload" size={12} color="#0047B0" /> Carga masiva
-            </Button>
-          )}
-          {!ocultarComparar && <ForecastCompararButton count={comparativaCount} onClick={onComparar} />}
-        </div>
+    <div className="mx-8 mb-3 flex flex-wrap items-center justify-end gap-2.5">
+      {seleccionarTodo && (
+        <Button variant="outline" size="sm" onClick={seleccionarTodo.onToggle}>
+          <Icon name={seleccionarTodo.allSelected ? 'minus' : 'check'} size={12} color="var(--color-primary)" />
+          {seleccionarTodo.allSelected ? 'Deseleccionar todo' : 'Seleccionar todos'}
+        </Button>
       )}
+      {colapsoToggle && (
+        <Button variant="outline" size="sm" onClick={colapsoToggle.onToggleAll}>
+          <Icon name={colapsoToggle.allCollapsed ? 'chevron_down' : 'chevron_up'} size={12} color="var(--color-primary)" />
+          {colapsoToggle.allCollapsed ? 'Expandir todo' : 'Contraer todo'}
+        </Button>
+      )}
+      <ForecastColumnasButton variant={tab} visibleCols={visibleCols} onChange={onChangeVisibleCols} />
+      {!ocultarComparar && <ForecastCompararButton count={comparativaCount} onClick={onComparar} />}
     </div>
   )
 }

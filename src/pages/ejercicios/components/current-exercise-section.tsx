@@ -53,8 +53,8 @@ export function CurrentExerciseSection() {
             </div>
             <div className="relative z-1 min-w-0">
               <div className="mb-0.5 text-[9.5px] font-bold tracking-[0.14em] text-white/70 uppercase">Reporte</div>
-              <div className="text-[15px] leading-tight font-bold tracking-tight">Reporte ejercicio en curso {currentExercise.year}</div>
-              <div className="mt-0.5 text-[11.5px] text-white/85">Gasto real, forecast y desvíos del año</div>
+              <div className="text-[15px] leading-tight font-bold tracking-tight">Reporte eje. en curso {currentExercise.year}</div>
+              <div className="mt-0.5 text-[11.5px] text-white/85">Gasto real, forecast y variaciones del año</div>
             </div>
           </div>
           <Button variant="onBlue" size="sm" className="relative z-1 ml-auto" onClick={() => navigate('/reporte-ejercicio-curso')}>

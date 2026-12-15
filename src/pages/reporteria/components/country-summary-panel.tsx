@@ -23,10 +23,10 @@ export function CountrySummaryPanel({ paisSel, metricMode, onMetricModeChange, v
   const cols = Math.min(countryBudgets.length, VISIBLE_CARDS)
 
   return (
-    <div className="mx-8 mb-6 rounded-2xl bg-[linear-gradient(180deg,var(--color-cs-azul)_0%,#003685_100%)] p-5.5">
+    <div className="mx-8 mb-6 rounded-2xl bg-[linear-gradient(180deg,var(--panel-azul)_0%,var(--panel-azul-2)_100%)] p-5.5">
       <div className="flex w-full flex-wrap items-center justify-between gap-3">
         <button type="button" onClick={() => setOpen((v) => !v)} className="text-left">
-          <div className="text-[17px] leading-tight font-extrabold tracking-tight text-white">Resumen presupuesto 2027</div>
+          <div className="text-[17px] leading-tight font-extrabold tracking-tight text-white">Resumen plan 2027</div>
           <div className="mt-0.5 text-xs text-white/72">Registro de montos, datos actualizados en tiempo real</div>
         </button>
         <div className="ml-auto flex items-center gap-3">

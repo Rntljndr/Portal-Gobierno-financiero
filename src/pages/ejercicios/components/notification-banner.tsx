@@ -16,7 +16,7 @@ export function NotificationBanner({ onOpen, onDismiss }: NotificationBannerProp
       onDismiss={onDismiss}
       title={
         <>
-          Apertura de Presupuesto 2027: tienes <strong className="font-bold text-primary">{pendingLineasCount} líneas presupuestarias</strong> pendientes de revisión y envío
+          Apertura de Presupuesto 2027: tienes <strong className="font-bold text-primary">{pendingLineasCount} líneas del plan</strong> pendientes de revisión y envío
         </>
       }
       action={

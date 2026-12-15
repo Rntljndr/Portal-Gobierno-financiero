@@ -2,7 +2,6 @@ import { pepN4Tablon } from '@/data/reporteria'
 import { pepN4Meta, type PepRubro } from '@/data/pep-n4-meta'
 import type { ForecastEnvioEstado, ForecastN4Linea, ForecastN7Linea } from '@/data/forecast-lineas'
 import { calcLlaveDistribucion } from './forecast-llave'
-import { calcN4Completitud } from './forecast-completitud'
 
 export interface ForecastIdentidadBase {
   /** Código PEP completo (A8: homologado con Reales — antes era un "Cod de servicio" sintético
@@ -20,10 +19,7 @@ export interface ForecastIdentidadBase {
   estado: string
 }
 
-export interface ForecastIdentidadN4 extends ForecastIdentidadBase {
-  /** % de completitud del N4 (M6) — columna propia, al lado de Moneda; no existe a nivel N7. */
-  completitudPct: number
-}
+export type ForecastIdentidadN4 = ForecastIdentidadBase
 
 /** Identidad de un servicio N4 para las columnas copiadas de ForecastN4Historico (F) — Estado se
  * deriva de datos reales (¿algún N7 hijo quedó en edición manual?); el resto sale de `pepN4Meta`
@@ -43,7 +39,6 @@ export function n4Identidad(n4: ForecastN4Linea): ForecastIdentidadN4 {
     moneda: meta?.moneda ?? '—',
     rubro: meta?.rubro ?? 'OPEX',
     estado: hasManual ? 'Manual' : 'Automático',
-    completitudPct: calcN4Completitud(n4),
   }
 }
 
@@ -119,8 +114,6 @@ export function forecastIdentitySortValue(identidad: ForecastIdentidadN4 | Forec
       return identidad.moneda
     case 'rubro':
       return identidad.rubro
-    case 'completitud':
-      return 'completitudPct' in identidad ? identidad.completitudPct : 0
     case 'centroCosto':
       return 'centroCosto' in identidad ? identidad.centroCosto : ''
     case 'asignacion':

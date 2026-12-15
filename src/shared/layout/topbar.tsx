@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { Icon } from '@/shared/ui'
 import { RoleSwitcher } from './role-switcher'
 import { TopbarTabs } from './topbar-tabs'
@@ -17,12 +18,12 @@ export function Topbar({ pais = 'Chile', notifCount = 3 }: TopbarProps) {
           {pais}
           <Icon name="chevron_down" size={12} color="#061494" />
         </div>
-        <div className="relative cursor-pointer p-1.5">
+        <Link to="/notificaciones" aria-label="Notificaciones" className="relative cursor-pointer p-1.5">
           <Icon name="bell" size={18} color="#455B85" />
           {notifCount > 0 && (
             <div className="absolute top-0.5 right-0.5 size-2.5 rounded-full border-2 border-white bg-cs-naranja" />
           )}
-        </div>
+        </Link>
         <RoleSwitcher />
       </div>
     </div>

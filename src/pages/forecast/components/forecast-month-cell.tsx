@@ -25,7 +25,7 @@ export function ForecastMonthCell({ value, locked, manual = false, disabledReaso
           {/* F: alinear los valores de mes al mismo borde derecho que Plan/Forecast anterior — el
            * ícono no debe ocupar espacio en el layout mientras está oculto (`hidden`, no `opacity-0`). */}
           <span className="hidden items-center group-hover:inline-flex">
-            <Icon name={disabledReason ? 'alert' : 'lock'} size={10} color="#8A90A2" />
+            <Icon name={disabledReason ? 'alert' : 'lock'} size={10} color="var(--muted-foreground)" />
           </span>
         </span>
       </td>
@@ -56,7 +56,7 @@ export function ForecastMonthCell({ value, locked, manual = false, disabledReaso
       <span className="inline-flex items-center justify-end gap-1">
         {formatForecastAmount(value)}
         <span className="hidden items-center group-hover:inline-flex">
-          <Icon name="edit" size={10} color="#0047B0" />
+          <Icon name="edit" size={10} color="var(--color-primary)" />
         </span>
       </span>
     </td>

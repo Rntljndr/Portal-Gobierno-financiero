@@ -35,7 +35,7 @@ export function CentrosCostoTable({ rows, onEdit }: CentrosCostoTableProps) {
               <td className="p-[12px_14px]">
                 <div className="flex justify-end">
                   <button type="button" onClick={() => onEdit(row)} aria-label="Editar" className="flex size-7 items-center justify-center rounded-md text-primary hover:bg-surface-hover">
-                    <Icon name="edit" size={14} color="#0047B0" />
+                    <Icon name="edit" size={14} color="var(--color-primary)" />
                   </button>
                 </div>
               </td>

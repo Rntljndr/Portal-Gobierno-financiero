@@ -1,4 +1,4 @@
-import { Icon } from '@/shared/ui'
+import { SortIcon } from '@/shared/ui'
 import { cn } from '@/shared/lib/utils'
 import type { CurrencyView } from '@/data/reporteria'
 import type { DireccionSortCol, SortDir } from '../lib/sort-direccion-tree'
@@ -33,7 +33,7 @@ function Sortable({ col, label, align = 'right', bordL, sortCol, sortDir, onSort
         className={cn('inline-flex items-center gap-1 normal-case', align === 'left' ? 'justify-start' : 'flex-row-reverse', active ? 'text-primary' : 'hover:text-primary')}
       >
         {label}
-        <Icon name={active && sortDir === 'asc' ? 'chevron_up' : 'chevron_down'} size={11} color="currentColor" />
+        <SortIcon dir={active ? sortDir : null} />
       </button>
     </th>
   )

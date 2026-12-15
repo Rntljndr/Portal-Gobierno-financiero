@@ -73,7 +73,7 @@ const COLUMNS: { col: NonNullable<ServicioSortCol>; label: string; align?: 'righ
   { col: 'varMonto', label: 'Var. monto', align: 'right' },
   { col: 'varPct', label: 'Var. %', align: 'right' },
   { col: 'hcPlan', label: 'HC plan', align: 'right' },
-  { col: 'justificacionDesvio', label: 'Justificación desvío' },
+  { col: 'justificacionDesvio', label: 'Justificación de variación' },
 ]
 
 export function ConsolidadoServicioTable({ rows }: { rows: ServicioLineaRow[] }) {

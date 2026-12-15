@@ -5,9 +5,9 @@ import { FORECAST_JUSTIFICACION_NIVEL } from './forecast-config'
 export type ForecastDesvioIndicador = 'sin-desvio' | 'justificado' | 'sin-justificar'
 
 export const FORECAST_DESVIO_INDICADOR_LABEL: Record<ForecastDesvioIndicador, string> = {
-  'sin-desvio': 'Sin desvío',
-  justificado: 'Con desvío – justificado',
-  'sin-justificar': 'Con desvío – sin justificar',
+  'sin-desvio': 'Sin variación',
+  justificado: 'Con variación – justificada',
+  'sin-justificar': 'Con variación – sin justificar',
 }
 
 function tieneNotaConJustificacion(notas: Record<string, ForecastMesNota>): boolean {

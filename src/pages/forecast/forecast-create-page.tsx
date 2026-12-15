@@ -7,6 +7,7 @@ import { useForecastStore } from './lib/use-forecast-store'
 import { useCrearForecast } from './lib/use-crear-forecast'
 import { CrearForecastFormFields } from './components/crear-forecast-form'
 import { TasasCambioTable } from './components/tasas-cambio-table'
+import { MIGAS } from '@/shared/lib/migas'
 
 export function ForecastCreatePage() {
   const navigate = useNavigate()
@@ -19,7 +20,7 @@ export function ForecastCreatePage() {
   if (hasActivo) {
     return (
       <div className="mx-8 my-8">
-        <EmptyState icon="calendar" title="Ya hay un forecast abierto" text="Cerrá el forecast activo antes de abrir uno nuevo." />
+        <EmptyState icon="calendar" title="Ya hay un forecast abierto" text="Cierra el forecast en edición antes de abrir uno nuevo." />
         <div className="mt-4 flex justify-center">
           <Button variant="outline" onClick={() => navigate('/forecast')}>
             Volver al Forecast
@@ -56,7 +57,7 @@ export function ForecastCreatePage() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <Breadcrumb items={[{ label: 'SIP', to: '/' }, { label: 'Forecast', to: '/forecast' }, { label: 'Nuevo Forecast' }]} />
+      <Breadcrumb items={[...MIGAS.enCurso, { label: 'Forecast', to: '/forecast' }, { label: 'Nuevo Forecast' }]} />
       <PageHeader title="Nuevo Forecast" subtitle="Completá los datos para crear un nuevo ejercicio de forecast" />
 
       <div className="mx-8 mb-4">

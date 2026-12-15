@@ -1,15 +1,14 @@
 import { useState } from 'react'
 import { Icon, Tag } from '@/shared/ui'
-import { TD, TD_NUM, TH, TR, TR_HEAD } from '../base/tabla'
+import { TD, TD_CIFRA, TH, TR, TR_HEAD } from '../base/tabla'
 import { cn } from '@/shared/lib/utils'
-import { aplanar, claseSigno, DIM_LABEL, fmtHc, fmtMonto, fmtPct, medir, METRICAS, type Metrica, type Moneda, type Periodo, type PivotNodo } from '../../lib'
+import { aplanar, claseDesvio, DIM_LABEL, etiquetaMetrica, fmtHc, fmtMonto, fmtPct, medir, type Metrica, type Moneda, type Periodo, type PivotNodo } from '../../lib'
 import type { V3Linea } from '@/data/gasto-it-v3'
-import { EstadoTexto } from '../base/estado-chip'
 
 interface PivotTablaProps {
   nodos: PivotNodo[]
   lineas: V3Linea[]
-  metricaIds: string[]
+  metricas: Metrica[]
   moneda: Moneda
   periodo: Periodo
   seleccion: string | null
@@ -18,9 +17,8 @@ interface PivotTablaProps {
 
 /** Tabla dinámica: filas anidadas según las aperturas elegidas; clic en una fila la selecciona para el
  * evolutivo mensual; la flecha la abre al siguiente nivel. */
-export function PivotTabla({ nodos, lineas, metricaIds, moneda, periodo, seleccion, onSeleccion }: PivotTablaProps) {
+export function PivotTabla({ nodos, lineas, metricas, moneda, periodo, seleccion, onSeleccion }: PivotTablaProps) {
   const [abiertos, setAbiertos] = useState<Set<string>>(new Set())
-  const metricas = metricaIds.map((id) => METRICAS.find((m) => m.id === id)).filter((m): m is Metrica => Boolean(m))
   const totalPlan = medir(lineas, periodo).plan
   const filas = aplanar(nodos, abiertos)
   const toggle = (k: string) => setAbiertos((s) => new Set(s.has(k) ? [...s].filter((x) => x !== k) : [...s, k]))
@@ -28,10 +26,11 @@ export function PivotTabla({ nodos, lineas, metricaIds, moneda, periodo, selecci
     const v = m.valor(n.m, n, totalPlan)
     if (m.tipo === 'hc') return <span>{n.hc.aplica ? fmtHc(v) : '—'}</span>
     const signed = m.semaforo || m.id === 'varPct'
-    const txt = m.tipo === 'monto' ? fmtMonto(v, moneda, signed) : fmtPct(v, signed, m.id === 'pesoVenta' ? 2 : 1)
-    if (m.id === 'varPct') return <span className={claseSigno(v)}>{txt}</span>
+    const txt = m.tipo === 'monto' ? fmtMonto(v, moneda, signed) : fmtPct(v, signed)
+    // Variaciones en texto, sin ícono: rojo o verde solo si superan el umbral (lib/umbral.ts).
+    if (m.id === 'varPct') return <span className={claseDesvio(v)}>{txt}</span>
     if (!m.semaforo) return <span>{txt}</span>
-    return <EstadoTexto pct={n.m.desvPct}>{txt}</EstadoTexto>
+    return <span className={claseDesvio(m.pct ? m.pct(n) : m.id.startsWith('desvFc') ? n.m.desvFcPct : n.m.desvPct)}>{txt}</span>
   }
 
   return (
@@ -39,10 +38,10 @@ export function PivotTabla({ nodos, lineas, metricaIds, moneda, periodo, selecci
       <table className="w-full min-w-[900px]">
         <thead className="sticky top-0 z-[1] bg-white">
           <tr className={TR_HEAD}>
-            <th className={`${TH} text-left`}>{nodos[0] ? DIM_LABEL[nodos[0].nivel] : 'Apertura'}</th>
+            <th className={`${TH} text-left font-medium`}>{nodos[0] ? DIM_LABEL[nodos[0].nivel] : 'Apertura'}</th>
             {metricas.map((m) => (
-              <th key={m.id} className={`${TH} text-right`}>
-                {m.label}
+              <th key={m.id} className={`${TH} text-right font-medium`}>
+                {etiquetaMetrica(m, periodo)}
               </th>
             ))}
             <th className={`${TH} w-10`} />
@@ -57,7 +56,7 @@ export function PivotTabla({ nodos, lineas, metricaIds, moneda, periodo, selecci
             >
               <td className={TD} style={{ paddingLeft: 12 + depth * 22 }}>
                 <div className="flex items-center gap-2">
-                  <span className={depth ? 'text-cs-gris-oscuro' : 'font-bold'}>{nodo.nombre}</span>
+                  <span className={depth ? 'text-cs-gris-oscuro' : 'font-medium'}>{nodo.nombre}</span>
                   {depth > 0 && (
                     <Tag color="gray" size="sm">
                       {DIM_LABEL[nodo.nivel]}
@@ -66,7 +65,7 @@ export function PivotTabla({ nodos, lineas, metricaIds, moneda, periodo, selecci
                 </div>
               </td>
               {metricas.map((m) => (
-                <td key={m.id} className={TD_NUM}>
+                <td key={m.id} className={TD_CIFRA}>
                   {celda(m, nodo)}
                 </td>
               ))}

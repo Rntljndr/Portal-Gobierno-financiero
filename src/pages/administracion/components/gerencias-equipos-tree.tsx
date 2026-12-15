@@ -45,9 +45,9 @@ export function GerenciasEquiposTree({ areas, expandidos, onToggle, onAction }: 
               <tr className="border-t border-[#F1F3F8] hover:bg-surface-hover">
                 <td className={td}>
                   <button type="button" onClick={() => onToggle(area.id)} className="flex items-center gap-2 text-left">
-                    <Icon name={expandidos.has(area.id) ? 'chevron_down' : 'chevron_right'} size={13} color="#8A90A2" />
+                    <Icon name={expandidos.has(area.id) ? 'chevron_down' : 'chevron_right'} size={13} color="var(--muted-foreground)" />
                     <span className="flex size-7 items-center justify-center rounded-lg bg-[#EEF4FF] text-primary">
-                      <Icon name="drives" size={14} color="#0047B0" />
+                      <Icon name="drives" size={14} color="var(--color-primary)" />
                     </span>
                     <span className="font-bold text-foreground">{area.nombre}</span>
                     <span className="text-[11.5px] font-normal text-muted-foreground">
@@ -70,9 +70,9 @@ export function GerenciasEquiposTree({ areas, expandidos, onToggle, onAction }: 
                     <tr className="border-t border-[#F1F3F8] hover:bg-surface-hover">
                       <td className={td} style={{ paddingLeft: 28 }}>
                         <button type="button" onClick={() => onToggle(gerencia.id)} className="flex items-center gap-2 text-left">
-                          <Icon name={expandidos.has(gerencia.id) ? 'chevron_down' : 'chevron_right'} size={12} color="#8A90A2" />
+                          <Icon name={expandidos.has(gerencia.id) ? 'chevron_down' : 'chevron_right'} size={12} color="var(--muted-foreground)" />
                           <span className="flex size-6.5 items-center justify-center rounded-md bg-[#EEF4FF] text-primary">
-                            <Icon name="config" size={13} color="#0047B0" />
+                            <Icon name="config" size={13} color="var(--color-primary)" />
                           </span>
                           <span className="font-semibold text-foreground">{gerencia.nombre}</span>
                           <span className="text-[11.5px] font-normal text-muted-foreground">{gerencia.equipos.length} equipos</span>

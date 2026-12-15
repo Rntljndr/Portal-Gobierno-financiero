@@ -37,7 +37,7 @@ export function StatusTabs<K extends string = StatusTab>({ active, onChange, cou
             <span
               className={cn(
                 'flex min-w-[22px] items-center justify-center rounded-full bg-cs-naranja px-1.5 py-0.5 text-[10.5px] font-bold text-white',
-                !isActive && 'bg-slate-200 text-[#8A90A2]',
+                !isActive && 'bg-slate-200 text-muted-foreground',
                 isActive && 'bg-primary',
               )}
             >

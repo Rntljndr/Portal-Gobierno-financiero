@@ -1,12 +1,13 @@
-import { monthLabels, REALES_LAST_CLOSED } from '@/data/reales'
+import { monthLabels } from '@/data/reales'
+import { mesesCerrados } from './reales-anio'
 import type { RealesRow } from '@/data/reales'
 import { calcMonths, calcTotals } from './reales-calc'
 
 export function downloadRealesCsv(rows: RealesRow[], filename: string) {
-  const monthHeaders = monthLabels.map((n, i) => `${n} (${i < REALES_LAST_CLOSED ? 'Real' : 'Forecast'})`)
+  const monthHeaders = monthLabels.map((n, i) => `${n} (${i < mesesCerrados() ? 'Real' : 'Forecast'})`)
   const header = ['Código', 'Nombre', 'País Origen', 'Gerencia Padre', 'Gerencia', 'Equipo', 'C. Costo', 'Asignación', 'Bandera', 'Cta. Contable', 'Moneda']
     .concat(monthHeaders)
-    .concat(['Plan acumulado', 'Real acumulado', 'Desvío acumulado', 'Desvío % acumulado', 'Plan total', 'Real+Forecast', 'Desvío anual', 'Desvío % anual'])
+    .concat(['Plan acumulado', 'Real acumulado', 'Variación acumulada', 'Var. % acumulado', 'Plan total', 'Real+Forecast', 'Variación anual', 'Var. % anual'])
     .join(',')
 
   const csvRows = rows.map((r) => {

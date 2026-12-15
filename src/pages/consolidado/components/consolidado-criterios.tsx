@@ -9,7 +9,7 @@ export function ConsolidadoCriterios() {
     <div className="mx-8 mb-8 rounded-xl border border-border bg-white">
       <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full items-center justify-between p-[12px_18px] text-left">
         <span className="text-[13px] font-bold text-foreground">Criterios de lectura del consolidado</span>
-        <Icon name={open ? 'chevron_up' : 'chevron_down'} size={13} color="#0047B0" />
+        <Icon name={open ? 'chevron_up' : 'chevron_down'} size={13} color="var(--color-primary)" />
       </button>
       {open && (
         <div className="flex flex-col gap-2.5 border-t border-border p-[14px_18px] text-xs text-muted-foreground">

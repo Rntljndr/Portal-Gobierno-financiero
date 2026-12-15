@@ -12,22 +12,22 @@ function HabilitadoBadge({ habilitado }: { habilitado: boolean }) {
 }
 
 const columns: CatalogoColumnDef<JustificacionDesvioCatalogo>[] = [
-  { key: 'descripcion', label: 'Justificación de Desvío' },
-  { key: 'presupuesto', label: 'Presupuesto', render: (row) => <HabilitadoBadge habilitado={row.presupuesto} /> },
+  { key: 'descripcion', label: 'Justificación de Variación' },
+  { key: 'presupuesto', label: 'Plan', render: (row) => <HabilitadoBadge habilitado={row.presupuesto} /> },
   { key: 'forecast', label: 'Forecast', render: (row) => <HabilitadoBadge habilitado={row.forecast} /> },
 ]
 
 const fields: CatalogoFieldDef<JustificacionDesvioCatalogo>[] = [
-  { key: 'descripcion', label: 'Descripción', type: 'text', placeholder: 'Ej: Desvío x Tipo de Cambio', required: true },
-  { key: 'presupuesto', label: 'Disponible en Presupuesto', type: 'toggle', helperText: 'La justificación se podrá elegir al explicar desvíos de presupuesto' },
-  { key: 'forecast', label: 'Disponible en Forecast', type: 'toggle', helperText: 'La justificación se podrá elegir al explicar desvíos de forecast' },
+  { key: 'descripcion', label: 'Descripción', type: 'text', placeholder: 'Ej: Variación x Tipo de Cambio', required: true },
+  { key: 'presupuesto', label: 'Disponible en Plan', type: 'toggle', helperText: 'La justificación se podrá elegir al explicar variaciones del plan' },
+  { key: 'forecast', label: 'Disponible en Forecast', type: 'toggle', helperText: 'La justificación se podrá elegir al explicar variaciones de forecast' },
 ]
 
 export function JustificacionDesvioPage() {
   return (
     <CatalogoAdminPage
-      title="Justificación de Desvío"
-      subtitle="Gestión de las justificaciones disponibles para explicar desvíos"
+      title="Justificación de Variación"
+      subtitle="Gestión de las justificaciones disponibles para explicar variaciones"
       seed={justificacionesDesvioCatalogo}
       columns={columns}
       fields={fields}

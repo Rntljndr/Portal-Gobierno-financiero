@@ -38,7 +38,7 @@ export function CatalogoTable<T extends { id: string }>({ rows, columns, allowDe
                 <td className="p-[12px_14px]">
                   <div className="flex justify-end gap-1">
                     <button type="button" onClick={() => onEdit(row)} aria-label="Editar" className="flex size-7 items-center justify-center rounded-md text-primary hover:bg-surface-hover">
-                      <Icon name="edit" size={14} color="#0047B0" />
+                      <Icon name="edit" size={14} color="var(--color-primary)" />
                     </button>
                     {allowDelete && (
                       <button

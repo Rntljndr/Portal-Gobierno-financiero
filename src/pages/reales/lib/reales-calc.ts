@@ -1,4 +1,5 @@
-import { monthKeys, REALES_LAST_CLOSED, type RealesRow } from '@/data/reales'
+import { monthKeys, type RealesRow } from '@/data/reales'
+import { mesesCerrados } from './reales-anio'
 
 export interface RealesTotals {
   plan: number
@@ -14,18 +15,23 @@ export interface RealesTotals {
 export function calcMonths(row: Pick<RealesRow, 'meses' | 'planFactor'>): number[] {
   return monthKeys.map((k, i) => {
     const base = row.meses[k] || 0
-    return i < REALES_LAST_CLOSED ? base * row.planFactor : base * 0.96
+    return i < mesesCerrados() ? base * row.planFactor : base * 0.96
   })
+}
+
+/** Presupuesto (plan) mensual de la línea. */
+export function calcPlanMonths(row: Pick<RealesRow, 'meses'>): number[] {
+  return monthKeys.map((k) => row.meses[k] || 0)
 }
 
 export function calcTotals(row: Pick<RealesRow, 'meses' | 'planFactor'>): RealesTotals {
   const plan = monthKeys.reduce((s, k) => s + (row.meses[k] || 0), 0)
-  const real = monthKeys.slice(0, REALES_LAST_CLOSED).reduce((s, k) => s + (row.meses[k] || 0) * row.planFactor, 0)
-  const forecast = monthKeys.slice(REALES_LAST_CLOSED).reduce((s, k) => s + (row.meses[k] || 0) * 0.96, 0)
+  const real = monthKeys.slice(0, mesesCerrados()).reduce((s, k) => s + (row.meses[k] || 0) * row.planFactor, 0)
+  const forecast = monthKeys.slice(mesesCerrados()).reduce((s, k) => s + (row.meses[k] || 0) * 0.96, 0)
   const realMasForecast = real + forecast
   const desvio = realMasForecast - plan
   const pctDesvio = plan > 0 ? (desvio / plan) * 100 : 0
-  const planAcum = (plan * REALES_LAST_CLOSED) / 12
+  const planAcum = (plan * mesesCerrados()) / 12
   const desvioAcumMonto = real - planAcum
   const desvioAcumPct = planAcum > 0 ? (desvioAcumMonto / planAcum) * 100 : null
   return { plan, real, realMasForecast, desvio, pctDesvio, planAcum, desvioAcumMonto, desvioAcumPct }
@@ -74,7 +80,7 @@ export interface ComparisonSeries {
 }
 
 export const COMPARISON_SERIES: Record<ComparisonSeries['key'], ComparisonSeries> = {
-  presupuesto: { key: 'presupuesto', label: 'Presupuesto', appliesTo: 'plan', factor: 1.0, color: '#0047B0', textColor: '#1a4a8a', bg: '#F7FAFF', border: '#C8D9F5' },
+  presupuesto: { key: 'presupuesto', label: 'Plan', appliesTo: 'plan', factor: 1.0, color: 'var(--color-primary)', textColor: '#1a4a8a', bg: '#F7FAFF', border: '#C8D9F5' },
   forecast: { key: 'forecast', label: 'Forecast', appliesTo: 'real', factor: 0.97, color: '#6922E7', textColor: '#5518B8', bg: '#F8F5FF', border: '#CFC0F4' },
   anioAnterior: { key: 'anioAnterior', label: 'Año anterior', appliesTo: 'real', factor: 0.88, color: '#22976B', textColor: '#166B49', bg: '#F3FAF7', border: '#AADCC4' },
 }

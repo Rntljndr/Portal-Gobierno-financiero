@@ -32,7 +32,7 @@ export function TableHeader({ layout, sortCol, sortDir, onSort }: TableHeaderPro
                   <Icon
                     name={sortCol === sortKey && sortDir === 'asc' ? 'chevron_left' : 'chevron_right'}
                     size={10}
-                    color={sortCol === sortKey ? '#0047B0' : '#94A3B8'}
+                    color={sortCol === sortKey ? 'var(--color-primary)' : '#94A3B8'}
                   />
                 </button>
               ) : (

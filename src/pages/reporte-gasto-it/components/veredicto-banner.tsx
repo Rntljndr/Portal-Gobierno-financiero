@@ -52,7 +52,7 @@ export function VeredictoBanner({ alcanceLabel, t, acciones, onVerAcciones }: Ve
               <Icon name="info" size={14} color="currentColor" />
             </span>
             <span>
-              El total está en línea porque los desvíos se compensan: {sobre.length} líneas van sobre plan (la mayor, {sobre[0]?.titulo}) y{' '}
+              El total está en línea porque las variaciones se compensan: {sobre.length} líneas van sobre plan (la mayor, {sobre[0]?.titulo}) y{' '}
               {sub.length} bajo plan (la mayor, {sub[0]?.titulo}).
             </span>
           </span>
@@ -73,7 +73,7 @@ export function VeredictoBanner({ alcanceLabel, t, acciones, onVerAcciones }: Ve
           </>
         ) : (
           <span className="flex items-center gap-2 text-[13px] text-success">
-            <Icon name="circle_check" size={15} color="currentColor" /> Sin desvíos que requieran acción en este alcance.
+            <Icon name="circle_check" size={15} color="currentColor" /> Sin variaciones que requieran acción en este alcance.
           </span>
         )}
       </div>

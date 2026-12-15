@@ -31,7 +31,7 @@ function validate(f: CrearForecastForm): FormErrors {
   if (!f.fechaTermino) errors.fechaTermino = 'La fecha de término es requerida'
   else if (f.fechaTermino <= f.fechaInicio) errors.fechaTermino = 'Debe ser posterior a la fecha de inicio'
   const desvioNum = Number(f.desvio)
-  if (f.desvio === '') errors.desvio = 'El porcentaje de desvío es requerido'
+  if (f.desvio === '') errors.desvio = 'El porcentaje de variación es requerido'
   else if (Number.isNaN(desvioNum) || desvioNum < 0 || desvioNum > 100) errors.desvio = 'Debe ser un valor entre 0 y 100'
   return errors
 }

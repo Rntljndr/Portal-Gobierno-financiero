@@ -19,7 +19,7 @@ export function ConsolidadaFiltersFields({ filters, onChange }: ConsolidadaFilte
       <div className="col-span-2 md:col-span-4">
         <label className={label}>Buscar PEP, servicio, cuenta</label>
         <div className="flex h-9 items-center gap-2 rounded-lg border border-border bg-white px-3">
-          <Icon name="search" size={14} color="#8A90A2" />
+          <Icon name="search" size={14} color="var(--muted-foreground)" />
           <input
             value={filters.buscar}
             onChange={(e) => onChange('buscar', e.target.value)}

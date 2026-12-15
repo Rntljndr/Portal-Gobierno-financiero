@@ -4,7 +4,8 @@ import { Icon, IconBox, ProgressBar, Tag, type IconName } from '@/shared/ui'
 import { getCierreSapFechasOrdenadas, PRELIM_MES_OPEN_LABEL } from '@/data/preliminares'
 import { REALES_LAST_CLOSED, REALES_ULTIMO_REAL_LABEL } from '@/data/reales'
 import { diasHasta, fechaLarga } from '../lib/accesos'
-import { estadoEnCurso, fmtPct, fmtUsd } from '../lib/estado-ejercicios'
+import { estadoEnCurso, fmtPct, fmtUsd, lineasDelRol } from '../lib/estado-ejercicios'
+import { useRole } from '@/shared/context/use-role'
 import { forecastAbierto } from '../lib/tareas'
 import { Var } from './proceso'
 
@@ -49,7 +50,8 @@ function ModuloCard({ to, icono, titulo, estado, cifra, cifraLabel, contexto, pr
 
 /** Forecast, Reales y Preliminares del ejercicio en curso, cada uno con su estado y cifras del momento. */
 export function GestionModulos() {
-  const e = estadoEnCurso()
+  const { role } = useRole()
+  const e = estadoEnCurso(lineasDelRol(role))
   const fcst = forecastAbierto()
   const cierre = getCierreSapFechasOrdenadas(PRELIM_MES_OPEN_LABEL)[0]
   const dFcst = fcst ? diasHasta(fcst.fechaTermino) : 0

@@ -36,7 +36,7 @@ export function ConsolidadaMesSelector({ value, onChange }: { value: SelMonths; 
       <Popover.Trigger asChild>
         <button type="button" className="flex h-[38px] w-full items-center justify-between gap-2 rounded-lg border border-border bg-white px-3 text-left text-[12.5px] text-foreground hover:border-border-strong">
           <span className="overflow-hidden text-ellipsis whitespace-nowrap">{periodoLabel(value)}</span>
-          <Icon name="chevron_down" size={14} color="#8A90A2" />
+          <Icon name="chevron_down" size={14} color="var(--muted-foreground)" />
         </button>
       </Popover.Trigger>
       <Popover.Portal>
@@ -52,7 +52,7 @@ export function ConsolidadaMesSelector({ value, onChange }: { value: SelMonths; 
                     <span className="text-[12.5px] font-semibold text-foreground select-none">{q}</span>
                   </span>
                   <button type="button" onClick={(e) => { e.stopPropagation(); setExpanded((prev) => ({ ...prev, [q]: !prev[q] })) }} className="inline-flex items-center p-0.5 text-muted-foreground">
-                    <Icon name={isExpanded ? 'chevron_up' : 'chevron_down'} size={11} color="#8A90A2" />
+                    <Icon name={isExpanded ? 'chevron_up' : 'chevron_down'} size={11} color="var(--muted-foreground)" />
                   </button>
                 </div>
                 {isExpanded &&

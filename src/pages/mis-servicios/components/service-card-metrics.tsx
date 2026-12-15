@@ -30,13 +30,13 @@ export function ServiceCardMetrics({ s }: { s: Servicio }) {
       </div>
       <div className="my-0.5 h-px bg-border" />
       <div className="flex items-baseline justify-between">
-        <span>Variación $</span>
+        <span>Var. $</span>
         <b className={`text-[12.5px] font-bold tabular-nums ${tone}`}>
           {variacion === 0 ? '—' : `${variacion > 0 ? '+' : '−'}${s.moneda} ${formatNumber(Math.abs(variacion))}`}
         </b>
       </div>
       <div className="flex items-baseline justify-between">
-        <span>Variación %</span>
+        <span>Var. %</span>
         <b className={`text-[12.5px] font-bold tabular-nums ${tone}`}>
           {variacion === 0 ? '—' : `${varPct > 0 ? '+' : '−'}${Math.abs(varPct).toFixed(1)}%`}
         </b>

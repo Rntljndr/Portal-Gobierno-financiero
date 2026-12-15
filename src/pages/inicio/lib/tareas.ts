@@ -29,7 +29,7 @@ export function tareasPendientes(): Tarea[] {
   const tareas: Tarea[] = []
 
   if (porRevisar > 0)
-    tareas.push({ id: 'lineas', titulo: `Resolver ${porRevisar} líneas con revisión pedida`, detalle: 'Ejercicio 2027 · deben quedar enviadas antes del cierre del presupuesto', vence: CIERRE_PRESUPUESTO, tono: 'alerta', icono: 'edit', to: '/ejercicios/mis-servicios', cta: 'Revisar' })
+    tareas.push({ id: 'lineas', titulo: `Resolver ${porRevisar} líneas con revisión pedida`, detalle: 'Ejercicio 2027 · deben quedar enviadas antes del cierre del plan', vence: CIERRE_PRESUPUESTO, tono: 'alerta', icono: 'edit', to: '/ejercicios/mis-servicios', cta: 'Revisar' })
   if (fcst)
     tareas.push({ id: 'forecast', titulo: `Actualizar el ${fcst.titulo}`, detalle: `${curso.fcstModificadas} de ${curso.lineas} líneas ya modificadas respecto del forecast anterior`, vence: fcst.fechaTermino, tono: 'info', icono: 'trendup', to: '/forecast', cta: 'Ir a Forecast' })
   tareas.push({ id: 'prelim', titulo: `Completar los preliminares de ${PRELIM_MES_OPEN_LABEL.toLowerCase()}`, detalle: `${fmtPct(curso.prelimAvancePct)} cargado contra el forecast del mes`, tono: 'info', icono: 'calendar', to: '/preliminares', cta: 'Ir a Preliminares' })

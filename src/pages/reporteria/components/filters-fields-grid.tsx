@@ -36,7 +36,7 @@ export function FiltersFieldsGrid({ draft, onChange }: FiltersFieldsGridProps) {
       <div className="col-span-2">
         <label className={label}>Buscar servicio</label>
         <div className="flex h-9 items-center gap-2 rounded-lg border border-border bg-white px-3">
-          <Icon name="search" size={14} color="#8A90A2" />
+          <Icon name="search" size={14} color="var(--muted-foreground)" />
           <input
             value={draft.buscarServicio}
             onChange={(e) => onChange('buscarServicio', e.target.value)}

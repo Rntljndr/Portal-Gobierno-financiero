@@ -53,7 +53,7 @@ export function GerenciaDonutChart({ servicios, vista }: GerenciaDonutChartProps
           <text x={80} y={76} textAnchor="middle" fontSize={13} fontWeight={800} fill="#2F2F2F">
             {formatNumber(total)}
           </text>
-          <text x={80} y={92} textAnchor="middle" fontSize={9} fill="#8A90A2">
+          <text x={80} y={92} textAnchor="middle" fontSize={9} fill="var(--muted-foreground)">
             Total
           </text>
         </svg>

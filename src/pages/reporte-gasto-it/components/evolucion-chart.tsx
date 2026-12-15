@@ -6,12 +6,12 @@ const W = 760
 const H = 300
 const PAD = { l: 64, r: 92, t: 16, b: 30 }
 const COLOR = {
-  real: '#0047B0',
-  plan: '#8A90A2',
+  real: 'var(--color-primary)',
+  plan: 'var(--muted-foreground)',
   anterior: '#F97316',
   grid: '#F1F3F8',
   axis: '#E4EAF6',
-  ink: '#8A90A2',
+  ink: 'var(--muted-foreground)',
 }
 
 /** Escala "linda" para el eje Y: 4 divisiones en múltiplos de 1, 2 o 5. */
@@ -150,7 +150,7 @@ function EvolucionTooltip({ p, leftPct }: { p: PuntoEvolucion; leftPct: number }
         </div>
       ))}
       <div className="mt-1.5 border-t border-white/10 pt-1 text-[11.5px] text-[#D0D0D0]">
-        Desvío vs. plan: <b className="text-white">{fmtPct(p.planAcum > 0 ? ((p.realAcum - p.planAcum) / p.planAcum) * 100 : 0, true)}</b>
+        Variación vs. plan: <b className="text-white">{fmtPct(p.planAcum > 0 ? ((p.realAcum - p.planAcum) / p.planAcum) * 100 : 0, true)}</b>
       </div>
     </div>
   )

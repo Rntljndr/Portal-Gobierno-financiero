@@ -82,7 +82,7 @@ export function BulkUploadDrawer({ open, onClose, onApplied, title, applyLabel, 
           onClick={onDownloadTemplate}
           className="mt-3 flex items-center gap-1.5 text-[12.5px] font-semibold text-primary hover:underline"
         >
-          <Icon name="download" size={12} color="#0047B0" /> Descargar template
+          <Icon name="download" size={12} color="var(--color-primary)" /> Descargar template
         </button>
       )}
 

@@ -23,16 +23,16 @@ export function ForecastRoundCard({ round, onRequestClose, onRequestDelete }: Fo
         </div>
         <div className="flex gap-4.5 text-[11.5px] text-muted-foreground">
           <span className="inline-flex items-center gap-1">
-            <Icon name="calendar" size={11} color="#8A90A2" /> {formatFechaCorta(round.fechaInicio)} — {formatFechaCorta(round.fechaTermino)}
+            <Icon name="calendar" size={11} color="var(--muted-foreground)" /> {formatFechaCorta(round.fechaInicio)} — {formatFechaCorta(round.fechaTermino)}
           </span>
-          <span>Desvío máx: {round.desvio}%</span>
+          <span>Var. máx: {round.desvio}%</span>
           {round.pepsCount !== null && <span>{round.pepsCount} PEPs habilitados</span>}
         </div>
       </div>
       <div className="flex gap-2">
         {round.estado === 'Abierto' && (
           <Button variant="outline" size="sm" onClick={() => navigate(`/forecast/${round.id}/editar`)}>
-            <Icon name="edit" size={12} color="#0047B0" /> Editar
+            <Icon name="edit" size={12} color="var(--color-primary)" /> Editar
           </Button>
         )}
         {round.estado === 'Abierto' && (

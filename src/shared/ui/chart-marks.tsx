@@ -8,7 +8,7 @@ interface MarksProps {
   onHover: (t: TooltipState | null) => void
 }
 
-const COLOR = '#0047B0'
+const COLOR = 'var(--color-primary)'
 
 export function ChartBars({ months, scale, onHover }: MarksProps) {
   const barW = Math.max(6, Math.min(22, scale.groupW * 0.22))

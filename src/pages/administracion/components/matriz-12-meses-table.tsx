@@ -65,7 +65,7 @@ function Matriz12MesesRow({ pais, moneda, valores, editando, draft, cellType, on
             </div>
           ) : (
             <button type="button" onClick={onStartEdit} aria-label="Editar" className="flex size-7 items-center justify-center rounded-md text-primary hover:bg-surface-hover">
-              <Icon name="edit" size={14} color="#0047B0" />
+              <Icon name="edit" size={14} color="var(--color-primary)" />
             </button>
           )}
         </div>

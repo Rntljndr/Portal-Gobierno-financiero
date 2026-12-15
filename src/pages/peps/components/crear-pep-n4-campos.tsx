@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
-import { Select } from '@/shared/ui'
+import { Button, Icon, Select, Tag } from '@/shared/ui'
 import { banderaPaisOpciones, cecoOpciones, crearPepAreaOpciones, crearPepPaisOpciones, cuentaContableOpciones, destinoOpciones } from '@/data/peps'
 import type { useCrearPepN4 } from '../lib/use-crear-pep-n4'
+import { ESTADO_CODIGO, LARGO_CODIGO } from '../lib/codigo-pep'
 
 const label = 'mb-1.5 block text-[12px] font-semibold text-cs-gris-oscuro'
 
@@ -59,6 +60,62 @@ export function CrearPepN4ContratoDolares({ s }: { s: ReturnType<typeof useCrear
         <span className="block text-[11.5px] text-muted-foreground">El servicio será planificado y gestionado en USD.</span>
       </span>
     </label>
+  )
+}
+
+/** Código del PEP N4: campo numérico de 4 dígitos que siempre trae uno autogenerado; se puede escribir uno a mano o
+ * volver al último autogenerado. Debajo, el estado del código (ver `codigo-pep`). */
+export function CrearPepN4Codigo({ s }: { s: ReturnType<typeof useCrearPepN4> }) {
+  const e = s.estado
+  const meta = e ? ESTADO_CODIGO[e.estado] : null
+  const ayuda = !e
+    ? `El código debe tener ${LARGO_CODIGO} dígitos.`
+    : e.estado === 'utilizado'
+      ? `Ya lo usa el PEP vigente ${e.pep}. Elige otro código.`
+      : e.estado === 'reutilizado'
+        ? `Era del PEP ${e.pep}, dado de baja: se puede reutilizar.`
+        : e.estado === 'manual'
+          ? 'Código escrito a mano, no usado por ningún PEP.'
+          : 'Siguiente código correlativo.'
+  return (
+    <Field text="Código" required>
+      <div className="flex gap-2">
+        {/* El estado del código va dentro del campo, a la derecha de los dígitos. */}
+        <div className="relative min-w-0 flex-1">
+          <input
+            value={s.codigo}
+            onChange={(ev) => s.setCodigo(ev.target.value)}
+            inputMode="numeric"
+            maxLength={LARGO_CODIGO}
+            placeholder="0000"
+            aria-invalid={!e || e.estado === 'utilizado'}
+            aria-describedby="codigo-pep-ayuda"
+            className={`h-10 w-full rounded-lg border bg-white pr-40 pl-3 text-[13px] font-semibold tracking-[0.15em] text-foreground tabular-nums outline-none focus:border-primary ${!e || e.estado === 'utilizado' ? 'border-destructive' : 'border-border'}`}
+          />
+          {meta && (
+            <span className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2">
+              <Tag color={meta.color} size="sm">
+                {meta.label}
+              </Tag>
+            </span>
+          )}
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          className="size-10 shrink-0 p-0"
+          disabled={e?.estado === 'autogenerado'}
+          onClick={s.traerAutogenerado}
+          title="Traer último autogenerado"
+          aria-label="Traer último autogenerado"
+        >
+          <Icon name="restore" size={15} color="currentColor" />
+        </Button>
+      </div>
+      <div id="codigo-pep-ayuda" className={`mt-1.5 text-[11.5px] ${e?.estado === 'utilizado' || !e ? 'text-destructive' : 'text-muted-foreground'}`}>
+        {ayuda}
+      </div>
+    </Field>
   )
 }
 

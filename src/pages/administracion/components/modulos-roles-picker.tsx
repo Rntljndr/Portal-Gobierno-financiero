@@ -28,7 +28,7 @@ export function ModulosRolesPicker({ roles, onChange }: ModulosRolesPickerProps)
           return (
             <div key={modulo} className={cn('rounded-lg border p-3', rolAsignado ? 'border-primary bg-primary/5' : 'border-border')}>
               <button type="button" onClick={() => toggleModulo(modulo)} className="flex w-full items-center gap-2.5 text-left">
-                <Icon name={moduloIcon[modulo]} size={16} color={rolAsignado ? '#0047B0' : '#8A90A2'} />
+                <Icon name={moduloIcon[modulo]} size={16} color={rolAsignado ? 'var(--color-primary)' : 'var(--muted-foreground)'} />
                 <span className={cn('flex-1 text-[13px] font-semibold', rolAsignado ? 'text-primary' : 'text-foreground')}>{modulo}</span>
                 <AdministracionToggle checked={Boolean(rolAsignado)} onChange={() => toggleModulo(modulo)} label={`Módulo ${modulo}`} />
               </button>

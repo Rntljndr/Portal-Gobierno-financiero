@@ -1,29 +1,17 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState } from 'react'
 import { Breadcrumb, PageHeader, SegmentedTabs, type VistaNumero } from '@/shared/ui'
 import { currencyViews, type CurrencyView } from '@/data/reporteria'
-import { useBreadcrumbFrom } from '@/shared/lib/breadcrumb-origin'
 import { DireccionFiltersPanel } from './components/direccion-filters-panel'
 import { DireccionCountrySummary } from './components/direccion-country-summary'
 import { DireccionKpiRow } from './components/direccion-kpi-row'
 import { DireccionTable } from './components/direccion-table'
 import { useDireccionFilters } from './lib/use-direccion-filters'
 import { filterDireccionTree, buildCountrySummaryTree, sumLeaves } from './lib/filter-tree'
+import { MIGAS } from '@/shared/lib/migas'
 
-const BREADCRUMB_TRAILS: Record<'default' | 'reportes', { label: string; to?: string }[]> = {
-  default: [
-    { label: 'SIP', to: '/' },
-    { label: 'Presupuesto', to: '/ejercicios' },
-    { label: 'Ejercicios', to: '/ejercicios' },
-    { label: 'Reporte Negocio' },
-  ],
-  reportes: [{ label: 'SIP', to: '/' }, { label: 'Reportes', to: '/reportes' }, { label: 'Reporte Negocio' }],
-}
+const TRAIL_PLAN = [...MIGAS.reportePlanificacion, { label: 'Reporte Negocio' }]
 
-const TRAIL_PLAN = [{ label: 'SIP', to: '/' }, { label: 'Reporte de plan' }]
-
-/** `selector`: dentro del Reporte de plan, las tarjetas para cambiar de reporte (el encabezado pasa a ser el del plan). */
-export function ReporteDireccionPage({ selector }: { selector?: ReactNode } = {}) {
-  const breadcrumbFrom = useBreadcrumbFrom()
+export function ReporteDireccionPage() {
   const { filters, onChange, activeCount } = useDireccionFilters()
   const [vista, setVista] = useState<CurrencyView>('dolar')
   const [vistaNumero, setVistaNumero] = useState<VistaNumero>('nominal')
@@ -39,10 +27,10 @@ export function ReporteDireccionPage({ selector }: { selector?: ReactNode } = {}
 
   return (
     <div className="h-full overflow-y-auto">
-      <Breadcrumb items={selector ? TRAIL_PLAN : BREADCRUMB_TRAILS[breadcrumbFrom === 'reportes' ? 'reportes' : 'default']} />
+      <Breadcrumb items={TRAIL_PLAN} />
       <PageHeader
-        title={selector ? 'Reporte de plan' : 'Reporte Negocio'}
-        subtitle={selector ? undefined : 'Consolidado ejecutivo por país, división y bandera'}
+        title="Reporte Negocio"
+        subtitle="Consolidado ejecutivo por país, división y bandera"
         action={
           <div className="flex items-center gap-3">
             <div className="text-[12.5px] font-semibold text-primary">Ver montos por</div>
@@ -54,7 +42,6 @@ export function ReporteDireccionPage({ selector }: { selector?: ReactNode } = {}
           </div>
         }
       />
-      {selector && <div className="mx-8 mb-6">{selector}</div>}
       <DireccionFiltersPanel filters={filters} onChange={onChange} activeCount={activeCount} />
       <DireccionCountrySummary
         tree={summaryTree}

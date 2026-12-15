@@ -11,7 +11,7 @@ function KpiCell({ label, value, tone, flex = 1 }: { label: string; value: strin
   return (
     <div className="p-[10px_14px]" style={{ flex }}>
       <div className="mb-[3px] text-[10px] font-bold tracking-wide text-muted-foreground uppercase">{label}</div>
-      <div className="flex items-center gap-1 text-[13.5px] font-bold" style={{ color: color ?? 'var(--fg-primary,#0047B0)' }}>
+      <div className="flex items-center gap-1 text-[13.5px] font-bold" style={{ color: color ?? 'var(--color-primary)' }}>
         {tone && tone !== 'neutral' && <Icon name="trendup" size={12} color={color} />}
         {value}
       </div>
@@ -38,15 +38,15 @@ export function TotalsKpiBar() {
       <KpiDivider />
       <KpiCell label="Forecast base" value={formatTableAmountUSD(totalFBase)} />
       <KpiDivider />
-      <KpiCell label="Variación %" value={`${varPct > 0 ? '+' : ''}${varPct.toFixed(1)}%`} tone={varTone} />
+      <KpiCell label="Var. %" value={`${varPct > 0 ? '+' : ''}${varPct.toFixed(1)}%`} tone={varTone} />
       <KpiDivider />
-      <KpiCell label="Variación $" value={formatTableAmountUSD(Math.abs(variacion))} tone={varTone} />
+      <KpiCell label="Var. $" value={formatTableAmountUSD(Math.abs(variacion))} tone={varTone} />
       <div className="mx-1 w-[3px] shrink-0 self-stretch bg-border" />
       <KpiCell label="Forecast base + IPC" value={formatTableAmountUSD(totalFIPC)} flex={1.2} />
       <KpiDivider />
-      <KpiCell label="Variación %" value={`${varFIPCPct > 0 ? '+' : ''}${varFIPCPct.toFixed(1)}%`} tone={varFIPCTone} />
+      <KpiCell label="Var. %" value={`${varFIPCPct > 0 ? '+' : ''}${varFIPCPct.toFixed(1)}%`} tone={varFIPCTone} />
       <KpiDivider />
-      <KpiCell label="Variación $" value={formatTableAmountUSD(Math.abs(varFIPC))} tone={varFIPCTone} />
+      <KpiCell label="Var. $" value={formatTableAmountUSD(Math.abs(varFIPC))} tone={varFIPCTone} />
     </div>
   )
 }

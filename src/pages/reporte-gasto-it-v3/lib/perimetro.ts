@@ -9,7 +9,7 @@ export type Rol = 'corporativo' | 'negocio' | 'gestion'
 
 export const ROLES: { value: Rol; label: string; descripcion: string }[] = [
   { value: 'corporativo', label: 'Visión Tecnología', descripcion: 'Gasto IT consolidado por país, negocio y gerencia' },
-  { value: 'negocio', label: 'Visión Negocio', descripcion: 'Gasto IT de los negocios y su peso sobre la venta' },
+  { value: 'negocio', label: 'Visión Negocio', descripcion: 'Gasto IT de los negocios y su peso sobre los ingresos' },
   { value: 'gestion', label: 'Gestión del gasto', descripcion: 'Forecast en edición y preliminares, en destino' },
 ]
 
@@ -27,9 +27,13 @@ export interface Alcance {
   gestor: string
 }
 
+/** País del usuario (el del selector del topbar). */
+export const PAIS_USUARIO: V3Pais = 'Chile'
+
 export const ALCANCE_DEFAULT: Record<Rol, Omit<Alcance, 'rol'>> = {
   corporativo: { pais: 'todos', marca: 'todas', gestor: V3_RESPONSABLES[0] },
-  negocio: { pais: 'todos', marca: 'todas', gestor: V3_RESPONSABLES[0] },
+  // Los usuarios de Negocio son controllers de un país: la visión abre en su país (el del selector del topbar).
+  negocio: { pais: PAIS_USUARIO, marca: 'todas', gestor: V3_RESPONSABLES[0] },
   gestion: { pais: 'todos', marca: 'todas', gestor: V3_RESPONSABLES[0] },
 }
 
@@ -38,7 +42,7 @@ export function enAlcance(a: Alcance, l: V3Linea): boolean {
   return true
 }
 
-export const lineasDelAlcance = (a: Alcance) => v3Lineas.filter((l) => enAlcance(a, l))
+export const lineasDelAlcance = (a: Alcance, base: V3Linea[] = v3Lineas) => base.filter((l) => enAlcance(a, l))
 
 export function alcanceLabel(a: Alcance): string {
   const pais = a.pais === 'todos' ? 'todos los países' : a.pais
@@ -47,7 +51,7 @@ export function alcanceLabel(a: Alcance): string {
   return `Cencosud consolidado · ${pais}`
 }
 
-export type BloqueId = 'rubros' | 'paises' | 'evolutivo' | 'tablas' | 'mapa' | 'resumen' | 'detalle' | 'focos'
+export type BloqueId = 'rubros' | 'paises' | 'evolutivo' | 'tablas' | 'resumen' | 'detalle' | 'focos'
 
 export interface RolConfig {
   monedaVista: VistaMoneda
@@ -63,6 +67,6 @@ export interface RolConfig {
 
 export const ROL_CONFIG: Record<Rol, RolConfig> = {
   corporativo: { monedaVista: 'usd', abiertos: ['rubros', 'paises', 'evolutivo', 'tablas', 'detalle'], rubrosNegocio: false, resumen: 'pais', conOrigen: true },
-  negocio: { monedaVista: 'usd', abiertos: ['rubros', 'paises', 'evolutivo', 'tablas', 'mapa', 'detalle'], rubrosNegocio: true, resumen: 'rubro', conOrigen: false },
-  gestion: { monedaVista: 'usd', abiertos: [], rubrosNegocio: false, resumen: 'pais', conOrigen: false },
+  negocio: { monedaVista: 'usd', abiertos: ['rubros', 'paises', 'evolutivo', 'tablas', 'detalle'], rubrosNegocio: true, resumen: 'rubro', conOrigen: false },
+  gestion: { monedaVista: 'usd', abiertos: [], rubrosNegocio: false, resumen: 'pais', conOrigen: true },
 }

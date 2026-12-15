@@ -2,9 +2,12 @@ import { useMemo, useState } from 'react'
 import { estructuraParaAnio } from '@/data/gerencias-equipos'
 import { EJERCICIO_ACTUAL, EJERCICIO_PLANIFICACION, type PepN4Row } from '@/data/peps'
 import { cascadaGerencia, gerenciaSeleccionCompleta, GERENCIA_SELECCION_VACIA, type GerenciaSeleccion } from './gerencia-cascada'
+import { codigoAutogenerado, estadoCodigo, limpiarCodigo } from './codigo-pep'
 
 interface CrearPepN4Form {
   ejercicio: number
+  /** Código escrito a mano; `null` = el autogenerado (se recalcula con los PEP existentes). */
+  codigo: string | null
   nombre: string
   pais: string
   area: string
@@ -25,6 +28,7 @@ interface CrearPepN4Form {
 
 const EMPTY_FORM: CrearPepN4Form = {
   ejercicio: EJERCICIO_ACTUAL,
+  codigo: null,
   nombre: '',
   pais: '',
   area: '',
@@ -43,8 +47,11 @@ type BloqueGerencia = 'gerenciaActual' | 'gerenciaPlanificacion'
  * cascada Gerencia Padre > Gerencia > Equipo viene de `estructuraParaAnio` (Gerencias y Equipos) — con
  * un bloque independiente por ejercicio (ver `gerenciaActual`/`gerenciaPlanificacion`), porque la
  * estructura organizacional vigente puede diferir entre el ejercicio en curso y el de planificación. */
-export function useCrearPepN4() {
+export function useCrearPepN4(peps: PepN4Row[]) {
   const [form, setForm] = useState<CrearPepN4Form>(EMPTY_FORM)
+  const autogenerado = useMemo(() => codigoAutogenerado(peps), [peps])
+  const codigo = form.codigo ?? autogenerado
+  const estado = estadoCodigo(codigo, autogenerado, peps)
 
   const estructuraActual = useMemo(() => estructuraParaAnio(EJERCICIO_ACTUAL), [])
   const estructuraPlanificacion = useMemo(() => estructuraParaAnio(EJERCICIO_PLANIFICACION), [])
@@ -63,6 +70,8 @@ export function useCrearPepN4() {
 
   const recurrente = form.ejercicio === EJERCICIO_ACTUAL
   const canSubmit = !!(
+    estado &&
+    estado.estado !== 'utilizado' &&
     form.nombre.trim() &&
     form.pais &&
     form.area &&
@@ -76,12 +85,11 @@ export function useCrearPepN4() {
   const reset = () => setForm(EMPTY_FORM)
 
   const buildRow = (): PepN4Row => {
-    const seq = String(Date.now()).slice(-4)
     return {
-      pep: `${form.pais.slice(0, 2).toUpperCase()}-N4-${seq}`,
+      pep: `${form.pais.slice(0, 2).toUpperCase()}-N4-${codigo}`,
       pais: form.pais,
       moneda: form.contratoDolares ? 'USD' : 'ARS',
-      cod: seq,
+      cod: codigo,
       servicio: form.nombre,
       area: form.area,
       cuenta: form.cuenta,
@@ -92,6 +100,11 @@ export function useCrearPepN4() {
 
   return {
     form,
+    codigo,
+    estado,
+    setCodigo: (v: string) => set('codigo', limpiarCodigo(v)),
+    /** Vuelve al último código autogenerado. */
+    traerAutogenerado: () => set('codigo', null),
     recurrente,
     setEjercicio,
     setNombre: (v: string) => set('nombre', v),

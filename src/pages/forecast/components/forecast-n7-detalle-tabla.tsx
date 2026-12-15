@@ -63,7 +63,7 @@ export function ForecastN7DetalleTabla({ n7, plan, cutoff, draft, onChangeMes, o
         <thead>
           <tr>
             <th className={th}>Mes</th>
-            <th className={cn(th, 'text-right')}>Presupuesto</th>
+            <th className={cn(th, 'text-right')}>Plan</th>
             <th className={cn(th, 'text-right')}>Real/Forecast</th>
           </tr>
         </thead>

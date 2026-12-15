@@ -4,7 +4,8 @@ import { useDireccionExpand } from '../lib/use-direccion-expand'
 import { flattenDireccionTree } from '../lib/flatten-tree'
 import { sortDireccionTree, type DireccionSortCol, type SortDir } from '../lib/sort-direccion-tree'
 import type { CurrencyView } from '@/data/reporteria'
-import type { VistaNumero } from '@/shared/ui'
+import { DescargaOpciones, type VistaNumero } from '@/shared/ui'
+import { descargarDireccion } from '../lib/download-direccion'
 import { DireccionTableHeader } from './direccion-table-header'
 import { DireccionRow, DireccionTotalRow } from './direccion-rows'
 
@@ -44,10 +45,11 @@ export function DireccionTable({ tree, totals, vista, vistaNumero }: DireccionTa
 
   return (
     <div className="mx-8 mb-8 overflow-hidden rounded-xl border border-border-table-strong bg-white">
-      <div className="flex items-center justify-end border-b border-border p-[10px_14px]">
+      <div className="flex items-center justify-end gap-3 border-b border-border p-[10px_14px]">
         <button type="button" onClick={onExpandAll} className="text-[12px] font-semibold text-primary hover:underline">
           {allExpanded ? 'Contraer todo' : 'Expandir todo'}
         </button>
+        <DescargaOpciones onDescargar={(alcance) => descargarDireccion(alcance, tree, vista)} />
       </div>
       <div className="overflow-x-auto">
         <table className="w-full border-collapse">

@@ -8,7 +8,7 @@ import { n7Identidad } from './forecast-identidad'
 import { findPlanN7 } from './forecast-edit-calc'
 
 export const FORECAST_JUSTIFICACION_OPTIONS = [
-  'Sin desvío presupuestario',
+  'Sin variación vs plan',
   'Variación de tipo de cambio',
   'Cambio de alcance del servicio',
   'Ajuste por estacionalidad',
@@ -76,7 +76,7 @@ export function useForecastEditarN7Detalle(roundId: string | undefined, n4Codigo
   const guardar = () => {
     if (!round || !n4 || !n7) return
     const meses = Object.fromEntries(monthKeys.filter((_, i) => i >= cutoff).map((k) => [k, Number(draft[k]) || 0]))
-    updateN7MesesBatch(round.id, [{ n4Codigo: n4.n4Codigo, n7Codigo: n7.n7Codigo, meses, notas: { justificacion, comentario: comentario || undefined } }])
+    updateN7MesesBatch(round.id, [{ n4Codigo: n4.n4Codigo, n7Codigo: n7.n7Codigo, meses }])
     showToast('Forecast guardado.')
   }
 

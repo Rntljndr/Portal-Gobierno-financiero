@@ -53,16 +53,23 @@ export interface EstadoEnCurso {
   lineas: number
 }
 
-export function estadoEnCurso(): EstadoEnCurso {
+/** Gerencia del usuario de ejemplo (rol responsable): su Inicio muestra solo los PEP de sus equipos. */
+export const GERENCIA_USUARIO = 'Infraestructura y Cloud'
+
+/** Líneas que ve cada rol: Control de Gestión, todas; el responsable, las de su gerencia (Handoff, 2-nov). */
+export const lineasDelRol = (role: string) => (role === 'cdg' ? v3Lineas : v3Lineas.filter((l) => l.gerencia === GERENCIA_USUARIO))
+
+export function estadoEnCurso(lineas = v3Lineas): EstadoEnCurso {
   const c = V3_MESES_CERRADOS
-  const realAcum = sum(v3Lineas.map((l) => sum(l.realForecast.slice(0, c))))
-  const planAcum = sum(v3Lineas.map((l) => sum(l.plan.slice(0, c))))
-  const proyectado = sum(v3Lineas.map((l) => sum(l.realForecast)))
-  const planAnual = sum(v3Lineas.map((l) => sum(l.plan)))
-  const fcstAnterior = sum(v3Lineas.map((l) => sum(v3Gestion[l.id].forecastAnterior)))
-  const prelim = sum(v3Lineas.map((l) => v3Gestion[l.id].preliminar))
-  const fcstMes = sum(v3Lineas.map((l) => l.realForecast[V3_MES_EN_CURSO]))
-  const fcstModificadas = v3Lineas.filter((l) => Math.abs(sum(l.realForecast) - sum(v3Gestion[l.id].forecastAnterior)) > 0.5).length
+  const realAcum = sum(lineas.map((l) => sum(l.realForecast.slice(0, c))))
+  const planAcum = sum(lineas.map((l) => sum(l.plan.slice(0, c))))
+  const proyectado = sum(lineas.map((l) => sum(l.realForecast)))
+  const planAnual = sum(lineas.map((l) => sum(l.plan)))
+  // La versión en edición se compara contra el forecast anterior (el último cerrado).
+  const fcstEdicion = sum(lineas.map((l) => sum(v3Gestion[l.id].enEdicion)))
+  const prelim = sum(lineas.map((l) => v3Gestion[l.id].preliminar))
+  const fcstMes = sum(lineas.map((l) => l.realForecast[V3_MES_EN_CURSO]))
+  const fcstModificadas = lineas.filter((l) => Math.abs(sum(v3Gestion[l.id].enEdicion) - sum(l.realForecast)) > 0.5).length
   return {
     realAcum,
     planAcum,
@@ -73,8 +80,8 @@ export function estadoEnCurso(): EstadoEnCurso {
     prelimAvancePct: pct(prelim, fcstMes),
     prelim,
     fcstMes,
-    fcstDif: proyectado - fcstAnterior,
+    fcstDif: fcstEdicion - proyectado,
     fcstModificadas,
-    lineas: v3Lineas.length,
+    lineas: lineas.length,
   }
 }

@@ -64,10 +64,10 @@ export function ForecastActivoCard({ round, anterioresCount, detalleOpen, onTogg
     <div className="w-full rounded-xl border border-border bg-white">
       <div className="p-5">
         <div className="flex items-center gap-2 text-[10.5px] font-medium text-muted-foreground">
-          <span className={esActivo && !historico ? 'font-bold text-primary' : ''}>{historico ? 'Forecast Anterior' : esActivo ? 'Forecast Activo' : 'Último Forecast Cerrado'}</span>
+          <span className={esActivo && !historico ? 'font-bold text-primary' : ''}>{historico ? 'Forecast anterior' : esActivo ? 'Forecast en edición' : 'Último forecast'}</span>
           <span aria-hidden>·</span>
           <span className="inline-flex items-center gap-1">
-            <Icon name="calendar" size={10} color="#8A90A2" />
+            <Icon name="calendar" size={10} color="var(--muted-foreground)" />
             Edición: {formatFechaCorta(round.fechaInicio)} {round.horaInicio} – {formatFechaCorta(round.fechaTermino)} {round.horaTermino}
           </span>
         </div>
@@ -76,7 +76,7 @@ export function ForecastActivoCard({ round, anterioresCount, detalleOpen, onTogg
             <span className="text-[18px] font-extrabold tracking-tight text-foreground">{round.titulo}</span>
             <EstadoBadge estado={round.estado} cerradoManual={round.cerradoManual} />
             <Badge variant="neutral">{round.tipo === 'global' ? 'Global' : 'Parcial'}</Badge>
-            <Badge variant="neutral">Desvío máx: {round.desvio}%</Badge>
+            <Badge variant="neutral">Var. máx: {round.desvio}%</Badge>
             {round.pepsCount !== null && <span className="text-[11.5px] text-muted-foreground">{round.pepsCount} PEPs habilitados</span>}
           </div>
           {actions}

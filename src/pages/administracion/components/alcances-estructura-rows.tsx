@@ -51,9 +51,9 @@ export function GerenciaRow({ gerencia, expandido, onToggle, draft, onAsignar, o
     <tr className="border-t border-[#F1F3F8] hover:bg-surface-hover">
       <td className={td} style={{ paddingLeft: 28 }} colSpan={2}>
         <button type="button" onClick={onToggle} className="flex items-center gap-2 text-left">
-          <Icon name={expandido ? 'chevron_down' : 'chevron_right'} size={12} color="#8A90A2" />
+          <Icon name={expandido ? 'chevron_down' : 'chevron_right'} size={12} color="var(--muted-foreground)" />
           <span className="flex size-6 items-center justify-center rounded-md bg-[#EEF4FF] text-primary">
-            <Icon name="config" size={12} color="#0047B0" />
+            <Icon name="config" size={12} color="var(--color-primary)" />
           </span>
           <span className="font-semibold">{gerencia.nombre}</span>
           <span className="text-[11px] text-muted-foreground">{gerencia.equipos.length} equipos</span>
@@ -83,7 +83,7 @@ export function EquipoRow({ equipo, draft, onAsignar, onSetPermiso }: EquipoRowP
       <td className={td} style={{ paddingLeft: 56 }} colSpan={2}>
         <div className="flex items-center gap-2">
           <span className="flex size-6 items-center justify-center rounded-md bg-[#EEF4FF] text-primary">
-            <Icon name="user" size={12} color="#0047B0" />
+            <Icon name="user" size={12} color="var(--color-primary)" />
           </span>
           <span className="font-medium">{equipo.nombre}</span>
         </div>

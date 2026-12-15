@@ -8,11 +8,17 @@ interface KpiCardProps {
   icon: ReactNode
   iconBg: string
   delta?: ReactNode
+  /** Si se pasa, la tarjeta es un acceso (botón) a otra pantalla. */
+  onClick?: () => void
 }
 
-export function KpiCard({ label, value, valueSize = 'lg', icon, iconBg, delta }: KpiCardProps) {
+export function KpiCard({ label, value, valueSize = 'lg', icon, iconBg, delta, onClick }: KpiCardProps) {
+  const Tag = onClick ? 'button' : 'div'
   return (
-    <div className="rounded-xl border border-border-table bg-white p-[16px_18px_18px] transition-all hover:-translate-y-px hover:shadow-[0_8px_24px_rgba(6,20,148,0.08)]">
+    <Tag
+      {...(onClick ? { type: 'button' as const, onClick } : {})}
+      className={cn('rounded-xl border border-border-table bg-white p-[16px_18px_18px] text-left transition-all hover:-translate-y-px hover:shadow-[0_8px_24px_rgba(6,20,148,0.08)]', onClick && 'cursor-pointer hover:border-primary')}
+    >
       <div className="mb-1.5 flex items-start justify-between">
         <div className="max-w-[70%] text-[10px] leading-snug font-bold tracking-[0.08em] text-muted-foreground uppercase">
           {label}
@@ -25,6 +31,6 @@ export function KpiCard({ label, value, valueSize = 'lg', icon, iconBg, delta }:
         {value}
       </div>
       {delta && <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">{delta}</div>}
-    </div>
+    </Tag>
   )
 }

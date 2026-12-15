@@ -42,6 +42,7 @@ export type IconName =
   | 'sparkles'
   | 'lock'
   | 'save'
+  | 'restore'
 
 export interface GlyphProps {
   s: number

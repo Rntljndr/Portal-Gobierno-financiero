@@ -7,6 +7,7 @@ import { buildFlatN7Rows } from './lib/forecast-flat-n7'
 import { buildForecastSubPepRows } from './lib/forecast-subpep'
 import { EMPTY_COLAPSO } from './lib/use-forecast-colapso'
 import { ForecastN7FlatTable } from './components/forecast-n7-flat-table'
+import { MIGAS } from '@/shared/lib/migas'
 
 const SIN_COMPARATIVA = { plan: false, forecastRoundId: null }
 
@@ -39,8 +40,7 @@ export function ForecastSubPepPage() {
       <div className="flex-1 overflow-y-auto">
         <Breadcrumb
           items={[
-            { label: 'SIP', to: '/' },
-            { label: 'Forecast', to: '/forecast' },
+            ...MIGAS.enCurso, { label: 'Forecast', to: '/forecast' },
             { label: round.titulo, to: `/forecast/${round.id}` },
             { label: `SubPEPs — ${flatRow.n7.n7Nombre}` },
           ]}

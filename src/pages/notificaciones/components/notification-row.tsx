@@ -4,7 +4,7 @@ import type { Notification } from '@/data/notifications'
 const TONE: Record<Notification['type'], { icon: 'alert' | 'check' | 'info'; color: string; bg: string }> = {
   warning: { icon: 'alert', color: '#B45309', bg: '#FFF4E0' },
   success: { icon: 'check', color: '#067647', bg: '#E1FBEF' },
-  info: { icon: 'info', color: '#0047B0', bg: '#E8EEFB' },
+  info: { icon: 'info', color: 'var(--color-primary)', bg: '#E8EEFB' },
 }
 
 export function NotificationRow({ notification }: { notification: Notification }) {

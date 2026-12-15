@@ -26,6 +26,17 @@
   /* Design system (skill): escala tipográfica xxs = 10px (labels de KPI), Shadow-M y hover de acción */
   --text-xxs: 10px;
   --text-xxs--line-height: 1.4;
+
+  /* Reportes de lectura (Visión Tecnología / Negocio): rótulos legibles y pesos acotados (carga cognitiva) */
+  --text-label: 12px;
+  --text-label--line-height: 1.4;
+  --font-weight-valor: 700;
+  --font-weight-label: 400;
+
+  /* Desvíos: rojo/verde solo sobre el umbral (lib/umbral.ts); bajo el umbral, texto secundario */
+  --color-desvio-sobre: var(--color-err-fg);
+  --color-desvio-bajo: var(--color-ok-fg);
+  --color-desvio-neutro: var(--color-cs-gris-oscuro);
   --shadow-m: 0 2px 15px -3px #0006;
   --color-primary-hover: #003685;
 }
@@ -79,6 +90,9 @@
   --sidebar-foreground: rgb(255 255 255 / 0.75);
   --sidebar-active: #1e47b8;
   --sidebar-border: rgb(255 255 255 / 0.1);
+  /* Recuadro azul de resumen por país (Forecast, Reales, Preliminares, reportes). */
+  --panel-azul: var(--color-cs-azul);
+  --panel-azul-2: #003685;
 }
 
 @theme inline {
@@ -144,4 +158,32 @@ body {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* Prueba de marca "Azul + profundo" (#04123D junto al azul del isotipo #0357FF). Fuera de las capas de Tailwind
+   para ganarle a las utilidades. El profundo nunca va solo: cada elemento en profundo lleva un acento del isotipo. */
+/* Texto azul en profundo (18:1 sobre blanco). */
+:root[data-azul='profundo'] .text-primary {
+  color: #04123d;
+}
+/* Títulos: profundo + barra del isotipo. */
+:root[data-azul='profundo'] [data-marca='titulo'] {
+  border-left: 4px solid #0357ff;
+  padding-left: 10px;
+}
+/* Enlaces y botones de solo texto: profundo + subrayado del isotipo (si no, se leen como texto común). */
+:root[data-azul='profundo'] :is(a, button).text-primary:not([class*=' bg-']):not([class^='bg-']):not([class*=' border']):not([class^='border']):not([role='tab']):not([role='radio']):not([role='checkbox']) {
+  text-decoration: underline;
+  text-decoration-color: #0357ff;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+/* Texto seleccionado: profundo con más peso; el borde, radio o fondo del isotipo marca la selección. */
+:root[data-azul='profundo'] :is([aria-checked='true'], [aria-selected='true'], [aria-pressed='true'], [aria-current='page']) .text-primary,
+:root[data-azul='profundo'] .text-primary:is([aria-checked='true'], [aria-selected='true'], [aria-pressed='true'], [aria-current='page']) {
+  font-weight: 600;
+}
+/* Rótulos del sidebar: del 45 % al 55 % de blanco (4,4 → 6,0 : 1 sobre el profundo). */
+:root[data-azul='profundo'] aside :is(.text-white\/40, .text-white\/45) {
+  color: rgb(255 255 255 / 0.55);
 }

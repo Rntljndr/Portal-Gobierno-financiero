@@ -37,9 +37,9 @@ export function ConsolidadoFiltersBar({ filters, onChange, hidePaisOrigen, hideP
           <MultiSelect placeholder="Todos" options={TIPO_GASTO_OPTIONS} values={filters.tipoGasto} onChange={(v) => onChange('tipoGasto', v)} />
         </div>
         <div>
-          <label className={label}>Buscar en el presupuesto</label>
+          <label className={label}>Buscar en el plan</label>
           <div className="flex h-9 items-center gap-2 rounded-lg border border-border bg-white px-3">
-            <Icon name="search" size={14} color="#8A90A2" />
+            <Icon name="search" size={14} color="var(--muted-foreground)" />
             <input
               value={filters.buscar}
               onChange={(e) => onChange('buscar', e.target.value)}
@@ -51,9 +51,9 @@ export function ConsolidadoFiltersBar({ filters, onChange, hidePaisOrigen, hideP
       </div>
 
       <button type="button" onClick={() => setShowMore((v) => !v)} className="mt-2.5 inline-flex items-center gap-1.5 text-[12px] font-semibold text-primary hover:underline">
-        <Icon name="filter" size={12} color="#0047B0" />
+        <Icon name="filter" size={12} color="var(--color-primary)" />
         {showMore ? 'Menos filtros' : 'Más filtros'}
-        <Icon name={showMore ? 'chevron_up' : 'chevron_down'} size={11} color="#0047B0" />
+        <Icon name={showMore ? 'chevron_up' : 'chevron_down'} size={11} color="var(--color-primary)" />
       </button>
 
       {paisMonedaChip && (
@@ -61,7 +61,7 @@ export function ConsolidadoFiltersBar({ filters, onChange, hidePaisOrigen, hideP
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF4FF] py-[3px] pr-1.5 pl-2.5 text-[11px] font-semibold text-primary">
             {paisMonedaChip.label}: {paisMonedaChip.value}
             <button type="button" onClick={onClearPaisMoneda} className="inline-flex items-center">
-              <Icon name="x_close" size={10} color="#0047B0" />
+              <Icon name="x_close" size={10} color="var(--color-primary)" />
             </button>
           </span>
         </div>

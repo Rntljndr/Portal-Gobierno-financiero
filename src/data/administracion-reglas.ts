@@ -12,9 +12,9 @@ export const justificacionesDesvioCatalogo: JustificacionDesvioCatalogo[] = [
   { id: 'j4', descripcion: 'Baja de Servicio', presupuesto: true, forecast: true },
   { id: 'j5', descripcion: 'Cambio de Cuenta', presupuesto: true, forecast: true },
   { id: 'j6', descripcion: 'Contingencia', presupuesto: true, forecast: true },
-  { id: 'j7', descripcion: 'Desvío por estacionalidad', presupuesto: true, forecast: true },
-  { id: 'j8', descripcion: 'Desvío Por Sub/Sobre Estimación de Plan', presupuesto: true, forecast: true },
-  { id: 'j9', descripcion: 'Desvío x Tipo de Cambio', presupuesto: true, forecast: true },
+  { id: 'j7', descripcion: 'Variación por estacionalidad', presupuesto: true, forecast: true },
+  { id: 'j8', descripcion: 'Variación Por Sub/Sobre Estimación de Plan', presupuesto: true, forecast: true },
+  { id: 'j9', descripcion: 'Variación x Tipo de Cambio', presupuesto: true, forecast: true },
   { id: 'j10', descripcion: 'Ex Capex', presupuesto: true, forecast: false },
 ]
 

@@ -37,7 +37,7 @@ export function ForecastComparativaRows({ comparativa, variant, cutoff, totals, 
       {comparativa.plan && (
         <ForecastComparativaRow
           label="Plan"
-          color="#0047B0"
+          color="var(--color-primary)"
           bg="#F7FAFF"
           border="#C8D9F5"
           refMeses={planMeses}

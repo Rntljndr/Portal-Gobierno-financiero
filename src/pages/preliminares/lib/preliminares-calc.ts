@@ -1,4 +1,5 @@
 import type { PrelimEstado, PreliminarRow } from '@/data/preliminares'
+import { monthKeys, monthLabels, REALES_LAST_CLOSED } from '@/data/reales'
 
 export function prelimFmt(n: number, moneda: string): string {
   if (moneda === 'USD') return `$${Math.round(n / 1000).toLocaleString('es-CL')}K`
@@ -70,8 +71,8 @@ export function calcPrelimStats(rows: { estado: PrelimEstado }[]) {
   }
 }
 
-/** Ajuste P5: % de N7 ya pasados a Definitivo dentro de un N4 — 100 solo si todos lo están. */
-export function calcCompletitud(children: { estado: PrelimEstado }[]): number {
-  if (children.length === 0) return 0
-  return Math.round((children.filter((c) => c.estado === 'definitivo').length / children.length) * 100)
-}
+/** Meses ya cerrados (real) antes del mes en preliminar: la tendencia que Control de Gestión revisa para ver si el
+ * gasto que cae cada mes llegó o falta (Revisión Reportería, 30-oct). Reemplaza al real acumulado. */
+export const MESES_REAL = monthLabels.slice(0, REALES_LAST_CLOSED).map((m) => m.slice(0, 3))
+
+export const realMensual = (row: Pick<PreliminarRow, 'meses' | 'planFactor'>) => monthKeys.slice(0, REALES_LAST_CLOSED).map((k) => Math.round((row.meses[k] || 0) * row.planFactor * 1000))

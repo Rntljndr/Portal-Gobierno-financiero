@@ -80,10 +80,10 @@ export function ForecastTableHeader({ cutoff, identityLabel, variant, sortCol, s
         <th className={cn(th, 'sticky z-[2]', forecastNameStickyLeft(hasCheckbox, showSubPep))} />
         {identityColCount > 0 && <th colSpan={identityColCount} className={th} />}
         <th colSpan={cutoff} className={cn(thGroup, 'border-l-2 border-l-[#C4DFFF] bg-[#EEF4FF] text-primary')}>
-          Real (YTD) · {monthLabels[0].slice(0, 3)}-{monthLabels[cutoff - 1].slice(0, 3)}
+          Período cerrado · {monthLabels[0].slice(0, 3)}-{monthLabels[cutoff - 1].slice(0, 3)}
         </th>
         <th colSpan={12 - cutoff} className={cn(thGroup, 'border-l-2 border-l-[#CBD5E1] text-muted-foreground')}>
-          Forecast (YTG) · {monthLabels[cutoff].slice(0, 3)}-{monthLabels[11].slice(0, 3)}
+          Período abierto · {monthLabels[cutoff].slice(0, 3)}-{monthLabels[11].slice(0, 3)}
         </th>
         <th colSpan={RESUMEN_ACUMULADO_COLS.length} className={cn(thGroup, 'border-l-2 border-l-border text-cs-gris-oscuro')}>
           {resumenAcumuladoLabel(cutoff)}
@@ -114,8 +114,7 @@ export function ForecastTableHeader({ cutoff, identityLabel, variant, sortCol, s
                 i === cutoff && 'border-l-2 border-l-[#CBD5E1]',
               )}
             >
-              <div>{label.slice(0, 3)}</div>
-              <div className="mt-px text-[8px] font-semibold opacity-75">{closed ? 'Real' : 'FC'}</div>
+              {label.slice(0, 3)}
             </th>
           )
         })}

@@ -45,19 +45,19 @@ export function RealesToolbar({
       <div className="flex items-center gap-2">
         {comparisonCount > 0 && onToggleAllComparisons && (
           <Button variant="outline" size="sm" onClick={onToggleAllComparisons}>
-            <Icon name={allComparisonsCollapsed ? 'chevron_down' : 'chevron_up'} size={12} color="#0047B0" />
+            <Icon name={allComparisonsCollapsed ? 'chevron_down' : 'chevron_up'} size={12} color="var(--color-primary)" />
             {allComparisonsCollapsed ? 'Expandir todo' : 'Contraer todo'}
           </Button>
         )}
         <Button variant="outline" size="sm" onClick={onOpenColumnas}>
-          <Icon name="eye" size={12} color="#0047B0" /> Columnas
+          <Icon name="eye" size={12} color="var(--color-primary)" /> Columnas
         </Button>
         <Button variant="outline" size="sm" onClick={onDownload}>
-          <Icon name="download" size={12} color="#0047B0" /> Descargar
+          <Icon name="download" size={12} color="var(--color-primary)" /> Descargar
         </Button>
         {onOpenCargaMasiva && (
           <Button variant="outline" size="sm" onClick={onOpenCargaMasiva}>
-            <Icon name="upload" size={12} color="#0047B0" /> Carga masiva
+            <Icon name="upload" size={12} color="var(--color-primary)" /> Carga masiva
           </Button>
         )}
         <CompararButton count={comparisonCount} onClick={onOpenComparar} />

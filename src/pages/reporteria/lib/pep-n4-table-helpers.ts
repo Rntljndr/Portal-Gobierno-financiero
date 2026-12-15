@@ -30,7 +30,7 @@ export interface VarInfo {
 export function varInfo(actual: number, base: number, isTotalRow: boolean): VarInfo {
   const diff = actual - base
   const pct = base > 0 ? (diff / base) * 100 : 0
-  const color = diff > 0 ? '#DC2626' : diff < 0 ? '#067647' : '#0047B0'
+  const color = diff > 0 ? '#DC2626' : diff < 0 ? '#067647' : 'var(--color-primary)'
   const arrow = diff > 0 ? '↑' : diff < 0 ? '↓' : '→'
   const pctLabel = diff !== 0 ? `${arrow}${Math.abs(pct).toFixed(1).replace('.', ',')}%` : isTotalRow ? '→ 0,0%' : '—'
   const absLabel = diff !== 0 ? `${arrow}${fmtM(Math.abs(diff))}` : isTotalRow ? `→ ${fmtM(0)}` : '—'

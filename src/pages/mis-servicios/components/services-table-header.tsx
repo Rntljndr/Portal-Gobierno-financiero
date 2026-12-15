@@ -53,8 +53,8 @@ export function ServicesTableHeader({ sortCol, sortDir, onSort }: ServicesTableH
         <th className={cn(th, 'text-right')}>Plan</th>
         <th className={cn(th, 'text-right')}>Forecast Base</th>
         <th className={cn(th, 'text-right')}>Forecast + IPC</th>
-        <th className={cn(th, 'text-right')}>Variación $</th>
-        <th className={cn(th, 'text-right')}>Variación %</th>
+        <th className={cn(th, 'text-right')}>Var. $</th>
+        <th className={cn(th, 'text-right')}>Var. %</th>
         <th className={th}>Acciones</th>
       </tr>
     </thead>

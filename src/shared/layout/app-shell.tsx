@@ -4,10 +4,13 @@ import { RoleProvider } from '@/shared/context/role-provider'
 import { MesCierreProvider } from '@/shared/context/mes-cierre-provider'
 import { ForecastProvider } from '@/pages/forecast/lib/forecast-store'
 import { RealesComparisonsProvider } from '@/pages/reales/lib/reales-comparisons-provider'
+import { useRastreoMigas } from '@/shared/lib/migas'
 import { Sidebar } from './sidebar'
 import { Topbar } from './topbar'
+import { PruebaMarca } from './prueba-marca'
 
 export function AppShell() {
+  useRastreoMigas()
   return (
     <RoleProvider>
       <ForecastProvider>
@@ -22,6 +25,7 @@ export function AppShell() {
                 </div>
               </div>
               <AiAssistantButton />
+              <PruebaMarca />
             </div>
           </RealesComparisonsProvider>
         </MesCierreProvider>

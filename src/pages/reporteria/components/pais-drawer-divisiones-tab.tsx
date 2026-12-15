@@ -11,7 +11,7 @@ export function PaisDrawerDivisionesTab({ pais, divisiones }: PaisDrawerDivision
     <div>
       <div className="mb-3.5">
         <div className="mb-[3px] text-[10px] font-bold tracking-[0.06em] text-muted-foreground uppercase">División · {pais}</div>
-        <div className="text-xs text-muted-foreground">Estructura de divisiones del presupuesto 2027</div>
+        <div className="text-xs text-muted-foreground">Estructura de divisiones del plan 2027</div>
       </div>
       {divisiones.length === 0 ? (
         <div className="p-12 text-center text-xs text-muted-foreground">Sin divisiones para este país</div>

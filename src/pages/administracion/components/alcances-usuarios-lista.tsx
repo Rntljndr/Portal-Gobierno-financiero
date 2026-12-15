@@ -25,7 +25,7 @@ export function AlcancesUsuariosLista({ usuarios, usuarioId, onSelect, buscar, o
       <div className="p-3">
         <div className="mb-2 text-[10.5px] font-bold tracking-[0.06em] text-muted-foreground uppercase">Seleccionar usuario</div>
         <div className="flex h-9 items-center gap-2 rounded-lg border border-border px-3">
-          <Icon name="search" size={13} color="#8A90A2" />
+          <Icon name="search" size={13} color="var(--muted-foreground)" />
           <input
             value={buscar}
             onChange={(e) => onBuscar(e.target.value)}
@@ -47,7 +47,7 @@ export function AlcancesUsuariosLista({ usuarios, usuarioId, onSelect, buscar, o
               <div className="truncate text-[12.5px] font-semibold text-foreground">{u.nombre}</div>
               <div className="text-[11px] text-muted-foreground">{u.rol}</div>
             </span>
-            {u.id === usuarioId && <Icon name="check" size={13} color="#0047B0" />}
+            {u.id === usuarioId && <Icon name="check" size={13} color="var(--color-primary)" />}
           </button>
         ))}
       </div>

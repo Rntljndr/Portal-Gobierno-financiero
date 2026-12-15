@@ -43,13 +43,13 @@ export function CotizacionesRow({ pais, values, onSave }: CotizacionesRowProps) 
               onSave(pais.name, draft)
               setEditing(false)
             }}
-            className="rounded-md bg-primary px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#003685]"
+            className="rounded-md bg-primary px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-primary-hover"
           >
             Guardar
           </button>
         ) : (
           <button type="button" onClick={startEdit} title="Editar" className="p-1">
-            <Icon name="edit" size={14} color="#0047B0" />
+            <Icon name="edit" size={14} color="var(--color-primary)" />
           </button>
         )}
       </td>

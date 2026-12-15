@@ -2,8 +2,6 @@ import type { ReactNode } from 'react'
 import { cn } from '@/shared/lib/utils'
 import type { ForecastIdentidadBase, ForecastIdentidadN4, ForecastIdentidadN7 } from '../lib/forecast-identidad'
 import { forecastIdentityDefaultVisible } from '../lib/forecast-identity-cols'
-import { ForecastCompletitudBadge } from './forecast-completitud-badge'
-import { ForecastEnvioEstadoBadge } from './forecast-envio-estado-badge'
 
 const td = 'p-[10px_8px] text-[12px] whitespace-nowrap text-cs-gris-oscuro'
 
@@ -19,8 +17,8 @@ function isN7(identidad: ForecastIdentidadBase | ForecastIdentidadN7): identidad
 
 /** Celdas de identidad copiadas de ForecastN4Historico/ForecastN7Historico (F) — misma cantidad y
  * orden que ForecastIdentityHeaderCells (y que ForecastIdentityCols para el botón "Columnas").
- * "Completitud" (M6) solo existe a nivel N4, al lado de Moneda; "Estado" (F) solo existe a nivel N7,
- * al lado de la Llave de Distribución — ninguna de las dos aplica al otro nivel. */
+ * Sin "Completitud" (N4) ni "Estado" de envío (N7): el envío y su estado se gestionan por pestañas a nivel N4
+ * (Revisión Reportería, 30-oct). */
 export function ForecastIdentityCells({ identidad, visibleCols }: ForecastIdentityCellsProps) {
   const n7 = isN7(identidad) ? identidad : null
   const variant = n7 ? 'n7' : 'n4'
@@ -40,7 +38,6 @@ export function ForecastIdentityCells({ identidad, visibleCols }: ForecastIdenti
         { key: 'moneda', content: identidad.moneda },
         { key: 'rubro', content: identidad.rubro },
         { key: 'llave', content: `${n7.llaveDistribucionPct.toFixed(1)}%`, align: 'right' },
-        { key: 'estado', content: <ForecastEnvioEstadoBadge estado={n7.envioEstado} />, align: 'center' },
       ]
     : [
         { key: 'codigo', content: identidad.pep },
@@ -51,7 +48,6 @@ export function ForecastIdentityCells({ identidad, visibleCols }: ForecastIdenti
         { key: 'cuentaContable', content: identidad.cuentaContable },
         { key: 'moneda', content: identidad.moneda },
         { key: 'rubro', content: identidad.rubro },
-        { key: 'completitud', content: <ForecastCompletitudBadge pct={(identidad as ForecastIdentidadN4).completitudPct} />, align: 'center' },
       ]
 
   return (

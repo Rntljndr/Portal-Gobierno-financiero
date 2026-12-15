@@ -38,7 +38,7 @@ function ReorderList({ titulo, disponibles, seleccion, onChange }: ReorderListPr
                 <>
                   <span className="text-[10.5px] font-bold text-muted-foreground">#{pos + 1}</span>
                   <button type="button" disabled={pos === 0} onClick={() => mover(d.id, -1)} className="rounded p-0.5 hover:bg-surface-hover disabled:opacity-30">
-                    <Icon name="chevron_up" size={12} color="#0047B0" />
+                    <Icon name="chevron_up" size={12} color="var(--color-primary)" />
                   </button>
                   <button
                     type="button"
@@ -46,7 +46,7 @@ function ReorderList({ titulo, disponibles, seleccion, onChange }: ReorderListPr
                     onClick={() => mover(d.id, 1)}
                     className="rounded p-0.5 hover:bg-surface-hover disabled:opacity-30"
                   >
-                    <Icon name="chevron_down" size={12} color="#0047B0" />
+                    <Icon name="chevron_down" size={12} color="var(--color-primary)" />
                   </button>
                 </>
               )}

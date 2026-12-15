@@ -6,6 +6,7 @@ import { PeriodoCard, ForecastCard } from './components/periodo-forecast-cards'
 import { IpcCard } from './components/ipc-card'
 import { CotizacionesCard } from './components/cotizaciones-card'
 import { useConfiguraciones } from './lib/use-configuraciones'
+import { MIGAS } from '@/shared/lib/migas'
 
 export function ConfiguracionesPage() {
   const navigate = useNavigate()
@@ -17,11 +18,7 @@ export function ConfiguracionesPage() {
     <div className="h-full overflow-y-auto">
       <Breadcrumb
         items={[
-          { label: 'SIP', to: '/' },
-          { label: 'Presupuesto', to: '/ejercicios' },
-          { label: 'Ejercicios', to: '/ejercicios' },
-          { label: 'Mis Servicios', to: '/ejercicios/mis-servicios' },
-          { label: 'Configuraciones' },
+          ...MIGAS.planificacion, { label: 'Configuraciones' },
         ]}
       />
       <PageHeader title="Configuraciones" subtitle="Edita y actualiza la información de Fecha del ejercicio, IPC, Forecast y Cotizaciones." />

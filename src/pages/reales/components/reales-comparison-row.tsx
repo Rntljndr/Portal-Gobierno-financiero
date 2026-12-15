@@ -1,78 +1,64 @@
 import { cn } from '@/shared/lib/utils'
 import type { ForecastRound } from '@/data/forecast'
-import { REALES_LAST_CLOSED } from '@/data/reales'
 import { COMPARISON_SERIES, fmtRealesOrDash, type ComparisonSeries, type RealesTotals } from '../lib/reales-calc'
 import { forecastRoundFactor } from '../lib/forecast-comparison'
 import { REALES_SUBPEP_COL_W } from '../lib/reales-table-cols'
-import { DesvioArrow, DesvioChip } from '@/shared/ui'
+import { CHIP_COMPARACION, claseVar, conSigno, FONDO_ABIERTO, fondoMes, pctSigno } from '../lib/reales-grupos'
 
 interface RealesComparisonRowProps {
   seriesKey: ComparisonSeries['key']
   months: number[]
+  /** Presupuesto mensual de la línea (para la fila Presupuesto). */
+  planMonths: number[]
   totals: RealesTotals
   currency: string
   colsColSpan: number
   showSubPep: boolean
+  /** Última fila de comparación de la línea: cierra el bloque con borde sólido. */
+  ultima: boolean
   forecastRound?: ForecastRound | null
 }
 
-/** Filas de comparación (Ajuste R5): tono neutro/desaturado en toda la fila para no competir con la línea principal de Reales; solo la etiqueta conserva su color identificador. */
-const mutedCell = 'text-muted-foreground'
+const bg = 'bg-[#F7F8FC]'
+const num = 'p-[11px_8px] text-right text-[12px] tabular-nums whitespace-nowrap'
 
-export function RealesComparisonRow({ seriesKey, months, totals, currency, colsColSpan, showSubPep, forecastRound }: RealesComparisonRowProps) {
+/** Fila de comparación bajo el Proyectado (Presupuesto, Forecast cerrado o Año anterior): gris suave, separada por
+ * línea de puntos, con su chip de color. La variación es el Proyectado contra esta fila (solo Presupuesto y
+ * Forecast; el año anterior se lee como referencia). */
+export function RealesComparisonRow({ seriesKey, months, planMonths, totals, currency, colsColSpan, showSubPep, ultima, forecastRound }: RealesComparisonRowProps) {
   const cfg = COMPARISON_SERIES[seriesKey]
+  const chip = CHIP_COMPARACION[seriesKey]
   const fmt = (n: number) => fmtRealesOrDash(n, currency)
   const factor = seriesKey === 'forecast' && forecastRound ? forecastRoundFactor(forecastRound) : cfg.factor
   const isPlan = cfg.appliesTo === 'plan'
+  const own = isPlan ? planMonths : months.map((v) => v * factor)
+  const conVar = seriesKey !== 'anioAnterior'
 
   const ownAcum = (isPlan ? totals.planAcum : totals.real) * factor
-  const desvioAcum = totals.real - ownAcum
-  const desvioAcumPct = ownAcum !== 0 ? (desvioAcum / ownAcum) * 100 : null
-
+  const varAcum = totals.real - ownAcum
+  const varAcumPct = ownAcum !== 0 ? (varAcum / ownAcum) * 100 : null
   const ownAnual = (isPlan ? totals.plan : totals.realMasForecast) * factor
-  const desvioAnual = totals.realMasForecast - ownAnual
-  const desvioAnualPct = ownAnual !== 0 ? (desvioAnual / ownAnual) * 100 : null
+  const varAnual = totals.realMasForecast - ownAnual
+  const varAnualPct = ownAnual !== 0 ? (varAnual / ownAnual) * 100 : null
 
   return (
-    <tr className="border-t border-dashed border-border bg-[#F8F9FD]">
-      {showSubPep && <td className={cn('sticky left-0 z-[1] bg-[#F8F9FD]', REALES_SUBPEP_COL_W)} />}
-      <td className={cn('p-[5px_10px] sticky z-[1] bg-[#F8F9FD]', showSubPep ? 'left-[72px]' : 'left-0')}>
-        <span className="rounded border px-1.5 py-0.5 text-[10px] font-bold" style={{ color: cfg.color, background: cfg.bg, borderColor: cfg.border }}>
-          {cfg.label}
-        </span>
+    <tr className={cn(bg, ultima ? 'border-b border-border' : 'border-b border-dashed border-[#C3C9D9]')}>
+      {showSubPep && <td className={cn('sticky left-0 z-[1]', bg, REALES_SUBPEP_COL_W)} />}
+      <td className={cn('sticky z-[1] p-[8px_10px_8px_34px]', bg, showSubPep ? 'left-[72px]' : 'left-0')}>
+        <span className={cn('inline-flex min-w-[96px] items-center justify-center rounded-md border px-2 py-0.5 text-[10.5px] font-bold whitespace-nowrap', chip.className)}>{chip.label}</span>
       </td>
-      <td colSpan={colsColSpan} className="bg-[#F8F9FD]" />
-      {months.map((v, i) => {
-        const ownMonthly = v * factor
-        const pct = ownMonthly !== 0 ? ((v - ownMonthly) / ownMonthly) * 100 : null
-        return (
-          <td
-            key={i}
-            className={cn('p-[5px_6px] text-right text-[11px]', mutedCell, (i === 0 || i === REALES_LAST_CLOSED) && 'border-l-2 border-l-[#E2E6F0]')}
-          >
-            <span className="inline-flex items-center gap-0.5">
-              <DesvioArrow pct={pct} />
-              {fmt(ownMonthly)}
-            </span>
-          </td>
-        )
-      })}
-      <td className={cn('p-[5px_8px] border-l-2 border-l-[#E2E6F0] text-right text-[11px] font-semibold', mutedCell)}>{fmt(ownAcum)}</td>
-      <td className={cn('p-[5px_8px] text-right text-[11px]', mutedCell)}>
-        {desvioAcum >= 0 ? '+' : ''}
-        {fmt(desvioAcum)}
-      </td>
-      <td className="p-[5px_8px] text-center">
-        <DesvioChip pct={desvioAcumPct} />
-      </td>
-      <td className={cn('p-[5px_8px] border-l-2 border-l-[#E2E6F0] text-right text-[11px] font-semibold', mutedCell)}>{fmt(ownAnual)}</td>
-      <td className={cn('p-[5px_8px] text-right text-[11px]', mutedCell)}>
-        {desvioAnual >= 0 ? '+' : ''}
-        {fmt(desvioAnual)}
-      </td>
-      <td className="p-[5px_8px] text-center">
-        <DesvioChip pct={desvioAnualPct} />
-      </td>
+      <td colSpan={colsColSpan} />
+      {own.map((v, i) => (
+        <td key={i} className={cn(num, fondoMes(i), v === 0 ? 'text-muted-foreground' : 'text-[#3A4252]')}>
+          {fmt(v)}
+        </td>
+      ))}
+      <td className={cn(num, 'font-semibold text-[#14213D]')}>{fmt(ownAcum)}</td>
+      <td className={cn(num, 'font-semibold', claseVar(varAcum))}>{conVar && conSigno(varAcum, fmt)}</td>
+      <td className={cn(num, 'font-semibold', claseVar(varAcum))}>{conVar && pctSigno(varAcumPct)}</td>
+      <td className={cn(num, FONDO_ABIERTO, 'font-semibold text-[#14213D]')}>{fmt(ownAnual)}</td>
+      <td className={cn(num, FONDO_ABIERTO, 'font-semibold', claseVar(varAnual))}>{conVar && conSigno(varAnual, fmt)}</td>
+      <td className={cn(num, FONDO_ABIERTO, 'font-semibold', claseVar(varAnual))}>{conVar && pctSigno(varAnualPct)}</td>
     </tr>
   )
 }

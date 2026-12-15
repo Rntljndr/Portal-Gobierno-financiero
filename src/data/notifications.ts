@@ -16,7 +16,7 @@ export const notifications: Notification[] = [
     id: 1,
     type: 'warning',
     category: 'Control de Gestión',
-    title: 'Desviación presupuestaria',
+    title: 'Variación vs plan',
     message: 'La línea PEP-2027-007 superó el umbral de 3% de variación IPC.',
     time: 'Hace 2 horas',
   },
@@ -41,7 +41,7 @@ export const notifications: Notification[] = [
     type: 'info',
     category: 'Apertura',
     title: 'Ejercicio 2027 abierto',
-    message: 'Tenés 12 líneas presupuestarias asignadas pendientes de revisión.',
+    message: 'Tenés 12 líneas del plan asignadas pendientes de revisión.',
     time: 'Ayer',
   },
   {

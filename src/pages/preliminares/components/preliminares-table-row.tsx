@@ -1,9 +1,9 @@
 import { cn } from '@/shared/lib/utils'
 import { DesvioChip } from '@/shared/ui'
 import type { PreliminarN4Row, PreliminarRow } from '@/data/preliminares'
-import { calcCompletitud, calcPrelimRowTotals, prelimFmt } from '../lib/preliminares-calc'
+import { calcPrelimRowTotals, prelimFmt, realMensual } from '../lib/preliminares-calc'
 import { PRELIM_SUBPEP_COL_W } from '../lib/preliminares-table-cols'
-import { EstadoBadge, CompletitudBadge } from './estado-badge'
+import { EstadoBadge } from './estado-badge'
 import { TriCheckbox } from './tri-checkbox'
 import { PreliminaresSubPepCell } from './preliminares-subpep-cell'
 
@@ -47,7 +47,6 @@ export function PreliminaresTableRow({
   const identitySticky = showSubPep ? 'left-[72px]' : 'left-0'
   const rowClickable = isN7 ? hasSubPeps && !!onRowClick : !!onRowClick
   const rowOnClick = rowClickable ? () => onRowClick?.(row) : undefined
-  const isN4WithChildren = 'children' in row
 
   return (
     <tr
@@ -76,10 +75,16 @@ export function PreliminaresTableRow({
       {isN7 && <td className={td}>{row.asignacion}</td>}
       <td className={td}>{row.cuentaContable}</td>
       <td className={td}>{row.moneda}</td>
-      <td className={cn(td, 'text-center')}>
-        {isN4WithChildren ? <CompletitudBadge pct={calcCompletitud(row.children)} /> : <EstadoBadge estado={row.estado} />}
-      </td>
-      <td className={cn(tdData, 'border-l-2 border-l-border')}>{fmt(t.realAcum)}</td>
+      {isN7 && (
+        <td className={cn(td, 'text-center')}>
+          <EstadoBadge estado={row.estado} />
+        </td>
+      )}
+      {realMensual(row).map((v, i) => (
+        <td key={i} className={cn(tdData, i === 0 && 'border-l-2 border-l-border')}>
+          {fmt(v)}
+        </td>
+      ))}
       <td className={cn(tdData, 'border-l-2 border-l-border bg-[#EEF4FF] font-bold text-primary')}>{fmt(t.preliminarMes)}</td>
       <td className={tdData}>{fmt(t.planMes)}</td>
       <td className={tdData}>{fmt(t.forecastMes)}</td>

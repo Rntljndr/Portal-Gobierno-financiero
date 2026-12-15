@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
-import { Breadcrumb, BulkUploadDrawer, ColumnsDrawer, Toast } from '@/shared/ui'
+import { useNavigate, useSearchParams } from 'react-router'
+import { Alert, Breadcrumb, BulkUploadDrawer, ColumnsDrawer, EjercicioSelect, Toast } from '@/shared/ui'
+import { currentExercise } from '@/data/exercises'
 import { useRole } from '@/shared/context/use-role'
 import { downloadRealesCsv } from './lib/download-csv'
 import { useReales } from './lib/use-reales'
@@ -16,12 +17,15 @@ import { RealesTable } from './components/reales-table'
 import { RealesComparisonDrawer } from './components/reales-comparison-drawer'
 import { RealesInfiniteFooter } from './components/reales-infinite-footer'
 import type { RealesN7Row, RealesRow } from '@/data/reales'
+import { MIGAS } from '@/shared/lib/migas'
+import { fijarAnioReales } from './lib/reales-anio'
 
-export function RealesPage() {
+export function RealesPage({ anteriores = false }: { anteriores?: boolean } = {}) {
   const navigate = useNavigate()
+  const { anio, cerrado, setAnio } = useAnioReales(anteriores)
   const s = useReales()
   const { role } = useRole()
-  const isCdG = role === 'cdg'
+  const isCdG = role === 'cdg' && !cerrado
   const [cargaMasivaOpen, setCargaMasivaOpen] = useState(false)
   const upload = useBulkUploadToast()
   // Ajuste R3: scroll infinito en la vista general (N4 y N7), con posición/cantidad cargada recordada por pestaña.
@@ -29,17 +33,17 @@ export function RealesPage() {
   const paged = s.activeData.slice(0, infinite.visibleCount)
 
   const pagedCodigos = paged.map((r) => r.codigo)
-  const goToN7 = (row: RealesRow | RealesN7Row) => navigate(`/reales/${encodeURIComponent(row.codigo)}`)
+  const conAnio = cerrado ? `?anio=${anio}` : '' // el año viaja al N7 y SubPEP
+  const goToN7 = (row: RealesRow | RealesN7Row) => navigate(`/reales/${encodeURIComponent(row.codigo)}${conAnio}`)
 
   return (
     <div ref={infinite.containerRef} className="h-full overflow-y-auto">
-      <Breadcrumb items={[{ label: 'SIP', to: '/' }, { label: 'Presupuesto', to: '/ejercicios' }, { label: 'Ejercicios', to: '/ejercicios' }, { label: 'Reales' }]} />
-      <RealesPageHeader tab={s.tab} onTabChange={s.setTab} />
+      <Encabezado anio={anio} cerrado={cerrado} tab={s.tab} onTab={s.setTab} onAnio={setAnio} />
       <RealesTopActions
         filtersOpen={s.filtersOpen}
         onToggleFilters={() => s.setFiltersOpen((v) => !v)}
         activeFilterCount={s.activeFilterCount}
-        activeForecastLabel={s.activeForecastLabel}
+        activeForecastLabel={cerrado ? null : s.activeForecastLabel}
       />
       <RealesCountrySummary rows={s.countryBaseData} currency={s.currency} />
       <RealesToolbar
@@ -48,12 +52,12 @@ export function RealesPage() {
         activeFilterCount={s.activeFilterCount}
         comparisonCount={s.comparisonKeys.length}
         onOpenComparar={() => s.setCompDrawerOpen(true)}
-        onDownload={() => downloadRealesCsv(s.filteredN4, 'Reales_N4_2026.csv')}
+        onDownload={() => downloadRealesCsv(s.filteredN4, `Reales_N4_${anio}.csv`)}
         onOpenColumnas={() => s.setColumnsDrawerOpen(true)}
         onOpenCargaMasiva={isCdG ? () => setCargaMasivaOpen(true) : undefined}
         allComparisonsCollapsed={s.allRowsCollapsed(pagedCodigos)}
         onToggleAllComparisons={() => s.toggleAllRows(pagedCodigos)}
-        activeForecastLabel={s.activeForecastLabel}
+        activeForecastLabel={cerrado ? null : s.activeForecastLabel}
         showFiltros={false}
       />
       <RealesFiltersPanel open={s.filtersOpen} isN7={s.isN7} filters={s.filters} options={s.options} onChange={s.onChangeFilter} onClear={s.clearFilters} activeCount={s.activeFilterCount} />
@@ -67,7 +71,7 @@ export function RealesPage() {
         collapsedRows={s.collapsedRows}
         onToggleRowCollapse={s.toggleRowCollapse}
         itemLabel={s.isN7 ? 'PEPs N7' : 'servicios'}
-        onRowClick={s.isN7 ? (row) => navigate(`/reales/${encodeURIComponent((row as RealesN7Row).parentCodigo)}/${encodeURIComponent(row.codigo)}`) : goToN7}
+        onRowClick={s.isN7 ? (row) => navigate(`/reales/${encodeURIComponent((row as RealesN7Row).parentCodigo)}/${encodeURIComponent(row.codigo)}${conAnio}`) : goToN7}
       />
       <RealesInfiniteFooter
         visibleCount={paged.length}
@@ -97,4 +101,36 @@ export function RealesPage() {
       />
     </div>
   )
+}
+
+interface EncabezadoProps {
+  anio: number
+  cerrado: boolean
+  tab: 'n4' | 'n7'
+  onTab: (t: 'n4' | 'n7') => void
+  onAnio: (a: number) => void
+}
+
+/** Breadcrumb, título y, en un ejercicio cerrado (Ejercicios anteriores), el selector de año y el aviso de consulta. */
+function Encabezado({ anio, cerrado, tab, onTab, onAnio }: EncabezadoProps) {
+  return (
+    <>
+      <Breadcrumb items={[...(cerrado ? MIGAS.anteriores : MIGAS.enCurso), { label: cerrado ? `Reales ${anio}` : 'Reales' }]} />
+      <RealesPageHeader tab={tab} onTabChange={onTab} selectorAnio={cerrado && <EjercicioSelect value={anio} onChange={onAnio} actual={currentExercise.year} soloCerrados />} />
+      {cerrado && (
+        <Alert className="mx-8 mb-4" title={`Ejercicio ${anio} cerrado`}>
+          Los 12 meses son real contable de SAP. Es una consulta: no hay forecast ni preliminares, ni carga masiva.
+        </Alert>
+      )}
+    </>
+  )
+}
+
+/** Año que muestra Reales (?anio=): el en curso o, desde Ejercicios anteriores, uno cerrado (12 meses de real, solo
+ * consulta). Lo fija en el módulo antes de dibujar. */
+function useAnioReales(anteriores: boolean) {
+  const [params, setParams] = useSearchParams()
+  const anio = Number(params.get('anio')) || (anteriores ? currentExercise.year - 1 : currentExercise.year)
+  fijarAnioReales(anio)
+  return { anio, cerrado: anio < currentExercise.year, setAnio: (a: number) => setParams({ anio: String(a) }, { replace: true }) }
 }

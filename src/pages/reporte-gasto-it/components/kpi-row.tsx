@@ -32,7 +32,7 @@ export function KpiRow({ t, peso }: KpiRowProps) {
         <span>Real + forecast · Plan anual {fmtUSD(t.planAnual)}</span>
       </Tile>
 
-      <Tile label="Desvío proyectado al cierre" value={fmtUSD(t.desvProy, true)}>
+      <Tile label="Variación proyectada al cierre" value={fmtUSD(t.desvProy, true)}>
         <DesvioChip pct={t.desvProyPct} />
         <span>{t.desvProy > 0 ? 'gasto adicional al plan' : 'saldo disponible del plan'}</span>
       </Tile>

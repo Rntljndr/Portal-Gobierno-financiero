@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Breadcrumb, Button, PageHeader, SearchToolbar } from '@/shared/ui'
 import { drivers as driversFixture } from '@/data/drivers'
 import { DriversTable } from './components/drivers-table'
+import { MIGAS } from '@/shared/lib/migas'
 
 export function DriversPage() {
   const [rows, setRows] = useState(driversFixture)
@@ -13,16 +14,12 @@ export function DriversPage() {
     <div className="flex h-full flex-col">
       <Breadcrumb
         items={[
-          { label: 'SIP', to: '/' },
-          { label: 'Presupuesto', to: '/ejercicios' },
-          { label: 'Ejercicios', to: '/ejercicios' },
-          { label: 'Mis Servicios', to: '/ejercicios/mis-servicios' },
-          { label: 'Drivers' },
+          ...MIGAS.planificacion, { label: 'Drivers' },
         ]}
       />
       <PageHeader
         title="Drivers"
-        subtitle="Definición y mantenimiento de drivers presupuestarios por equipo"
+        subtitle="Definición y mantenimiento de drivers del plan por equipo"
         action={
           <Button variant="primary" disabled className="opacity-50">
             Nuevo driver

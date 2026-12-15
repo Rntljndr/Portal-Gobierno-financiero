@@ -55,11 +55,11 @@ export function ForecastChartSection({ meses, cutoff, plan, anterior, onComparar
       <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full items-center justify-between p-[16px_20px] text-left">
         <span>
           <span className="flex items-center gap-2 text-[14px] font-bold text-foreground">
-            <Icon name="chart" size={15} color="#0047B0" /> Gráficos
+            <Icon name="chart" size={15} color="var(--color-primary)" /> Gráficos
           </span>
           <span className="mt-0.5 block text-[11px] text-muted-foreground">{plan ? 'Evolución Real + Forecast vs. Plan' : 'Evolución Forecast vs. Real'}</span>
         </span>
-        <Icon name={open ? 'chevron_up' : 'chevron_down'} size={16} color="#0047B0" />
+        <Icon name={open ? 'chevron_up' : 'chevron_down'} size={16} color="var(--color-primary)" />
       </button>
       {open && (
         <div className="border-t border-[#eef0f8] p-[20px]">

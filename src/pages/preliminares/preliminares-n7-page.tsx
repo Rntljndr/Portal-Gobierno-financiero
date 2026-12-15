@@ -4,6 +4,7 @@ import { usePreliminaresStore } from './lib/use-preliminares-store'
 import { PreliminarDetalleSection } from './components/preliminar-detalle-section'
 import { CierreIndicator } from './components/cierre-indicator'
 import { PreliminaresN4InfoCard } from './components/preliminares-n4-info-card'
+import { MIGAS } from '@/shared/lib/migas'
 
 export function PreliminaresN7Page() {
   const { codigo } = useParams()
@@ -22,7 +23,7 @@ export function PreliminaresN7Page() {
   return (
     <div className="flex h-full flex-col">
       <div className="flex-1 overflow-y-auto">
-        <Breadcrumb items={[{ label: 'SIP', to: '/' }, { label: 'Presupuesto', to: '/ejercicios' }, { label: 'Preliminares', to: '/preliminares' }, { label: `N4 — ${n4.servicio}` }]} />
+        <Breadcrumb items={[...MIGAS.enCurso, { label: 'Preliminares', to: '/preliminares' }, { label: `N4 — ${n4.servicio}` }]} />
         <div className="flex flex-wrap items-start justify-between gap-4 p-[10px_32px_18px]">
           <div>
             <div className="flex items-center gap-2.5">

@@ -26,13 +26,13 @@ export function DireccionKpiRow({ totals, vista, vistaNumero }: DireccionKpiRowP
       <KpiCard
         label={`Total Real${unit}`}
         value={fmt(totals.real)}
-        icon={<Icon name="chart" size={16} color="#0047B0" />}
+        icon={<Icon name="chart" size={16} color="var(--color-primary)" />}
         iconBg="#EEF1FB"
       />
       <KpiCard
         label={`Total Plan${unit}`}
         value={fmt(totals.plan)}
-        icon={<Icon name="dollar" size={16} color="#0047B0" />}
+        icon={<Icon name="dollar" size={16} color="var(--color-primary)" />}
         iconBg="#EEF1FB"
       />
       <KpiCard
@@ -59,7 +59,7 @@ export function DireccionKpiRow({ totals, vista, vistaNumero }: DireccionKpiRowP
       <KpiCard
         label={`Total Cencosud${unit}`}
         value={fmt(totals.real)}
-        icon={<Icon name="dashboard" size={16} color="#0047B0" />}
+        icon={<Icon name="dashboard" size={16} color="var(--color-primary)" />}
         iconBg="#EEF1FB"
       />
     </div>

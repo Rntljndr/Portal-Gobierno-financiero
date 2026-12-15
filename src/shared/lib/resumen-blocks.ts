@@ -26,14 +26,14 @@ export function resumenAcumuladoLabel(lastClosed: number = REALES_LAST_CLOSED): 
 
 export const RESUMEN_ACUMULADO_COLS: ResumenColDef[] = [
   { key: 'total', label: 'Total' },
-  { key: 'desvioAcum', label: 'Desvío' },
-  { key: 'desvioAcumPct', label: 'Desvío %' },
+  { key: 'desvioAcum', label: 'Variación' },
+  { key: 'desvioAcumPct', label: 'Var. %' },
 ]
 
 /** Bloque 2: comparación del año completo. Compartido por Reales y Preliminares. */
 export const PROYECCION_ANUAL_LABEL = 'Proyección Anual'
 export const PROYECCION_ANUAL_COLS: ResumenColDef[] = [
   { key: 'totalAnual', label: 'Total Anual' },
-  { key: 'desvioAnual', label: 'Desvío' },
-  { key: 'desvioAnualPct', label: 'Desvío %' },
+  { key: 'desvioAnual', label: 'Variación' },
+  { key: 'desvioAnualPct', label: 'Var. %' },
 ]

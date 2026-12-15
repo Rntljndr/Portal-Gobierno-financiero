@@ -1,13 +1,5 @@
-import { Breadcrumb, ComingSoon, PageHeader } from '@/shared/ui'
+import type { RouteObject } from 'react-router'
+import { pmoRoutes } from './pmo/pmo-app.jsx'
 
-export function ProyectosPage() {
-  return (
-    <div className="flex h-full flex-col">
-      <Breadcrumb items={[{ label: 'SIP', to: '/' }, { label: 'Gestión de Proyectos' }]} />
-      <PageHeader title="Gestión de Proyectos" subtitle="Seguimiento de proyectos de tecnología" />
-      <div className="flex-1">
-        <ComingSoon title="Gestión de Proyectos" />
-      </div>
-    </div>
-  )
-}
+/** Gestión de Proyectos (módulo PMO): Resumen ejecutivo, Planificación, Cartera Activa e Implementados. */
+export const proyectosRoutes: RouteObject[] = pmoRoutes

@@ -9,13 +9,13 @@ import { usePreliminaresStore } from './lib/use-preliminares-store'
 import { downloadPreliminaresCsv } from './lib/download-csv'
 import { PreliminaresPageHeader } from './components/preliminares-page-header'
 import { PreliminaresCountrySummary } from './components/preliminares-country-summary'
-import { PreliminaresStatsRow } from './components/preliminares-stats-row'
 import { PreliminaresToolbar } from './components/preliminares-toolbar'
 import { PreliminaresTopActions } from './components/preliminares-top-actions'
 import { PrelimFiltersPanel } from './components/preliminares-filters'
 import { PreliminaresTable } from './components/preliminares-table'
 import { CierreContableModal } from './components/cierre-contable-modal'
 import { GuardarDefinitivoModal } from './components/guardar-definitivo-modal'
+import { MIGAS } from '@/shared/lib/migas'
 
 export function PreliminaresPage() {
   const navigate = useNavigate()
@@ -44,17 +44,17 @@ export function PreliminaresPage() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <Breadcrumb items={[{ label: 'SIP', to: '/' }, { label: 'Presupuesto', to: '/ejercicios' }, { label: 'Reales', to: '/reales' }, { label: 'Preliminares' }]} />
-      <PreliminaresPageHeader tab={s.tab} onTabChange={s.setTab} mesAbierto={store.mesAbierto} />
+      <Breadcrumb items={[...MIGAS.enCurso, { label: 'Preliminares' }]} />
+      <PreliminaresPageHeader tab={s.tab} onTabChange={s.setTab} mesAbierto={store.mesAbierto} onCierreContable={() => setShowCierre(true)} />
       <PreliminaresTopActions
         filtersOpen={s.filtersOpen}
         onToggleFilters={() => s.setFiltersOpen((v) => !v)}
         activeFilterCount={s.activeFilterCount}
         activeForecastLabel={activeForecastLabel}
         onCierreContable={() => setShowCierre(true)}
+        showCierreContable={false}
       />
       <PreliminaresCountrySummary rows={s.countryBaseN4} />
-      {isCdG && <PreliminaresStatsRow totalServicio={s.totalServicio} conPrelim={s.conPrelim} definitivos={s.definitivos} />}
       <PreliminaresToolbar
         filtersOpen={s.filtersOpen}
         onToggleFilters={() => s.setFiltersOpen((v) => !v)}

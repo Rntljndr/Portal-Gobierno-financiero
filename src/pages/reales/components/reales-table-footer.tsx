@@ -1,7 +1,6 @@
 import { cn } from '@/shared/lib/utils'
-import { REALES_LAST_CLOSED } from '@/data/reales'
 import { fmtReales, type RealesTotals } from '../lib/reales-calc'
-import { DesvioChip } from '@/shared/ui'
+import { claseVar, conSigno, FONDO_ABIERTO, fondoMes, pctSigno } from '../lib/reales-grupos'
 
 interface RealesTableFooterProps {
   rowCount: number
@@ -25,27 +24,17 @@ export function RealesTableFooter({ rowCount, itemLabel, identityColSpan, monthT
         {monthTotals.map((v, i) => (
           <td
             key={i}
-            className={cn('p-[13px_6px] text-right text-[12.5px] tabular-nums whitespace-nowrap text-cs-gris-oscuro', (i === 0 || i === REALES_LAST_CLOSED) && 'border-l-2 border-l-[#D5DCF0]')}
+            className={cn('p-[13px_8px] text-right text-[12.5px] tabular-nums whitespace-nowrap text-[#14213D]', fondoMes(i))}
           >
             {fmt(v)}
           </td>
         ))}
-        <td className="p-[13px_14px] border-l-2 border-l-[#D5DCF0] text-right text-[12.5px] whitespace-nowrap text-primary">{fmt(grandTotals.real)}</td>
-        <td className={cn('p-[13px_14px] text-right text-[12.5px] whitespace-nowrap', grandTotals.desvioAcumMonto > 0 ? 'text-destructive' : 'text-success')}>
-          {grandTotals.desvioAcumMonto >= 0 ? '+' : ''}
-          {fmt(grandTotals.desvioAcumMonto)}
-        </td>
-        <td className="p-[13px_8px] text-center">
-          <DesvioChip pct={grandTotals.desvioAcumPct} />
-        </td>
-        <td className="p-[13px_14px] border-l-2 border-l-[#D5DCF0] text-right text-[12.5px] whitespace-nowrap text-[#6922E7]">{fmt(grandTotals.realMasForecast)}</td>
-        <td className={cn('p-[13px_14px] text-right text-[12.5px] whitespace-nowrap', grandTotals.desvio > 0 ? 'text-destructive' : 'text-success')}>
-          {grandTotals.desvio >= 0 ? '+' : ''}
-          {fmt(grandTotals.desvio)}
-        </td>
-        <td className="p-[13px_8px] text-center">
-          <DesvioChip pct={grandTotals.pctDesvio} />
-        </td>
+        <td className="p-[13px_8px] text-right text-[12.5px] whitespace-nowrap text-[#1A3FA0]">{fmt(grandTotals.real)}</td>
+        <td className={cn('p-[13px_14px] text-right text-[12.5px] tabular-nums whitespace-nowrap', claseVar(grandTotals.desvioAcumMonto))}>{conSigno(grandTotals.desvioAcumMonto, fmt)}</td>
+        <td className={cn('p-[13px_14px] text-right text-[12.5px] tabular-nums whitespace-nowrap', claseVar(grandTotals.desvioAcumPct))}>{pctSigno(grandTotals.desvioAcumPct)}</td>
+        <td className={cn('p-[13px_8px] text-right text-[12.5px] whitespace-nowrap text-[#14213D]', FONDO_ABIERTO)}>{fmt(grandTotals.realMasForecast)}</td>
+        <td className={cn('p-[13px_14px] text-right text-[12.5px] tabular-nums whitespace-nowrap', FONDO_ABIERTO, claseVar(grandTotals.desvio))}>{conSigno(grandTotals.desvio, fmt)}</td>
+        <td className={cn('p-[13px_14px] text-right text-[12.5px] tabular-nums whitespace-nowrap', FONDO_ABIERTO, claseVar(grandTotals.pctDesvio))}>{pctSigno(grandTotals.pctDesvio)}</td>
       </tr>
     </tfoot>
   )

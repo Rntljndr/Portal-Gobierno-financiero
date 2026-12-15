@@ -18,7 +18,7 @@ export function RoleSwitcher() {
             <div className="text-[13px] font-semibold text-foreground">Andrea Morales</div>
             <div className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">
               {ROLE_LABELS[role]}
-              <Icon name="chevron_down" size={11} color="#8A90A2" />
+              <Icon name="chevron_down" size={11} color="var(--muted-foreground)" />
             </div>
           </div>
           <div className="flex size-9 items-center justify-center rounded-full bg-muted text-cs-gris-oscuro">
@@ -40,7 +40,7 @@ export function RoleSwitcher() {
               className="flex w-full items-center justify-between p-[10px_14px] text-left text-[13px] text-foreground hover:bg-[#F4F7FE]"
             >
               {ROLE_LABELS[r]}
-              {role === r && <Icon name="check" size={13} color="#0047B0" />}
+              {role === r && <Icon name="check" size={13} color="var(--color-primary)" />}
             </button>
           ))}
         </Popover.Content>

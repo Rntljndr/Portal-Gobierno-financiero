@@ -13,6 +13,8 @@ import { NotificacionesPage } from '@/pages/notificaciones/notificaciones-page'
 import { ReportesPage } from '@/pages/reportes/reportes-page'
 import { MisServiciosPage } from '@/pages/mis-servicios/mis-servicios-page'
 import { ReporteriaConsolidadaPage } from '@/pages/reporteria-consolidada/reporteria-consolidada-page'
+import { ForecastAnterioresPage } from '@/pages/ejercicios-anteriores/forecast-anteriores-page'
+import { EjerciciosAnterioresPage, RealesAnterioresPage } from '@/pages/ejercicios-anteriores/ejercicios-anteriores-page'
 import { ReportePlanPage } from '@/pages/reporte-plan/reporte-plan-page'
 import { EjercicioEnCursoPage } from '@/pages/ejercicio-en-curso/ejercicio-en-curso-page'
 import { ReporteGastoItV3Page } from '@/pages/reporte-gasto-it-v3/reporte-gasto-it-v3-page'
@@ -42,7 +44,7 @@ import { JustificacionDesvioPage } from '@/pages/administracion/justificacion-de
 import { TasasHyperionPage } from '@/pages/administracion/tasas-hyperion-page'
 import { FechasCierreSapPage } from '@/pages/administracion/fechas-cierre-sap-page'
 import { UsuariosPage } from '@/pages/administracion/usuarios-page'
-import { ProyectosPage } from '@/pages/proyectos/proyectos-page'
+import { proyectosRoutes } from '@/pages/proyectos/proyectos-page'
 import { SolicitudesPage } from '@/pages/solicitudes/solicitudes-page'
 import { PreliminaresLayout } from '@/pages/preliminares/preliminares-layout'
 import { PreliminaresPage } from '@/pages/preliminares/preliminares-page'
@@ -59,6 +61,9 @@ export const router = createRouter([
       { path: '/ejercicios', element: <EjerciciosPage /> },
       { path: '/ejercicios/mis-servicios', element: <MisServiciosPage /> },
       { path: '/ejercicios/en-curso', element: <EjercicioEnCursoPage /> },
+      { path: '/ejercicios/anteriores', element: <EjerciciosAnterioresPage /> },
+      { path: '/ejercicios/anteriores/forecast', element: <ForecastAnterioresPage /> },
+      { path: '/ejercicios/anteriores/reales', element: <RealesAnterioresPage /> },
       { path: '/ejercicios/mis-servicios/drivers', element: <DriversPage /> },
       { path: '/ejercicios/mis-servicios/cecos', element: <CentrosCostoPage /> },
       { path: '/ejercicios/mis-servicios/banderas', element: <BanderasPage /> },
@@ -87,6 +92,7 @@ export const router = createRouter([
       { path: '/reporteria-consolidada', element: <ReporteriaConsolidadaPage /> },
       { path: '/reporte-consolidado', element: <Navigate to="/reporte-plan?reporte=tecnologia" replace /> },
       { path: '/reporte-ejercicio-curso', element: <ReporteGastoItV3Page /> },
+      { path: '/reporte-ejercicios-anteriores', element: <ReporteGastoItV3Page anteriores /> },
       // Rutas de las versiones de diseño anteriores: redirigen al reporte vigente.
       { path: '/reporte-gasto-it', element: <Navigate to="/reporte-ejercicio-curso" replace /> },
       { path: '/reporte-gasto-it-v3', element: <Navigate to="/reporte-ejercicio-curso" replace /> },
@@ -112,7 +118,7 @@ export const router = createRouter([
       { path: '/forecast/:id/subpep/:n4Codigo/:n7Codigo', element: <ForecastSubPepPage /> },
       { path: '/notificaciones', element: <NotificacionesPage /> },
       { path: '/reportes', element: <ReportesPage /> },
-      { path: '/proyectos', element: <ProyectosPage /> },
+      { path: '/proyectos', children: proyectosRoutes },
       { path: '/solicitudes', element: <SolicitudesPage /> },
     ],
   },

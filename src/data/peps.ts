@@ -29,6 +29,13 @@ export const pepsN4: PepN4Row[] = [
   { pep: 'AG-BC-0716-RH', pais: 'Argentina', moneda: 'ARS', cod: '0716', servicio: 'Nómina', area: 'Back Office', cuenta: 'Nómina', fechaCreacion: '2025-05-10', ultimaEdicion: { fecha: '2026-07-30', usuario: 'Andrea Morales' } },
 ]
 
+/** Códigos de PEP N4 dados de baja: quedan libres y se pueden reutilizar al crear un PEP. DATO DE EJEMPLO. */
+export const codigosPepLiberados: { cod: string; pep: string }[] = [
+  { cod: '0450', pep: 'AG-BC-0450-TL' },
+  { cod: '0512', pep: 'AG-AT-0512-HP' },
+  { cod: '1150', pep: 'AG-AT-1150-LS' },
+]
+
 export const pepsN7: Record<string, PepN7Row[]> = {
   'AG-AT-1193-HP': [
     { servicio: 'Desarrollo herramientas gestión, planificación y Mejora Continua', cod: 'AG-AT-1193-HP-AGO-100', bandera: '🇦🇷', destino: 'Argentina-Central-Sistemas', ceco: 'AGO1007305' },

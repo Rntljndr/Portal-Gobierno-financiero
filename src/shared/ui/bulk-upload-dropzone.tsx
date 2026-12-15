@@ -10,9 +10,11 @@ interface BulkUploadDropzoneProps {
   accept?: string
   /** Texto de ayuda bajo el nombre de formato — por defecto "Formato aceptado: .csv". */
   hint?: string
+  /** Texto principal cuando aún no hay archivo — por defecto el del CSV. */
+  prompt?: string
 }
 
-export function BulkUploadDropzone({ fileName, disabled, onFile, accept = '.csv', hint = 'Formato aceptado: .csv' }: BulkUploadDropzoneProps) {
+export function BulkUploadDropzone({ fileName, disabled, onFile, accept = '.csv', hint = 'Formato aceptado: .csv', prompt }: BulkUploadDropzoneProps) {
   const [dragOver, setDragOver] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -35,9 +37,9 @@ export function BulkUploadDropzone({ fileName, disabled, onFile, accept = '.csv'
         dragOver ? 'border-primary bg-primary/5' : 'border-border-strong bg-[#F8FAFC]',
       )}
     >
-      <Icon name="upload" size={22} color="#0047B0" />
+      <Icon name="upload" size={22} color="var(--color-primary)" />
       <div className="text-[13px] font-semibold text-foreground">
-        {fileName || 'Arrastrá tu archivo CSV aquí, o hacé clic para elegirlo'}
+        {fileName || prompt || 'Arrastrá tu archivo CSV aquí, o hacé clic para elegirlo'}
       </div>
       <div className="text-xs text-muted-foreground">{hint}</div>
       <input

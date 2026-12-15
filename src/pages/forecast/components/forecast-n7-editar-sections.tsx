@@ -27,6 +27,7 @@ import { ForecastEnviarCdgBar } from './forecast-enviar-cdg-bar'
 import { ForecastListFilters } from './forecast-list-filters'
 import { ForecastPeriodoBanner } from './forecast-periodo-banner'
 import { ForecastConfigCerrarButtons } from './forecast-config-cerrar-buttons'
+import { MIGAS } from '@/shared/lib/migas'
 
 type ForecastN7EditarUi = ReturnType<typeof useForecastN7EditarUi>
 
@@ -64,8 +65,8 @@ export function ForecastN7EditarTopSection({ round, n4, n4Nombre, n4Codigo, pais
       <Breadcrumb
         items={
           readOnly
-            ? [{ label: 'SIP', to: '/' }, { label: 'Forecast', to: '/forecast' }, { label: 'Forecasts Anteriores', to: '/forecast' }, { label: n4Nombre }]
-            : [{ label: 'SIP', to: '/' }, { label: 'Forecast', to: '/forecast' }, { label: n4Nombre }]
+            ? [...MIGAS.enCurso, { label: 'Forecast', to: '/forecast' }, { label: 'Forecasts Anteriores', to: '/forecast' }, { label: n4Nombre }]
+            : [...MIGAS.enCurso, { label: 'Forecast', to: '/forecast' }, { label: n4Nombre }]
         }
       />
       <PageHeader
@@ -141,24 +142,24 @@ export function ForecastN7EditarTablaSection({ round, n4, n4Codigo, n4Nombre, ro
            * (ForecastEditarMontosModal) que la columna Acciones de la tabla N4. */}
           {!readOnly && (
             <Button variant="outline" size="sm" onClick={() => setEditarMontosOpen(true)}>
-              <Icon name="edit" size={12} color="#0047B0" /> Asignar Montos
+              <Icon name="edit" size={12} color="var(--color-primary)" /> Asignar Montos
             </Button>
           )}
           {mostrarSeleccion && (
             <Button variant="outline" size="sm" onClick={seleccion.toggleAll}>
-              <Icon name={seleccion.allSelected ? 'minus' : 'check'} size={12} color="#0047B0" />
+              <Icon name={seleccion.allSelected ? 'minus' : 'check'} size={12} color="var(--color-primary)" />
               {seleccion.allSelected ? 'Deseleccionar todo' : 'Seleccionar todos'}
             </Button>
           )}
           {hayComparativa && colapsoKeys.length > 0 && (
             <Button variant="outline" size="sm" onClick={() => colapso.toggleAll(colapsoKeys)}>
-              <Icon name={colapso.allCollapsed(colapsoKeys) ? 'chevron_down' : 'chevron_up'} size={12} color="#0047B0" />
+              <Icon name={colapso.allCollapsed(colapsoKeys) ? 'chevron_down' : 'chevron_up'} size={12} color="var(--color-primary)" />
               {colapso.allCollapsed(colapsoKeys) ? 'Expandir todo' : 'Contraer todo'}
             </Button>
           )}
           <ForecastColumnasButton variant="n7" visibleCols={ui.visibleColsN7} onChange={ui.setVisibleColsN7} />
           <Button variant="outline" size="sm" onClick={() => downloadForecastN7Xlsx(n4Codigo, n4Nombre, rows, cutoff)}>
-            <Icon name="download" size={12} color="#0047B0" /> Descargar
+            <Icon name="download" size={12} color="var(--color-primary)" /> Descargar
           </Button>
           {/* F: "cuando se selecciona otro forecast, el botón de comparar debe desaparecer para esta vista" */}
           {!readOnly && <ForecastCompararButton count={forecastTablaComparativaCount(ui.comparativa)} onClick={() => ui.setCompararOpen(true)} />}

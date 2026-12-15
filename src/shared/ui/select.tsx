@@ -14,18 +14,28 @@ interface SelectProps {
   placeholder?: string
   disabled?: boolean
   className?: string
+  /** Opcionales para formularios: ancla de foco, accesibilidad y validación al salir del campo. */
+  id?: string
+  'aria-label'?: string
+  'aria-invalid'?: React.AriaAttributes['aria-invalid']
+  'aria-describedby'?: string
+  'aria-required'?: React.AriaAttributes['aria-required']
+  onBlur?: () => void
 }
 
 function toOption(o: string | SelectOption): SelectOption {
   return typeof o === 'string' ? { value: o, label: o } : o
 }
 
-export function Select({ value, onChange, options, placeholder = 'Seleccionar...', disabled, className }: SelectProps) {
+export function Select({ value, onChange, options, placeholder = 'Seleccionar...', disabled, className, id, onBlur, ...aria }: SelectProps) {
   const normalized = options.map(toOption)
 
   return (
     <SelectPrimitive.Root value={value} onValueChange={onChange} disabled={disabled}>
       <SelectPrimitive.Trigger
+        id={id}
+        onBlur={onBlur}
+        {...aria}
         className={cn(
           'flex h-[38px] w-full items-center justify-between gap-2 rounded-lg border border-border bg-white px-3 text-left text-xs text-foreground outline-none hover:border-border-strong data-[placeholder]:text-muted-foreground data-[disabled]:cursor-not-allowed data-[disabled]:opacity-60',
           className,

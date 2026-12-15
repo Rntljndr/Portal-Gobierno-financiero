@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams, useSearchParams } from 'react-router'
+import { currentExercise } from '@/data/exercises'
+import { fijarAnioReales } from './lib/reales-anio'
 import { Breadcrumb, BulkUploadDrawer, EmptyState, Toast, VolverBar } from '@/shared/ui'
 import { realesRows } from '@/data/reales'
 import type { RealesN7Row } from '@/data/reales'
@@ -13,6 +15,7 @@ import { RealesDetailHeader } from './components/reales-detail-header'
 import { RealesCountrySummary } from './components/reales-country-summary'
 import { RealesTopActions } from './components/reales-top-actions'
 import { RealesTable } from './components/reales-table'
+import { MIGAS } from '@/shared/lib/migas'
 
 /** SubPEP como fila de tabla N7: hereda la identidad del N7 padre y prorratea sus meses según el peso del monto de cada SubPEP. */
 function buildSubPepRows(n7: RealesN7Row): RealesN7Row[] {
@@ -27,6 +30,8 @@ function buildSubPepRows(n7: RealesN7Row): RealesN7Row[] {
 
 export function RealesSubPepPage() {
   const { codigo, n7codigo } = useParams()
+  // Año del ejercicio (cerrado si viene de Ejercicios anteriores).
+  fijarAnioReales(Number(useSearchParams()[0].get('anio')) || currentExercise.year)
   const navigate = useNavigate()
   const n4 = realesRows.find((r) => r.codigo === codigo)
   const n7 = n4?.children.find((c) => c.codigo === n7codigo)
@@ -53,10 +58,7 @@ export function RealesSubPepPage() {
       <div className="flex-1 overflow-y-auto">
         <Breadcrumb
           items={[
-            { label: 'SIP', to: '/' },
-            { label: 'Presupuesto', to: '/ejercicios' },
-            { label: 'Ejercicios', to: '/ejercicios' },
-            { label: 'Reales', to: '/reales' },
+            ...MIGAS.enCurso, { label: 'Reales', to: '/reales' },
             { label: `N4 — ${n4.nombre}`, to: `/reales/${encodeURIComponent(n4.codigo)}` },
             { label: `N7 — ${n7.codigo}` },
           ]}

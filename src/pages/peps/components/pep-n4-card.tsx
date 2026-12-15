@@ -35,7 +35,7 @@ export function PepN4Card({ pep, onGuardar, onNuevaCuenta }: PepN4CardProps) {
           <span className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-[15px] font-bold text-primary">
             {pep.pep} – {pep.servicio}
           </span>
-          <Icon name={open ? 'chevron_up' : 'chevron_down'} size={16} color="#0047B0" />
+          <Icon name={open ? 'chevron_up' : 'chevron_down'} size={16} color="var(--color-primary)" />
         </button>
         <Button variant="outline" size="sm" onClick={onNuevaCuenta}>
           + Cuenta contable

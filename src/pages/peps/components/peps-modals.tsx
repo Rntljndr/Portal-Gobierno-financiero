@@ -20,7 +20,7 @@ const CONFIG: Record<Exclude<NonNullable<OpenPepModal>, 'habilitarPeps'>, { titl
     title: 'Crear PEP N7 masivamente',
     subtitle: 'Sube un archivo .xlsx con los PEP N7 a crear.',
     applyLabel: 'Aplicar carga masiva',
-    infoNote: 'Cada PEP N7 se crea en los ejercicios abiertos donde su PEP N4 tenga presupuesto. Si el PEP N4 solo existe en el ejercicio en planificación, el PEP N7 se crea solo ahí.',
+    infoNote: 'Cada PEP N7 se crea en los ejercicios abiertos donde su PEP N4 tenga plan. Si el PEP N4 solo existe en el ejercicio en planificación, el PEP N7 se crea solo ahí.',
     templateHeaders: ['PEP N4', 'Bandera', 'Destino', 'Centro de Costo'],
   },
   editarEquipo: {

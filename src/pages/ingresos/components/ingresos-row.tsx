@@ -38,7 +38,7 @@ export function IngresosRow({ row, editando, onEditMes, onToggleEditar }: Ingres
           type="button"
           title={editando ? 'Guardar cambios de la fila' : 'Habilitar edición de la fila'}
           onClick={() => onToggleEditar(maestro.nombre)}
-          className={`inline-flex size-7 items-center justify-center rounded-md ${editando ? 'bg-primary text-white hover:bg-[#003685]' : 'text-muted-foreground hover:bg-[#E8EEFB] hover:text-primary'}`}
+          className={`inline-flex size-7 items-center justify-center rounded-md ${editando ? 'bg-primary text-white hover:bg-primary-hover' : 'text-muted-foreground hover:bg-[#E8EEFB] hover:text-primary'}`}
         >
           <Icon name={editando ? 'save' : 'edit'} size={13} color="currentColor" />
         </button>

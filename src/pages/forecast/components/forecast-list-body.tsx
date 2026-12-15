@@ -1,4 +1,4 @@
-import { EmptyState } from '@/shared/ui'
+import { DimensionTabs, EmptyState } from '@/shared/ui'
 import type { ForecastRound } from '@/data/forecast'
 import type { ForecastN4Linea, ForecastN7Linea } from '@/data/forecast-lineas'
 import type { useForecastEditarN4 } from '../lib/use-forecast-editar-n4'
@@ -8,12 +8,13 @@ import { forecastTablaComparativaCount } from '../lib/forecast-tabla-comparativa
 import { useForecastListSeleccion } from '../lib/use-forecast-seleccion'
 import { useForecastListColapso } from '../lib/use-forecast-colapso'
 import { useForecastListColumnas } from '../lib/use-forecast-columnas'
-import type { ForecastEnvioTransicion } from '../lib/forecast-envio'
+import { ESTADO_TABS, type ForecastEnvioTransicion, type ForecastEstadoTab } from '../lib/forecast-envio'
+import { useEstadoTabs } from '../lib/use-forecast-estado-tabs'
 import { useForecastStore } from '../lib/use-forecast-store'
 import { ForecastResumenSection } from './forecast-resumen-section'
 import { ForecastCountrySummaryPanel } from './forecast-country-summary-panel'
 import { ForecastListFilters } from './forecast-list-filters'
-import { ForecastTablaHeader } from './forecast-tabla-header'
+import { ForecastArchivoBotones, ForecastTablaAcciones, ForecastTablaHeader } from './forecast-tabla-header'
 import { EnviarCdgBarSlot } from './forecast-enviar-cdg-bar-slot'
 import { ForecastListTablaActiva } from './forecast-list-tabla-activa'
 
@@ -42,22 +43,32 @@ interface ListaYTablaProps {
   columnas: ReturnType<typeof useForecastListColumnas>
   onAplicarTransicion: (roundId: string, transicion: ForecastEnvioTransicion, seleccion: Set<string>) => void
   historico?: boolean
+  /** Pestañas por estado (solo N4 editable): la activa, su cambio y las acciones que permite. */
+  estado?: { tab: ForecastEstadoTab; onChange: (t: ForecastEstadoTab) => void; conteo: Record<ForecastEstadoTab, number>; acciones: ForecastEnvioTransicion[] }
 }
 
 /** Header de tabla + tabla activa + barra "Enviar a Control de Gestión" — extraído de ForecastListBody
  * para mantenerlo bajo el límite de líneas del linter. */
-function ListaYTabla({ activo, roundMostrado, tab, tabla, filtros, readOnly, seleccion, onEditarN7, onEditarMontosN4, comparativa, anteriorRound, onOpenComparar, onImportar, onDescargar, colapso, columnas, onAplicarTransicion, historico }: ListaYTablaProps) {
+function ListaYTabla({ activo, roundMostrado, tab, tabla, filtros, readOnly, seleccion, onEditarN7, onEditarMontosN4, comparativa, anteriorRound, onOpenComparar, onImportar, onDescargar, colapso, columnas, onAplicarTransicion, historico, estado }: ListaYTablaProps) {
   const { mostrarSeleccionN4, mostrarSeleccionN7, seleccionActiva } = seleccion
   const mostrarSeleccion = mostrarSeleccionN4 || mostrarSeleccionN7
 
   return (
     <>
-      <ForecastTablaHeader
-        activo={activo}
+      <ForecastTablaHeader activo={activo} roundMostrado={roundMostrado} tab={tab} onImportar={onImportar} onDescargar={onDescargar} conArchivo={!estado} />
+      {/* Pestañas de estado (N4) con Descargar y Carga masiva a la derecha. */}
+      {estado && (
+        <DimensionTabs
+          className="mx-8 mb-3 rounded-xl border border-border bg-white"
+          value={estado.tab}
+          onChange={estado.onChange}
+          options={ESTADO_TABS.map((t) => ({ value: t.value, label: `${t.label} (${estado.conteo[t.value]})` }))}
+          extra={roundMostrado && <ForecastArchivoBotones activo={activo} onImportar={onImportar} onDescargar={onDescargar} />}
+        />
+      )}
+      <ForecastTablaAcciones
         roundMostrado={roundMostrado}
         tab={tab}
-        onImportar={onImportar}
-        onDescargar={onDescargar}
         comparativaCount={forecastTablaComparativaCount(comparativa)}
         onComparar={onOpenComparar}
         colapsoToggle={colapsoToggleProp(comparativa.plan || !!anteriorRound, colapso)}
@@ -80,7 +91,7 @@ function ListaYTabla({ activo, roundMostrado, tab, tabla, filtros, readOnly, sel
         colapso={colapso.colapso}
         visibleCols={columnas.visibleCols}
       />
-      <EnviarCdgBarSlot show={mostrarSeleccion} roundId={roundMostrado?.id} seleccionActiva={seleccionActiva} onAplicar={onAplicarTransicion} />
+      <EnviarCdgBarSlot show={mostrarSeleccion} roundId={roundMostrado?.id} seleccionActiva={seleccionActiva} onAplicar={onAplicarTransicion} acciones={estado?.acciones} />
     </>
   )
 }
@@ -153,14 +164,16 @@ export function ForecastListBody({
 }: ForecastListBodyProps) {
   const { aplicarTransicionCdG } = useForecastStore()
   const readOnly = !activo
-  const seleccion = useForecastListSeleccion(tab, readOnly, filtros)
+  const estado = useEstadoTabs(tab, readOnly, filtros)
+  const filtrosVista = estado ? estado.filtros : filtros
+  const seleccion = useForecastListSeleccion(tab, readOnly, filtrosVista, (estado?.acciones.length ?? 1) > 0)
   const colapso = useForecastListColapso(tab, filtros)
   const columnas = useForecastListColumnas(tab)
 
   if (rounds.length === 0) {
     return (
       <div className="mx-8 mb-8">
-        <EmptyState icon="calendar" title="No hay ejercicios de forecast registrados" text="Creá el primero para empezar a proyectar el presupuesto." />
+        <EmptyState icon="calendar" title="No hay ejercicios de forecast registrados" text="Creá el primero para empezar a proyectar el plan." />
       </div>
     )
   }
@@ -190,7 +203,7 @@ export function ForecastListBody({
         roundMostrado={roundMostrado}
         tab={tab}
         tabla={tabla}
-        filtros={filtros}
+        filtros={filtrosVista}
         readOnly={readOnly}
         seleccion={seleccion}
         onEditarN7={onEditarN7}
@@ -204,7 +217,9 @@ export function ForecastListBody({
         columnas={columnas}
         onAplicarTransicion={aplicarTransicionCdG}
         historico={historico}
+        estado={estado ?? undefined}
       />
     </>
   )
 }
+

@@ -11,6 +11,7 @@ import { EstadoBadge } from './components/estado-badge'
 import { HideZeroToggle } from './components/hide-zero-toggle'
 import { downloadForecastN4Xlsx } from './lib/download-forecast-xlsx'
 import { useRestoreScroll } from './lib/use-restore-scroll'
+import { MIGAS } from '@/shared/lib/migas'
 
 export function ForecastEditarN4Page() {
   const { id } = useParams()
@@ -39,8 +40,8 @@ export function ForecastEditarN4Page() {
         <Breadcrumb
           items={
             readOnly
-              ? [{ label: 'SIP', to: '/' }, { label: 'Forecast', to: '/forecast' }, { label: 'Forecasts Anteriores', to: '/forecast' }, { label: round.titulo }]
-              : [{ label: 'SIP', to: '/' }, { label: 'Forecast', to: '/forecast' }, { label: round.titulo }]
+              ? [...MIGAS.enCurso, { label: 'Forecast', to: '/forecast' }, { label: 'Forecasts Anteriores', to: '/forecast' }, { label: round.titulo }]
+              : [...MIGAS.enCurso, { label: 'Forecast', to: '/forecast' }, { label: round.titulo }]
           }
         />
         <PageHeader
@@ -50,7 +51,7 @@ export function ForecastEditarN4Page() {
             <div className="flex items-center gap-3">
               <HideZeroToggle checked={s.ocultarCeros} onChange={s.setOcultarCeros} />
               <Button variant="outline" size="sm" onClick={() => downloadForecastN4Xlsx(round.titulo, s.lineasVisibles, s.cutoff)}>
-                <Icon name="download" size={12} color="#0047B0" /> Descargar
+                <Icon name="download" size={12} color="var(--color-primary)" /> Descargar
               </Button>
               {!readOnly && (
                 <Button variant="outline" size="sm" onClick={() => navigate('/reporte-ejercicio-curso?vista=gestion&sub=forecast')}>

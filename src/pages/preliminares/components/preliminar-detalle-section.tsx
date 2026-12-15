@@ -4,9 +4,7 @@ import type { PreliminarN4Row, PreliminarRow } from '@/data/preliminares'
 import { useRole } from '@/shared/context/use-role'
 import { useComparisonsState } from '@/pages/reales/lib/use-comparisons-state'
 import { usePrelimToolbar } from '../lib/use-prelim-toolbar'
-import { calcPrelimStats } from '../lib/preliminares-calc'
 import { downloadPreliminaresCsv } from '../lib/download-csv'
-import { PreliminaresStatsRow } from './preliminares-stats-row'
 import { PreliminaresToolbar } from './preliminares-toolbar'
 import { PreliminaresTopActions } from './preliminares-top-actions'
 import { PreliminaresSearchPanel } from './preliminares-search-panel'
@@ -21,8 +19,6 @@ export function PreliminarDetalleSection({ n4 }: { n4: PreliminarN4Row }) {
   const t = usePrelimToolbar({ rows: n4.children })
   const { activeForecastLabel } = useComparisonsState()
 
-  const stats = calcPrelimStats(n4.children)
-
   const goToSubPep = (row: PreliminarRow) => navigate(`/preliminares/${encodeURIComponent(n4.codigo)}/${encodeURIComponent(row.codigo)}`)
 
   return (
@@ -35,7 +31,6 @@ export function PreliminarDetalleSection({ n4 }: { n4: PreliminarN4Row }) {
         onCierreContable={() => {}}
         showCierreContable={false}
       />
-      {isCdG && <PreliminaresStatsRow totalServicio={stats.total} conPrelim={stats.conPrelim} definitivos={stats.definitivos} />}
 
       <PreliminaresToolbar
         filtersOpen={t.filtersOpen}

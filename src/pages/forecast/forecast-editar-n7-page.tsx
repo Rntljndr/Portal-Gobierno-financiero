@@ -24,7 +24,8 @@ export function ForecastEditarN7Page() {
   const readOnly = s.round?.estado === 'Cerrado'
   const seleccionables = !readOnly ? s.n7Visibles.filter((n7) => n7.envioEstado !== 'Validado por Control de Gestión').map((n7) => n7.n7Codigo) : []
   const seleccion = useForecastSeleccion(seleccionables)
-  const mostrarSeleccion = !readOnly
+  // El envío a Control de Gestión es a nivel N4 (pestañas por estado del listado): aquí solo se edita.
+  const mostrarSeleccion = false
   const colapso = useForecastColapso()
   const headcount = useForecastHeadcount(s.n7Visibles)
 

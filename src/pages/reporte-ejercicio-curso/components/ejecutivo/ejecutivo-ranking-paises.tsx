@@ -22,7 +22,7 @@ export function EjecutivoRankingPaises() {
   return (
     <div className="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-white">
       <div className="flex items-center justify-between border-b border-[#eef0f8] p-[14px_18px]">
-        <div className="text-[13px] font-bold text-foreground">Ranking de países por desvío</div>
+        <div className="text-[13px] font-bold text-foreground">Ranking de países por variación</div>
         <SegmentedTabs
           value={orden}
           onChange={setOrden}
@@ -47,7 +47,7 @@ export function EjecutivoRankingPaises() {
                     <span className="rounded-full bg-[#ECFDF3] px-1.5 py-[1px] text-[9.5px] font-bold text-[#067647]">Mejor desempeño</span>
                   )}
                   {destacado === 'peor' && (
-                    <span className="rounded-full bg-[#FEE8E8] px-1.5 py-[1px] text-[9.5px] font-bold text-[#B42318]">Mayor desvío</span>
+                    <span className="rounded-full bg-[#FEE8E8] px-1.5 py-[1px] text-[9.5px] font-bold text-[#B42318]">Mayor variación</span>
                   )}
                 </div>
                 <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[#EEF1FB]">

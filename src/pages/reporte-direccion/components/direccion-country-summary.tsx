@@ -34,7 +34,7 @@ export function DireccionCountrySummary({ tree, vista, vistaNumero, onVistaNumer
   const cols = Math.min(Math.max(items.length, 1), VISIBLE_CARDS)
 
   return (
-    <div className="mx-8 mb-6 rounded-2xl bg-[linear-gradient(180deg,var(--color-cs-azul)_0%,#003685_100%)] p-5.5">
+    <div className="mx-8 mb-6 rounded-2xl bg-[linear-gradient(180deg,var(--panel-azul)_0%,var(--panel-azul-2)_100%)] p-5.5">
       <div className="flex w-full flex-wrap items-start justify-between gap-3">
         <div>
           <button type="button" onClick={() => setOpen((v) => !v)} className="text-left">

@@ -25,7 +25,7 @@ export function ForecastN4InfoCard({ n4Codigo, n4Nombre, pais, equipo }: Forecas
         <span className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-[15px] font-bold text-primary">
           {n4Codigo} – {n4Nombre}
         </span>
-        <Icon name={open ? 'chevron_up' : 'chevron_down'} size={16} color="#0047B0" />
+        <Icon name={open ? 'chevron_up' : 'chevron_down'} size={16} color="var(--color-primary)" />
       </button>
 
       {open && (

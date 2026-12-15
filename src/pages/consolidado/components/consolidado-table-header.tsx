@@ -1,4 +1,4 @@
-import { Icon } from '@/shared/ui'
+import { SortIcon } from '@/shared/ui'
 import { cn } from '@/shared/lib/utils'
 import type { DimSortCol, SortDir } from '../lib/sort-dim-tree'
 
@@ -37,7 +37,7 @@ function Sortable({ col, label, align = 'right', bordL, sortCol, sortDir, onSort
         )}
       >
         {label}
-        <Icon name={active && sortDir === 'asc' ? 'chevron_up' : 'chevron_down'} size={11} color="currentColor" />
+        <SortIcon dir={active ? sortDir : null} />
       </button>
     </th>
   )
@@ -51,8 +51,8 @@ export function ConsolidadoTableHeader({ firstColLabel, unit, sortCol, sortDir, 
         <Sortable col="nombre" label={firstColLabel} align="left" {...p} />
         <Sortable col="plan" label={`Plan${unit}`} bordL {...p} />
         <Sortable col="fIPC" label={`Forecast + IPC${unit}`} {...p} />
-        <Sortable col="varMonto" label={`Variación${unit}`} {...p} />
-        <Sortable col="varPct" label="Variación %" {...p} />
+        <Sortable col="varMonto" label={`Var.${unit}`} {...p} />
+        <Sortable col="varPct" label="Var. %" {...p} />
         <Sortable col="pctPlan" label="% del Plan" bordL {...p} />
       </tr>
     </thead>

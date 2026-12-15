@@ -14,8 +14,8 @@ export const METRICAS: MetricaColumna[] = [
   { id: 'plan', label: 'Plan', tipo: 'monto', signed: false, valor: (n) => n.totals.plan },
   { id: 'forecast', label: 'Forecast', tipo: 'monto', signed: false, valor: (n) => n.totals.realMasForecast },
   { id: 'real', label: 'Real', tipo: 'monto', signed: false, valor: (n) => n.totals.real },
-  { id: 'desvioMonto', label: 'Desvío $', tipo: 'monto', signed: true, valor: (n) => n.totals.desvio },
-  { id: 'desvioPct', label: 'Desvío %', tipo: 'pct', signed: true, valor: (n) => n.totals.pctDesvio },
+  { id: 'desvioMonto', label: 'Var. $', tipo: 'monto', signed: true, valor: (n) => n.totals.desvio },
+  { id: 'desvioPct', label: 'Var. %', tipo: 'pct', signed: true, valor: (n) => n.totals.pctDesvio },
   {
     id: 'participacion',
     label: '% Participación',

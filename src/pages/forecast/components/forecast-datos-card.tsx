@@ -26,7 +26,7 @@ const fields = (round: ForecastRound) => (
     <div className="mb-5 grid grid-cols-3 gap-5">
       <DataField label="Título" value={round.titulo} />
       <DataField label="Tipo de forecast" value={round.tipo === 'global' ? 'Global' : 'Parcial'} />
-      <DataField label="Porcentaje desvío" value={`${round.desvio}%`} />
+      <DataField label="Porcentaje de variación" value={`${round.desvio}%`} />
     </div>
     <div className="mb-5 grid grid-cols-3 gap-5">
       <DataField label="Fecha de inicio" value={`${formatFechaCorta(round.fechaInicio)} ${round.horaInicio}`} />
@@ -50,7 +50,7 @@ export function ForecastDatosCard({ round, className, embedded = false }: Foreca
     <div className={cn('rounded-xl border border-border bg-white', className ?? 'mx-8 mb-5')}>
       <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full items-center justify-between p-[16px_20px] text-left">
         <span className="text-[15px] font-bold text-primary">Datos del Forecast</span>
-        <Icon name={open ? 'chevron_up' : 'chevron_down'} size={16} color="#0047B0" />
+        <Icon name={open ? 'chevron_up' : 'chevron_down'} size={16} color="var(--color-primary)" />
       </button>
 
       {open && <div className="p-[0_20px_20px]">{fields(round)}</div>}

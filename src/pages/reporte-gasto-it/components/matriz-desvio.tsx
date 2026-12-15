@@ -29,7 +29,7 @@ export function MatrizDesvio({ lineas }: { lineas: GitLinea[] }) {
       <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
         <div>
           <div className="text-[14px] font-bold text-foreground">Comparativo país × categoría</div>
-          <div className="text-[12px] text-muted-foreground">Desvío proyectado al cierre vs. plan anual. Pasa el mouse sobre una celda para ver montos.</div>
+          <div className="text-[12px] text-muted-foreground">Variación proyectada al cierre vs. plan anual. Pasa el mouse sobre una celda para ver montos.</div>
         </div>
         <MatrizLeyenda />
       </div>
@@ -64,7 +64,7 @@ export function MatrizDesvio({ lineas }: { lineas: GitLinea[] }) {
                         key={cat}
                         className="rounded-[4px] p-2 text-center font-semibold tabular-nums"
                         style={{ background: c.bg, color: c.fg }}
-                        title={`${cat} · ${pais}\nPlan ${fmtUSD(t.planAnual)} · Proyección ${fmtUSD(t.proyeccion)}\nDesvío ${fmtUSD(t.desvProy, true)}`}
+                        title={`${cat} · ${pais}\nPlan ${fmtUSD(t.planAnual)} · Proyección ${fmtUSD(t.proyeccion)}\nVar. ${fmtUSD(t.desvProy, true)}`}
                       >
                         {fmtPct(t.desvProyPct, true)}
                       </td>

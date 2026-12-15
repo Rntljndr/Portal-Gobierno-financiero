@@ -52,7 +52,7 @@ export function AlcancesEstructuraTree({ estructura, draft, buscar, onBuscar, on
       <div className="border-b border-border p-3">
         <div className="mb-2 text-[10.5px] font-bold tracking-[0.06em] text-muted-foreground uppercase">Estructura organizacional</div>
         <div className="flex h-9 items-center gap-2 rounded-lg border border-border px-3">
-          <Icon name="search" size={13} color="#8A90A2" />
+          <Icon name="search" size={13} color="var(--muted-foreground)" />
           <input
             value={buscar}
             onChange={(e) => onBuscar(e.target.value)}
@@ -72,7 +72,7 @@ export function AlcancesEstructuraTree({ estructura, draft, buscar, onBuscar, on
                   <tr className="border-t border-[#F1F3F8] bg-[#F8F9FD] hover:bg-surface-hover">
                     <td className="p-[9px_14px] text-[12.5px] font-bold text-foreground" colSpan={2}>
                       <button type="button" onClick={() => toggle(area.id)} className="flex items-center gap-2 text-left">
-                        <Icon name={expandidos.has(area.id) ? 'chevron_down' : 'chevron_right'} size={13} color="#8A90A2" />
+                        <Icon name={expandidos.has(area.id) ? 'chevron_down' : 'chevron_right'} size={13} color="var(--muted-foreground)" />
                         {area.nombre}
                         {estado.asignado && <span className="text-[11px] font-normal text-muted-foreground">{ids.filter((id) => draft[id]?.ver).length}/{ids.length} equipos</span>}
                       </button>

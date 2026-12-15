@@ -37,7 +37,7 @@ export function AlcancesPermisosPanel({ equiposAsignados, draft, totalVer, total
             <div className="mb-2.5 flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <span className="flex size-7 items-center justify-center rounded-md bg-[#EEF4FF] text-primary">
-                  <Icon name="user" size={13} color="#0047B0" />
+                  <Icon name="user" size={13} color="var(--color-primary)" />
                 </span>
                 <div className="mt-1.5 truncate text-[12.5px] font-bold text-foreground">{eq.nombre}</div>
                 <div className="truncate text-[11px] text-muted-foreground">{eq.gerenciaNombre}</div>

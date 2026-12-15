@@ -66,7 +66,7 @@ export function EnviarCdGModal({ open, onClose, rows, onConfirmed }: EnviarCdGMo
         <div className="flex flex-col items-center gap-3.5 p-[24px_0]">
           <div className="size-8 animate-spin rounded-full border-[3px] border-border-strong border-t-primary" />
           <div className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
-            <Icon name="send" size={13} color="#0047B0" /> Enviando información...
+            <Icon name="send" size={13} color="var(--color-primary)" /> Enviando información...
           </div>
         </div>
       )}

@@ -1,5 +1,7 @@
 import { monthKeys, monthLabelsShort } from '@/data/reporteria'
-import { formatCompact } from '@/shared/lib/format'
+import { HoverTooltip } from '@/shared/ui'
+import { useHoverTooltip } from '@/shared/lib/use-hover-tooltip'
+import { ANTERIOR_COLOR, FORECAST_COLOR, PLAN_COLOR, tipMesForecast } from '../lib/forecast-chart-tip'
 import { buildChartScale, CHART_H, CHART_W } from '../lib/forecast-chart-scale'
 
 interface ForecastEvolucionChartProps {
@@ -15,13 +17,10 @@ interface ForecastEvolucionChartProps {
   anterior?: Record<string, number>
 }
 
-const PLAN_COLOR = '#94A3B8'
-const ANTERIOR_COLOR = '#F59E0B'
 /** A9: Real y Forecast deben distinguirse sin depender de la leyenda — antes eran el mismo
  * `#0047B0` con solo la opacidad distinta (0.4), muy parecidos a simple vista. Mantenemos la misma
  * familia de azul (son la misma serie, solo que una mitad es dato cerrado y la otra proyectado) pero
  * con un tono claramente más claro y sólido, no una variante de opacidad. */
-const FORECAST_COLOR = '#7FB2F0'
 
 export function ForecastEvolucionChart({ meses, cutoff, plan, anterior }: ForecastEvolucionChartProps) {
   const values = monthKeys.map((k) => meses[k] || 0)
@@ -31,6 +30,7 @@ export function ForecastEvolucionChart({ meses, cutoff, plan, anterior }: Foreca
   const zeroY = scale.yVal(0)
   const gap = 2
   const barW = plan ? scale.groupW * 0.3 : scale.barW
+  const hover = useHoverTooltip()
   const anteriorPoints = anteriorValues.map((v, i) => `${scale.monthCx(i)},${scale.yVal(v)}`).join(' ')
 
   return (
@@ -46,17 +46,9 @@ export function ForecastEvolucionChart({ meses, cutoff, plan, anterior }: Foreca
           return (
             <g key={monthKeys[i]}>
               {plan && (
-                <rect x={cx - barW - gap / 2} y={planY} width={barW} height={Math.max(zeroY - planY, 0)} rx={2} fill={PLAN_COLOR}>
-                  <title>
-                    Plan {monthLabelsShort[i]}: {formatCompact(planValues[i])}
-                  </title>
-                </rect>
+                <rect x={cx - barW - gap / 2} y={planY} width={barW} height={Math.max(zeroY - planY, 0)} rx={2} fill={PLAN_COLOR} />
               )}
-              <rect x={mainX} y={y} width={barW} height={Math.max(zeroY - y, 0)} rx={2} fill={closed ? '#0047B0' : FORECAST_COLOR}>
-                <title>
-                  {monthLabelsShort[i]}: {formatCompact(v)}
-                </title>
-              </rect>
+              <rect x={mainX} y={y} width={barW} height={Math.max(zeroY - y, 0)} rx={2} fill={closed ? 'var(--color-primary)' : FORECAST_COLOR} />
               <text x={cx} y={CHART_H - 6} textAnchor="middle" fill="#94A3B8" fontSize={9}>
                 {monthLabelsShort[i]}
               </text>
@@ -66,13 +58,14 @@ export function ForecastEvolucionChart({ meses, cutoff, plan, anterior }: Foreca
         {anterior && <polyline points={anteriorPoints} fill="none" stroke={ANTERIOR_COLOR} strokeWidth={1.5} strokeDasharray="2 2" />}
         {anterior &&
           anteriorValues.map((v, i) => (
-            <circle key={monthKeys[i]} cx={scale.monthCx(i)} cy={scale.yVal(v)} r={2.5} fill={ANTERIOR_COLOR}>
-              <title>
-                Forecast anterior {monthLabelsShort[i]}: {formatCompact(v)}
-              </title>
-            </circle>
+            <circle key={monthKeys[i]} cx={scale.monthCx(i)} cy={scale.yVal(v)} r={2.5} fill={ANTERIOR_COLOR} />
           ))}
+        {/* Franja de cada mes: tooltip con todas las series del mes. */}
+        {values.map((v, i) => (
+          <rect key={`h-${monthKeys[i]}`} x={scale.monthCx(i) - scale.groupW / 2} y={0} width={scale.groupW} height={CHART_H} fill="transparent" {...hover.en(tipMesForecast(i, i < cutoff, v, plan ? planValues[i] : undefined, anterior ? anteriorValues[i] : undefined))} />
+        ))}
       </svg>
+      {hover.tip && <HoverTooltip {...hover.tip} />}
       <div className="mt-1 flex items-center gap-3 text-[10px] text-muted-foreground">
         {plan && (
           <span className="flex items-center gap-1">

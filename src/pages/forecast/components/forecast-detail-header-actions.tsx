@@ -23,7 +23,7 @@ export function ForecastDetailHeaderActions({ tab, onTabChange, onDescargar, onV
         ]}
       />
       <Button variant="outline" size="sm" onClick={onDescargar}>
-        <Icon name="download" size={12} color="#0047B0" /> Descargar
+        <Icon name="download" size={12} color="var(--color-primary)" /> Descargar
       </Button>
       <Button variant="outline" size="sm" onClick={onVolver}>
         ← Volver

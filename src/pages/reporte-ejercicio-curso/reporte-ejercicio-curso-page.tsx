@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Breadcrumb, PageHeader } from '@/shared/ui'
+import { currentExercise } from '@/data/exercises'
 import type { CurrencyView } from '@/data/reporteria'
 import type { Pais } from '@/data/services'
 import { resumenPorPais, aplicarVistaMoneda } from './lib/recoe-data'
@@ -18,7 +19,7 @@ export function ReporteEjercicioCursoPage() {
 
   return (
     <div className="flex h-full flex-col overflow-y-auto">
-      <Breadcrumb items={[{ label: 'SIP', to: '/' }, { label: 'Reporte ejercicio en curso' }]} />
+      <Breadcrumb items={[{ label: 'SIP', to: '/' }, { label: `Reporte eje. en curso ${currentExercise.year}` }]} />
       <PageHeader
         title="Reporte Ejercicio en Curso"
         subtitle="Vista ejecutiva fija (USD) y detalle configurable por país, división, gerencia, rubro, cuenta contable, servicio o responsable."

@@ -39,14 +39,14 @@ export function ConsolidadoKpiStrip({ servicios, vista, paisMoneda }: Consolidad
         <KpiCard
           label={`Nuevo Plan 2027 · ${unit}`}
           value={formatNumber(totals.plan)}
-          icon={<Icon name="dashboard" size={16} color="#0047B0" />}
+          icon={<Icon name="dashboard" size={16} color="var(--color-primary)" />}
           iconBg="#EEF1FB"
-          delta={<span className="text-cs-gris-oscuro">Propuesta de presupuesto anual</span>}
+          delta={<span className="text-cs-gris-oscuro">Propuesta de plan anual</span>}
         />
         <KpiCard
           label={`Forecast Base · ${unit}`}
           value={formatNumber(totals.fBase)}
-          icon={<Icon name="chart" size={16} color="#0047B0" />}
+          icon={<Icon name="chart" size={16} color="var(--color-primary)" />}
           iconBg="#EEF1FB"
           delta={<span className="text-cs-gris-oscuro">Sin ajuste · dato informativo</span>}
         />

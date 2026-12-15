@@ -26,7 +26,7 @@ export function LineasTable({ lineas }: { lineas: GitLinea[] }) {
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-table p-[14px_18px]">
         <div>
           <div className="text-[14px] font-bold text-foreground">Detalle por contrato y proveedor</div>
-          <div className="text-[12px] text-muted-foreground">Ordenado por tamaño del desvío proyectado.</div>
+          <div className="text-[12px] text-muted-foreground">Ordenado por tamaño de la variación proyectada.</div>
         </div>
         <div className="flex flex-wrap gap-1.5">
           {chips.map((c) => (
@@ -54,7 +54,7 @@ export function LineasTable({ lineas }: { lineas: GitLinea[] }) {
               <th className="p-2.5 text-right font-medium">Real acumulado</th>
               <th className="w-[150px] p-2.5 text-left font-medium">Avance vs. plan a la fecha</th>
               <th className="p-2.5 text-right font-medium">Proyección</th>
-              <th className="p-2.5 text-right font-medium">Desvío proyectado</th>
+              <th className="p-2.5 text-right font-medium">Variación proyectada</th>
               <th className="p-[10px_18px] text-left font-medium">Estado</th>
             </tr>
           </thead>
@@ -90,7 +90,7 @@ function LineaRow({ l, t }: { l: GitLinea; t: Totales }) {
           <div className="relative h-2 flex-1 rounded-full bg-[#EEF1FB]">
             <div
               className="absolute inset-y-0 left-0 rounded-full"
-              style={{ width: `${Math.min(avance, 130) / 1.3}%`, background: avance > 103 ? '#B42318' : avance < 90 ? '#F59E0B' : '#0047B0' }}
+              style={{ width: `${Math.min(avance, 130) / 1.3}%`, background: avance > 103 ? '#B42318' : avance < 90 ? '#F59E0B' : 'var(--color-primary)' }}
             />
             <div className="absolute -top-0.5 -bottom-0.5 w-0.5 rounded-full bg-cs-negro" style={{ left: `${100 / 1.3}%` }} />
           </div>

@@ -47,11 +47,12 @@ function seleccionablesN7(rows: ForecastFlatN7Row[]): string[] {
  * (no depende de FORECAST_ENVIO_NIVEL: el envío masivo ya reconoce claves de N4 y de N7 en el mismo Set,
  * ver aplicarTransicionCdGBulk). Extraído para mantener ForecastListBody bajo el límite de líneas del
  * linter. */
-export function useForecastListSeleccion(tab: 'n4' | 'n7', readOnly: boolean, filtros: ReturnType<typeof useForecastFilters>) {
-  const seleccionN4 = useForecastSeleccion(!readOnly && tab === 'n4' ? seleccionablesN4(filtros.filteredN4) : [])
-  const seleccionN7 = useForecastSeleccion(!readOnly && tab === 'n7' ? seleccionablesN7(filtros.filteredN7) : [])
-  const mostrarSeleccionN4 = !readOnly && tab === 'n4'
-  const mostrarSeleccionN7 = !readOnly && tab === 'n7'
+export function useForecastListSeleccion(tab: 'n4' | 'n7', readOnly: boolean, filtros: ReturnType<typeof useForecastFilters>, conAcciones = true) {
+  // El envío y la aprobación son a nivel N4 (Revisión Reportería, 30-oct): el N7 no tiene selección.
+  const mostrarSeleccionN4 = !readOnly && tab === 'n4' && conAcciones
+  const mostrarSeleccionN7 = false
+  const seleccionN4 = useForecastSeleccion(mostrarSeleccionN4 ? seleccionablesN4(filtros.filteredN4) : [])
+  const seleccionN7 = useForecastSeleccion(mostrarSeleccionN7 ? seleccionablesN7(filtros.filteredN7) : [])
   const seleccionActiva = tab === 'n4' ? seleccionN4 : seleccionN7
 
   return { seleccionN4, seleccionN7, mostrarSeleccionN4, mostrarSeleccionN7, seleccionActiva }

@@ -52,7 +52,7 @@ export function EvolucionMensualChart({ totalPlan, totalFIPC, isDolar }: Evoluci
 function Legend({ label, opacity, dashed }: { label: string; opacity: number; dashed?: boolean }) {
   return (
     <span className="inline-flex items-center gap-1.5 text-[10px] whitespace-nowrap text-muted-foreground">
-      <svg width="14" height="6"><line x1="0" y1="3" x2="14" y2="3" stroke="#0047B0" strokeWidth="1.5" opacity={opacity} strokeDasharray={dashed ? '4 2' : undefined} /></svg>
+      <svg width="14" height="6"><line x1="0" y1="3" x2="14" y2="3" stroke="var(--color-primary)" strokeWidth="1.5" opacity={opacity} strokeDasharray={dashed ? '4 2' : undefined} /></svg>
       {label}
     </span>
   )

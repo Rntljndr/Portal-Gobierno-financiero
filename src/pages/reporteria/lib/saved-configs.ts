@@ -1,3 +1,4 @@
+import type { ConfiguracionGuardada } from '@/shared/ui'
 import type { CurrencyView } from '@/data/reporteria'
 import type { ReporteriaFilters } from './use-reporteria-filters'
 
@@ -9,11 +10,7 @@ export interface SavedConfigData {
   activeTab: string
 }
 
-export interface SavedConfig {
-  name: string
-  ts: string
-  data: SavedConfigData
-}
+export type SavedConfig = ConfiguracionGuardada<SavedConfigData>
 
 export function loadConfigs(): SavedConfig[] {
   try {

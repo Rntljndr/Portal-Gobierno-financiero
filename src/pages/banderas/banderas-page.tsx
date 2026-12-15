@@ -3,6 +3,7 @@ import { Breadcrumb, Button, Icon, PageHeader, SearchToolbar } from '@/shared/ui
 import { banderas as banderasFixture } from '@/data/banderas'
 import { BanderasKpis } from './components/banderas-kpis'
 import { BanderasTable } from './components/banderas-table'
+import { MIGAS } from '@/shared/lib/migas'
 
 export function BanderasPage() {
   const [rows, setRows] = useState(banderasFixture)
@@ -14,11 +15,7 @@ export function BanderasPage() {
     <div className="flex h-full flex-col">
       <Breadcrumb
         items={[
-          { label: 'SIP', to: '/' },
-          { label: 'Presupuesto', to: '/ejercicios' },
-          { label: 'Ejercicios', to: '/ejercicios' },
-          { label: 'Mis Servicios', to: '/ejercicios/mis-servicios' },
-          { label: 'Banderas' },
+          ...MIGAS.planificacion, { label: 'Banderas' },
         ]}
       />
       <PageHeader
@@ -30,7 +27,7 @@ export function BanderasPage() {
               Nueva bandera
             </Button>
             <Button variant="outline" disabled className="opacity-50">
-              <Icon name="download" size={14} color="#0047B0" /> Descargar
+              <Icon name="download" size={14} color="var(--color-primary)" /> Descargar
             </Button>
           </>
         }

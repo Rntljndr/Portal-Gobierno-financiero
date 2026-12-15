@@ -66,7 +66,7 @@ export function ForecastTablaCompararDrawer({ open, onClose, opciones, applied, 
             className="size-4 accent-primary"
           />
           <div>
-            <div className="text-[13px] font-semibold text-foreground">Forecast</div>
+            <div className="text-[13px] font-semibold text-foreground">Forecast anterior</div>
             <div className="mt-0.5 text-[11px] text-muted-foreground">
               {opciones.length === 0 ? 'No hay forecasts cerrados para comparar' : 'Comparar con un forecast cerrado'}
             </div>

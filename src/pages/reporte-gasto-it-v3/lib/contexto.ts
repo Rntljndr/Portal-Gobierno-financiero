@@ -17,21 +17,35 @@ export interface ReporteCtx {
   rol: Rol
   alcance: Alcance
   alcanceLabel: string
-  /** Líneas de la selección (visión + país): alimentan las tarjetas de período y el resumen por rubro. */
+  /** Líneas de la selección (visión + país) antes de los filtros: alimentan las opciones de los filtros. */
+  lineasBase: V3Linea[]
+  /** Todas las líneas del ejercicio (todos los países, sin filtros): la descarga "Todo". */
+  lineasTodas: V3Linea[]
+  /** Líneas de la selección (visión + país + filtros): alimentan las tarjetas de período y el resumen por rubro. */
   lineas: V3Linea[]
   /** Líneas de la selección acotadas además por el rubro elegido: todo lo que está bajo el resumen por rubro. */
   lineasAbajo: V3Linea[]
   /** Parámetro de lectura (Mes / Acumulado / Proyectado), elegido en las tarjetas superiores. */
   periodo: Periodo
   setPeriodo: (p: Periodo) => void
-  grupoRubro: GrupoRubro | null
-  setGrupoRubro: (g: GrupoRubro | null) => void
+  /** Meses del primer período (drawer "Elegir período"); null = el último mes cerrado. */
+  meses: number[] | null
+  setMeses: (m: number[] | null) => void
+  /** Rubros elegidos (se pueden combinar, p. ej. Servicios + Nómina); vacío = todos. */
+  rubros: GrupoRubro[]
+  setRubros: (g: GrupoRubro[]) => void
   /** Cambia el país seleccionado (desde la vista rápida por país). */
   setPais: (p: string) => void
   ajustes: Ajustes
   vistaMoneda: VistaMoneda
   /** Moneda en que se muestran todos los montos (USD, o la moneda local si hay un país seleccionado). */
   moneda: Moneda
+  /** Todos los países en Destino ML: cada país en su moneda, sin totalizar. */
+  regionLocal: boolean
+  /** Las tarjetas de período avisan si están a la vista; si no, la barra fija muestra su versión compacta. */
+  marcarPeriodoVisible: (v: boolean) => void
+  /** Igual para las tarjetas de rubro: fuera de la vista, el rubro queda fijo en la barra. */
+  marcarRubroVisible: (v: boolean) => void
   /** Navegación progresiva: lleva al detalle filtrado por `ruta`. */
   profundizar: (ruta: Partial<Record<DimId, string>>) => void
 }

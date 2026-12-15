@@ -18,9 +18,9 @@ interface ForecastN7DetalleDesvioProps {
 export function ForecastN7DetalleDesvio({ justificacion, onChangeJustificacion, comentario, onChangeComentario, readOnly = false }: ForecastN7DetalleDesvioProps) {
   return (
     <div className="h-full rounded-xl border border-border bg-white p-[20px]">
-      <div className="mb-4 text-[14px] font-bold text-foreground">Justificación y comentario del desvío</div>
+      <div className="mb-4 text-[14px] font-bold text-foreground">Justificación y comentario de la variación</div>
       <div className="mb-4">
-        <label className={label}>Justificación de Desvío</label>
+        <label className={label}>Justificación de Variación</label>
         <select value={justificacion} onChange={(e) => onChangeJustificacion(e.target.value)} disabled={readOnly} className={cn(select, readOnly && 'bg-surface-hover text-muted-foreground')}>
           {FORECAST_JUSTIFICACION_OPTIONS.map((opt) => (
             <option key={opt} value={opt}>

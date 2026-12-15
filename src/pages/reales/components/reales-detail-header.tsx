@@ -1,5 +1,5 @@
 import { Badge, Icon } from '@/shared/ui'
-import { REALES_ULTIMO_REAL_LABEL } from '@/data/reales'
+import { realesCerrado, ultimoRealLabel } from '../lib/reales-anio'
 
 interface RealesDetailHeaderProps {
   title: string
@@ -23,11 +23,11 @@ export function RealesDetailHeader({ title, codigo, showCodigoBadge = true, acti
         <div className="mt-1.5 flex items-center gap-2 text-[13px] text-muted-foreground">
           <Icon name="check" size={13} color="#067647" />
           <span>
-            Detalle · Solo lectura · Último real: <strong className="text-foreground">{REALES_ULTIMO_REAL_LABEL}</strong>
+            Detalle · Solo lectura · Último real: <strong className="text-foreground">{ultimoRealLabel()}</strong>
           </span>
         </div>
       </div>
-      {activeForecastLabel && (
+      {activeForecastLabel && !realesCerrado() && (
         <Badge variant="neutral" className="border border-[#DDD0F8] bg-[#F3EEFF] text-[#6922E7]">
           <Icon name="trendup" size={12} color="currentColor" />
           {activeForecastLabel}

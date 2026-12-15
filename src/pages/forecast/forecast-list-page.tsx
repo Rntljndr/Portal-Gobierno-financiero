@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import type { ForecastRound } from '@/data/forecast'
 import type { ForecastN4Linea } from '@/data/forecast-lineas'
-import { useForecastStore } from './lib/use-forecast-store'
+import { useForecastStoreEnCurso } from './lib/use-forecast-store-en-curso'
 import { useForecastEditarN4 } from './lib/use-forecast-editar-n4'
 import { useForecastCargaMasiva } from './lib/use-forecast-carga-masiva'
 import { downloadForecastN4Xlsx } from './lib/download-forecast-xlsx'
@@ -16,7 +16,7 @@ import { ForecastListDrawers } from './components/forecast-list-drawers'
 
 export function ForecastListPage() {
   const navigate = useNavigate()
-  const { rounds, closeRound, comparativa, setComparativa } = useForecastStore()
+  const { rounds, closeRound, comparativa, setComparativa } = useForecastStoreEnCurso()
   const [closeTarget, setCloseTarget] = useState<ForecastRound | null>(null)
   const [anterioresOpen, setAnterioresOpen] = useState(false)
   const [detalleOpen, setDetalleOpen] = useState(false)
@@ -25,8 +25,7 @@ export function ForecastListPage() {
   const [tab, setTab] = useState<'n4' | 'n7'>('n4')
   // A5: PEP N7 en edición desde el tab plano — abre ForecastN7EditarDrawer sin navegar.
   const [editandoN7, setEditandoN7] = useState<{ n4Codigo: string; n7Codigo: string } | null>(null)
-  // F: "a nivel 4... se debe agregar una columna con el botón de editar" — abre la asignación
-  // anualizada (ForecastEditarMontosModal) para ese N4, desde la tabla principal.
+  // F: columna Editar del N4 — abre la asignación anualizada (ForecastEditarMontosModal).
   const [editandoMontosN4, setEditandoMontosN4] = useState<ForecastN4Linea | null>(null)
 
   const activo = rounds.find((r) => r.estado === 'Abierto')

@@ -68,3 +68,26 @@ export function aplicarTransicionCdGBulk(lineas: ForecastN4Linea[], transicion: 
     ),
   }))
 }
+
+/** Pestañas por estado del listado N4, como en Presupuesto: cada una muestra sus servicios y solo las acciones
+ * que aplican (Pendientes → Enviar; Enviados → Aprobar o Rechazar; Aprobados → nada). Rechazado vuelve a
+ * Pendientes para corregir y reenviar. */
+export type ForecastEstadoTab = 'pendientes' | 'enviados' | 'aprobados'
+
+export const ESTADO_TABS: { value: ForecastEstadoTab; label: string }[] = [
+  { value: 'pendientes', label: 'Pendientes' },
+  { value: 'enviados', label: 'Enviados a Control de Gestión' },
+  { value: 'aprobados', label: 'Aprobados' },
+]
+
+export function estadoTabDe(estado: ForecastEnvioEstado): ForecastEstadoTab {
+  if (estado === 'Enviado a CG') return 'enviados'
+  if (estado === 'Validado por Control de Gestión') return 'aprobados'
+  return 'pendientes'
+}
+
+export const ACCIONES_POR_TAB: Record<ForecastEstadoTab, ForecastEnvioTransicion[]> = {
+  pendientes: ['enviar'],
+  enviados: ['aprobar', 'rechazar'],
+  aprobados: [],
+}

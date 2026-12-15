@@ -23,7 +23,7 @@ export const DIMENSIONES: { key: DimensionKey; label: string }[] = [
   { key: 'servicio', label: 'Servicio' },
   { key: 'rubro', label: 'Rubro' },
   { key: 'tipoGasto', label: 'Tipo de gasto' },
-  { key: 'justificacionDesvio', label: 'Justificación de desvío' },
+  { key: 'justificacionDesvio', label: 'Justificación de variación' },
 ]
 
 /** "Tipo de gasto" mapea 1 a 1 al campo real `tipoOrigen` — a diferencia de Reportería Consolidada,
@@ -32,7 +32,7 @@ export function tipoGastoDe(s: Servicio): string {
   return s.tipoOrigen === 'Recurrente' ? 'Recurrente' : 'Nuevo Servicio'
 }
 
-const DESVIO_CATEGORIAS = ['Sin desvío informado', 'Ajuste Tarifa', 'Nuevo Servicio Pedido x UN', 'Desvío por Tipo de Cambio']
+const DESVIO_CATEGORIAS = ['Sin variación informada', 'Ajuste Tarifa', 'Nuevo Servicio Pedido x UN', 'Variación por Tipo de Cambio']
 
 function hashStr(seed: string): number {
   let h = 0
@@ -100,7 +100,7 @@ export const DIMENSION_LEVELS: Record<DimensionKey, DimensionLevel[]> = {
     { label: 'Gerencia', keyFn: (s) => s.gerencia },
   ],
   justificacionDesvio: [
-    { label: 'Justificación de desvío', keyFn: (s) => justificacionDesvioDe(s) },
+    { label: 'Justificación de variación', keyFn: (s) => justificacionDesvioDe(s) },
     { label: 'Gerencia', keyFn: (s) => s.gerencia },
     { label: 'Equipo', keyFn: (s) => s.equipo },
   ],

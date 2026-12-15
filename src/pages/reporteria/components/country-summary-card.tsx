@@ -6,7 +6,7 @@ type Tone = 'increase' | 'decrease' | 'hl' | 'muted'
 
 function MetricRow({ label, value, tone }: { label: string; value: React.ReactNode; tone?: Tone }) {
   const toneClass =
-    tone === 'increase' ? 'text-[#DC2626]' : tone === 'decrease' ? 'text-[#067647]' : tone === 'hl' ? 'text-primary' : tone === 'muted' ? 'text-[#8A90A2]' : 'text-foreground'
+    tone === 'increase' ? 'text-[#DC2626]' : tone === 'decrease' ? 'text-[#067647]' : tone === 'hl' ? 'text-primary' : tone === 'muted' ? 'text-muted-foreground' : 'text-foreground'
   return (
     <div className="flex items-baseline justify-between gap-3">
       <span className="text-[8.5px] font-semibold tracking-wide text-muted-foreground uppercase">{label}</span>
@@ -51,30 +51,30 @@ export function CountrySummaryCard({ c, metricMode, isDolar = false, active, sel
         <span className="truncate text-[10.5px] font-extrabold tracking-wide text-primary">
           {countryFlags[c.pais]} {c.pais}
         </span>
-        <span className="ml-1 shrink-0 text-[9px] font-bold tracking-wide text-[#8A90A2]">{c.empty ? '' : isDolar ? 'US$' : 'MM'}</span>
+        <span className="ml-1 shrink-0 text-[9px] font-bold tracking-wide text-muted-foreground">{c.empty ? '' : isDolar ? 'US$' : 'MM'}</span>
       </div>
       <div className="flex flex-col gap-1">
         <MetricRow label="Plan" value={c.empty ? <EmptyValue /> : fmt(c.plan)} />
         <MetricRow label="Forecast base" value={c.empty ? <EmptyValue /> : fmt(c.fBase)} tone="muted" />
         <MetricRow
-          label="Variación $"
+          label="Var. $"
           value={c.empty ? <EmptyValue /> : `${varAbs > 0 ? '+' : ''}${fmt(Math.abs(varAbs))}`}
           tone={varTone}
         />
         <MetricRow
-          label="Variación %"
+          label="Var. %"
           value={c.empty ? <EmptyValue /> : `${varPct > 0 ? '+' : ''}${Math.abs(varPct).toFixed(1)}%`}
           tone={varTone}
         />
         <div className="my-px h-px bg-border" />
         <MetricRow label={secondaryLabel} value={c.empty ? <EmptyValue /> : fmt(secondaryVal)} tone="hl" />
         <MetricRow
-          label="Variación $"
+          label="Var. $"
           value={c.empty ? <EmptyValue /> : `${varSecondary > 0 ? '+' : ''}${fmt(Math.abs(varSecondary))}`}
           tone={varSecondaryTone}
         />
         <MetricRow
-          label="Variación %"
+          label="Var. %"
           value={c.empty ? <EmptyValue /> : `${varSecondaryPct > 0 ? '+' : ''}${Math.abs(varSecondaryPct).toFixed(1)}%`}
           tone={varSecondaryTone}
         />

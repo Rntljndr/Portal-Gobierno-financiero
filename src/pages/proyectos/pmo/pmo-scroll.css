@@ -1,0 +1,26 @@
+/* Barra de scroll horizontal siempre visible en las tablas anchas del módulo PMO, para quien usa mouse
+ * (en macOS las barras superpuestas se ocultan y la tabla parece no tener más columnas). */
+.pmo-scroll-x {
+  overflow-x: auto;
+}
+.pmo-scroll-x::-webkit-scrollbar {
+  height: 10px;
+}
+.pmo-scroll-x::-webkit-scrollbar-track {
+  background: #f1f4fa;
+  border-top: 1px solid var(--color-border);
+}
+.pmo-scroll-x::-webkit-scrollbar-thumb {
+  background: #b8c2d6;
+  border: 2px solid #f1f4fa;
+  border-radius: 999px;
+}
+.pmo-scroll-x::-webkit-scrollbar-thumb:hover {
+  background: #8a96b0;
+}
+@supports not selector(::-webkit-scrollbar) {
+  .pmo-scroll-x {
+    scrollbar-width: auto;
+    scrollbar-color: #b8c2d6 #f1f4fa;
+  }
+}

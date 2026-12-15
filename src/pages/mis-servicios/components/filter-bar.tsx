@@ -33,14 +33,14 @@ export function FilterBar({ filters, onChange, onClear }: FilterBarProps) {
         onClick={() => setOpen((v) => !v)}
         className="inline-flex items-center gap-2.5 rounded-[10px] border-[1.5px] border-primary/30 bg-white px-4 py-2.5 text-[13.5px] font-bold text-primary hover:border-primary hover:bg-[#F4F7FE]"
       >
-        <Icon name="filter" size={15} color="#0047B0" />
+        <Icon name="filter" size={15} color="var(--color-primary)" />
         <span>Filtro PEP N4</span>
         {count > 0 && (
           <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1.5 text-[10.5px] font-bold text-white">
             {count}
           </span>
         )}
-        <Icon name={open ? 'chevron_left' : 'chevron_right'} size={13} color="#0047B0" />
+        <Icon name={open ? 'chevron_left' : 'chevron_right'} size={13} color="var(--color-primary)" />
       </button>
 
       {open && (

@@ -14,7 +14,7 @@ export function EjecutivoComoVamosCard() {
     <div className="flex flex-col gap-3 rounded-xl border border-border bg-white p-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 text-[13px] font-bold text-foreground">
-          <Icon name="circle_check" size={15} color="#0047B0" /> ¿Cómo vamos?
+          <Icon name="circle_check" size={15} color="var(--color-primary)" /> ¿Cómo vamos?
         </div>
         <span className="text-[10.5px] font-semibold text-muted-foreground">Corte: {REALES_ULTIMO_REAL_LABEL}</span>
       </div>

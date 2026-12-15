@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { cn } from '@/shared/lib/utils'
+import { marcarNavegacionMenu } from '@/shared/lib/migas'
 import { SidebarHeader } from './sidebar-header'
 import { SidebarNav } from './sidebar-nav'
 import { SidebarFooter } from './sidebar-footer'
@@ -27,6 +28,7 @@ export function Sidebar() {
 
   return (
     <aside
+      onClickCapture={marcarNavegacionMenu}
       className={cn(
         'flex h-full shrink-0 flex-col overflow-hidden text-sidebar-foreground transition-[width,min-width] duration-200 ease-[cubic-bezier(0.4,0,0.2,1)]',
         collapsed ? 'w-14 min-w-14' : 'w-60 min-w-60',

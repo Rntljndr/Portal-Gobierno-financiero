@@ -32,7 +32,7 @@ export function AlcancesPermisosPage() {
         {!s.usuario ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-xl border border-border bg-white text-center">
             <span className="flex size-12 items-center justify-center rounded-full bg-[#EEF1FB] text-muted-foreground">
-              <Icon name="user" size={20} color="#8A90A2" />
+              <Icon name="user" size={20} color="var(--muted-foreground)" />
             </span>
             <div className="text-[13.5px] font-bold text-foreground">Selecciona un usuario</div>
             <div className="text-[12px] text-muted-foreground">Elige un usuario del panel izquierdo para gestionar sus permisos</div>

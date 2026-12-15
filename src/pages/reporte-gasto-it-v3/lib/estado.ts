@@ -28,6 +28,6 @@ export function estadoDe(pct: number, tol: number): Estado {
 
 export const ESTADO_META: Record<Estado, { label: string; simbolo: string; badge: 'destructive' | 'success' | 'neutral'; texto: string; svg: string; fondo: string }> = {
   sobre: { label: 'Sobre plan', simbolo: '▲', badge: 'destructive', texto: 'text-destructive', svg: 'fill-destructive', fondo: 'bg-destructive' },
-  tolerancia: { label: 'Sin desvío', simbolo: '●', badge: 'neutral', texto: 'text-muted-foreground', svg: 'fill-text-disabled', fondo: 'bg-text-disabled' },
+  tolerancia: { label: 'Sin variación', simbolo: '●', badge: 'neutral', texto: 'text-muted-foreground', svg: 'fill-text-disabled', fondo: 'bg-text-disabled' },
   bajo: { label: 'Bajo plan', simbolo: '▼', badge: 'success', texto: 'text-success', svg: 'fill-success', fondo: 'bg-success' },
 }

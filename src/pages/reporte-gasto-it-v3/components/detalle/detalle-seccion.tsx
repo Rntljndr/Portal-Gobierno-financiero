@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { Button, Card, Icon, Tag } from '@/shared/ui'
-import { cn } from '@/shared/lib/utils'
+import { Button, Icon, Tag } from '@/shared/ui'
 import { useReporte } from '../../lib/contexto'
 import {
   aplicarFiltros,
@@ -9,25 +8,28 @@ import {
   eliminarVista,
   guardarVista,
   listarVistas,
-  mensual,
+  metricasVisibles,
+  PERIODOS,
+  SIN_NEGOCIO,
   VISTAS_PREDEFINIDAS,
   type DetalleEstado,
   type DimId,
   type Filtros,
   type PivotNodo,
-  type Moneda,
 } from '../../lib'
-import type { V3Linea } from '@/data/gasto-it-v3'
 import { Seccion } from '../base/seccion'
-import { LineaMensual, LineaMensualLeyenda } from '../base/linea-mensual'
+import { DescargaTabla } from './descarga-tabla'
 import { ConfigDrawer } from './config-drawer'
-import { FiltrosBarra } from './filtros-barra'
 import { PivotTabla } from './pivot-tabla'
+import { BarraDetalle } from './barra-detalle'
 import { VistasBar } from './vistas-bar'
 
 /** "Configurar tabla" y "Guardar como vista" quedan ocultos por ahora (el código sigue disponible):
  * cambiar a `true` para volver a mostrarlos. */
 const EDICION_VISTAS = false
+
+/** Pestañas de negocio que no aplican en Origen ML (el gasto en origen no se abre por negocio). */
+const SIN_ORIGEN = ['División', 'Negocio / Bandera']
 
 interface DetalleSeccionProps {
   estado: DetalleEstado
@@ -38,28 +40,34 @@ interface DetalleSeccionProps {
 /** D. Detalle del gasto, como el del Reporte Tecnología: una pestaña por dimensión, tabla con apertura por
  * niveles en el período elegido arriba, filtros propios sobre la sección y evolutivo de la fila seleccionada. */
 export function DetalleSeccion({ estado, onChange, defaultOpen }: DetalleSeccionProps) {
-  const { lineasAbajo: lineas, moneda, periodo } = useReporte()
+  const { lineasAbajo: lineas, moneda, periodo, vistaMoneda, rol, alcance } = useReporte()
   const [, refrescar] = useState(0)
   const [config, setConfig] = useState(false)
   const [selKey, setSelKey] = useState<string | null>(null)
   const filtradas = aplicarFiltros(lineas, estado.filtros)
-  const nodos = construirPivot(filtradas, estado.aperturas, periodo)
+  const origen = vistaMoneda === 'origen'
+  const aperturas = origen ? estado.aperturas.filter((x) => x !== 'negocio' && x !== 'division') : estado.aperturas
+  const nodos = construirPivot(filtradas, aperturas.length ? aperturas : ['pais'], periodo)
   const sel = selKey ? buscar(nodos, selKey) : null
-  // Mismo detalle en las dos visiones (acordado: la Visión Negocio replica el de Tecnología).
-  const tabs = VISTAS_PREDEFINIDAS
+  // Las mismas columnas en la tabla y en su descarga (sin HC si no hay nómina; sin forecast en años cerrados).
+  const metricas = metricasVisibles(estado.metricas, filtradas)
+  // En Origen no hay negocio: se llega solo hasta el país (de origen). En Negocio no van gerencia, equipo,
+  // responsable ni rubro (ya se elige arriba).
+  const fuera = [...(vistaMoneda === 'origen' ? SIN_ORIGEN : []), ...(rol === 'negocio' ? SIN_NEGOCIO : [])]
+  const tabs = VISTAS_PREDEFINIDAS.filter((v) => !fuera.includes(v.nombre))
   const vistas = EDICION_VISTAS ? listarVistas() : tabs
   const base = vistas.find((v) => v.nombre === estado.vista)
   const modificada = !base || base.aperturas.join() !== estado.aperturas.join() || base.metricas.join() !== estado.metricas.join()
   const elegir = (nombre: string) => {
     const v = vistas.find((x) => x.nombre === nombre)
-    if (v) onChange({ ...estado, vista: v.nombre, aperturas: v.aperturas, metricas: v.metricas })
+    // Cambiar de dimensión conserva las columnas elegidas en "Columnas".
+    if (v) onChange({ ...estado, vista: v.nombre, aperturas: v.aperturas })
   }
 
 
   return (
     <div id="detalle" className="flex scroll-mt-4 flex-col gap-3">
-      <FiltrosBarra filtros={estado.filtros} onChange={(filtros) => onChange({ ...estado, filtros })} />
-      <Seccion titulo="Detalle del gasto" subtitulo="Elige una dimensión, abre las filas para bajar de nivel y haz clic en una para ver su evolutivo. Usa el período elegido arriba." defaultOpen={defaultOpen}>
+      <Seccion titulo="Detalle del gasto" subtitulo={`${alcance.pais === 'todos' ? 'Todos los países' : alcance.pais} · ${PERIODOS.find((p) => p.value === periodo)!.label} · abre una fila para bajar de nivel hasta el servicio.`} defaultOpen={defaultOpen}>
         <div className="flex flex-col gap-4">
           {EDICION_VISTAS && (
             <div className="flex flex-wrap items-center gap-2">
@@ -82,35 +90,21 @@ export function DetalleSeccion({ estado, onChange, defaultOpen }: DetalleSeccion
               />
             </div>
           )}
-          <DimensionTabs tabs={tabs.map((v) => v.nombre)} activa={modificada ? '' : estado.vista} onChange={elegir} />
+          <BarraDetalle
+            tabs={tabs.map((v) => v.nombre)}
+            activa={tabs.find((v) => v.aperturas.join() === estado.aperturas.join())?.nombre ?? ''}
+            onTab={elegir}
+            columnas={estado.metricas}
+            onColumnas={(ids) => onChange({ ...estado, metricas: ids })}
+            extra={<DescargaTabla nodos={nodos} metricas={metricas} lineas={filtradas} vista={estado.vista} aperturas={aperturas.length ? aperturas : ['pais']} />}
+          />
           <FiltrosChips filtros={estado.filtros} onChange={(filtros) => onChange({ ...estado, filtros })} />
-          <PivotTabla nodos={nodos} lineas={filtradas} metricaIds={estado.metricas} moneda={moneda} periodo={periodo} seleccion={sel?.key ?? null} onSeleccion={(nodo) => setSelKey(nodo.key)} />
-          <EvolutivoSeleccion sel={sel} lineas={filtradas} moneda={moneda} />
+          <PivotTabla nodos={nodos} lineas={filtradas} metricas={metricas} moneda={moneda} periodo={periodo} seleccion={sel?.key ?? null} onSeleccion={(nodo) => setSelKey(nodo.key)} />
         </div>
         {EDICION_VISTAS && (
           <ConfigDrawer open={config} onClose={() => setConfig(false)} aperturas={estado.aperturas} metricas={estado.metricas} onChange={(aperturas, metricas) => onChange({ ...estado, aperturas, metricas })} />
         )}
       </Seccion>
-    </div>
-  )
-}
-
-/** Pestañas por dimensión, con el mismo patrón del detalle del Reporte Tecnología. */
-function DimensionTabs({ tabs, activa, onChange }: { tabs: string[]; activa: string; onChange: (t: string) => void }) {
-  return (
-    <div className="flex flex-wrap gap-1 border-b border-border-table pb-3" role="tablist">
-      {tabs.map((t) => (
-        <button
-          key={t}
-          type="button"
-          role="tab"
-          aria-selected={t === activa}
-          onClick={() => onChange(t)}
-          className={cn('rounded-lg px-3 py-2 text-xs font-bold text-muted-foreground hover:bg-surface-hover', t === activa && 'bg-info-surface text-primary')}
-        >
-          {t}
-        </button>
-      ))}
     </div>
   )
 }
@@ -142,19 +136,3 @@ function buscar(nodos: PivotNodo[], key: string): PivotNodo | null {
   return null
 }
 
-function EvolutivoSeleccion({ sel, lineas, moneda }: { sel: PivotNodo | null; lineas: V3Linea[]; moneda: Moneda }) {
-  return (
-    <Card padding="md">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <div className="text-sm font-bold text-foreground">
-          Evolutivo mensual · {sel ? Object.values(sel.ruta).join(' › ') : 'todo lo filtrado'}
-        </div>
-        <LineaMensualLeyenda />
-      </div>
-      <div className="max-w-[900px]">
-        <LineaMensual meses={mensual(sel ? sel.lineas : lineas)} moneda={moneda} />
-      </div>
-      {!sel && <div className="text-xs text-muted-foreground">Haz clic en una fila de la tabla para ver su evolutivo.</div>}
-    </Card>
-  )
-}

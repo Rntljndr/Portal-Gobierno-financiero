@@ -16,7 +16,7 @@ export function EjecutivoGastoIngresosCard() {
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
       <div className="flex flex-col gap-3 rounded-xl border border-border bg-white p-5">
         <div className="flex items-center gap-2 text-[13px] font-bold text-foreground">
-          <Icon name="dollar" size={15} color="#0047B0" /> Gasto sobre ingresos — Plan
+          <Icon name="dollar" size={15} color="var(--color-primary)" /> Gasto sobre ingresos — Plan
         </div>
         <div>
           <div className="text-[9px] font-bold tracking-[0.06em] text-muted-foreground uppercase">% gasto / venta</div>
@@ -27,7 +27,7 @@ export function EjecutivoGastoIngresosCard() {
 
       <div className="flex flex-col gap-3 rounded-xl border border-border bg-white p-5">
         <div className="flex items-center gap-2 text-[13px] font-bold text-foreground">
-          <Icon name="chart" size={15} color="#0047B0" /> Gasto sobre ingresos — Real a la fecha
+          <Icon name="chart" size={15} color="var(--color-primary)" /> Gasto sobre ingresos — Real a la fecha
         </div>
         <div>
           <div className="text-[9px] font-bold tracking-[0.06em] text-muted-foreground uppercase">% gasto / venta</div>
@@ -44,7 +44,7 @@ export function EjecutivoGastoIngresosCard() {
 
       <div className="flex flex-col gap-3 rounded-xl border border-border bg-white p-5">
         <div className="flex items-center gap-2 text-[13px] font-bold text-foreground">
-          <Icon name="trendup" size={15} color="#0047B0" /> Gasto sobre ingresos — Proyectado
+          <Icon name="trendup" size={15} color="var(--color-primary)" /> Gasto sobre ingresos — Proyectado
         </div>
         <div>
           <div className="text-[9px] font-bold tracking-[0.06em] text-muted-foreground uppercase">% gasto / venta</div>

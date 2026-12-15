@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { EmptyState } from '@/shared/ui'
 import type { ForecastRound } from '@/data/forecast'
@@ -13,8 +13,9 @@ import { DetailHeader, DetailOverlays } from './components/forecast-detail-secti
  * tiene configuraciones, no se puede abrir uno nuevo desde allí, no tiene que enviar a control de
  * gestión, no tiene que hacer una edición masiva, las tabs desaparecen") — reutiliza ForecastListBody
  * en vez de una tabla aparte, para que ambas vistas queden siempre alineadas. */
-export function ForecastDetailPage() {
-  const { id } = useParams()
+export function ForecastDetailPage({ roundId, encabezado }: { roundId?: string; encabezado?: ReactNode } = {}) {
+  // roundId/encabezado: Ejercicios anteriores muestra aquí el forecast del año elegido, con su propio encabezado.
+  const id = useParams().id ?? roundId
   const navigate = useNavigate()
   const [closeTarget, setCloseTarget] = useState<ForecastRound | null>(null)
   const [anterioresOpen, setAnterioresOpen] = useState(false)
@@ -44,7 +45,7 @@ export function ForecastDetailPage() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <DetailHeader round={round} esAnterior={esAnterior} tab={tab} onTabChange={setTab} onVolver={() => navigate('/forecast')} />
+      {encabezado ?? <DetailHeader round={round} esAnterior={esAnterior} tab={tab} onTabChange={setTab} onVolver={() => navigate('/forecast')} />}
 
       <ForecastListBody
         rounds={rounds}

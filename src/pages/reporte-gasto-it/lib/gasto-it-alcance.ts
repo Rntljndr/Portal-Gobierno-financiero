@@ -7,7 +7,7 @@ import { gitLineas, gitVentas, GIT_NEGOCIOS, GIT_GERENCIAS, GIT_GESTORES, type G
 export type Perspectiva = 'corporativo' | 'negocio' | 'it' | 'gestor'
 
 export const PERSPECTIVAS: { value: Perspectiva; label: string; descripcion: string }[] = [
-  { value: 'corporativo', label: 'Tecnología corporativo', descripcion: 'Visión consolidada de todos los países y negocios, comparativos y focos de desviación.' },
+  { value: 'corporativo', label: 'Tecnología corporativo', descripcion: 'Visión consolidada de todos los países y negocios, comparativos y focos de variación.' },
   { value: 'negocio', label: 'Gerente de negocio', descripcion: 'Gasto IT que le corresponde a tu negocio y su peso sobre la venta.' },
   { value: 'it', label: 'Gerente IT', descripcion: 'Gasto que administra tu gerencia, su evolución y sus desviaciones.' },
   { value: 'gestor', label: 'Gestor de gasto', descripcion: 'Seguimiento operativo de cada contrato y proveedor que administras.' },

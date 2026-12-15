@@ -20,15 +20,16 @@ export function CerrarForecastModal({ round, onClose, onConfirm }: CerrarForecas
             Cancelar
           </Button>
           <Button variant="primary" className="bg-[#B42318] hover:bg-[#961d14]" onClick={onConfirm}>
-            Cerrar Forecast
+            Aprobar todo y cerrar
           </Button>
         </>
       }
     >
       <p className="text-[13px] leading-relaxed text-cs-gris-oscuro">
-        Al cerrar el forecast antes de su fecha de término (<strong className="text-foreground">{round ? formatFechaCorta(round.fechaTermino) : ''}</strong>), todos los PEP quedarán en estado{' '}
-        <strong className="text-foreground">Validado por Control de Gestión</strong>, igual que en Reales, y los usuarios ya no podrán editar sus líneas. La reportería tomará los datos aprobados a
-        partir de la próxima actualización.
+        El cierre lo hace Control de Gestión de forma manual: se <strong className="text-foreground">aprueba todo lo enviado</strong> y los servicios que no se enviaron quedan con su
+        último forecast. Todos los PEP pasan a <strong className="text-foreground">Validado por Control de Gestión</strong> y ya no se pueden editar. Cierra el período de edición
+        {round ? <> (fecha de término: <strong className="text-foreground">{formatFechaCorta(round.fechaTermino)}</strong>)</> : null}; la reportería tomará estos datos en la próxima
+        actualización.
       </p>
     </Modal>
   )

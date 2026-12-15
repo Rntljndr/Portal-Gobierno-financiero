@@ -32,7 +32,7 @@ export function PesoVentaCard({ negocio, peso }: PesoVentaCardProps) {
             >
               <span className={`truncate text-[11.5px] ${sel ? 'font-bold text-primary' : 'text-cs-gris-oscuro'}`}>{r.label}</span>
               <div className="relative h-3">
-                <div className="absolute inset-y-0 left-0 rounded-[4px]" style={{ width: `${(r.peso.realAcumPct / max) * 100}%`, background: sel ? '#0047B0' : '#B6CCF7' }} />
+                <div className="absolute inset-y-0 left-0 rounded-[4px]" style={{ width: `${(r.peso.realAcumPct / max) * 100}%`, background: sel ? 'var(--color-primary)' : '#B6CCF7' }} />
                 <div className="absolute -top-0.5 -bottom-0.5 w-0.5 rounded-full bg-cs-negro" style={{ left: `${(r.peso.planPct / max) * 100}%` }} />
               </div>
               <span className={`text-right text-[11.5px] tabular-nums ${sel ? 'font-bold text-foreground' : 'text-muted-foreground'}`}>

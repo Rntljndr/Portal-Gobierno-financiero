@@ -98,8 +98,8 @@ export function ForecastComparativaRow({ label, color, bg, border, refMeses, tot
       <td className="p-[5px_8px] text-center">
         <DesvioChip pct={desvioAnualPct} />
       </td>
-      {variant === 'n7' && <td colSpan={4} className={tdResumen}>—</td>}
-      {variant === 'n4' && <td className={tdResumen}>—</td>}
+      {variant === 'n7' && <td colSpan={3} className={tdResumen}>—</td>}
+      {variant === 'n4' && <td colSpan={2} className={tdResumen}>—</td>}
     </tr>
   )
 }

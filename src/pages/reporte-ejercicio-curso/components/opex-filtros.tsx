@@ -25,14 +25,14 @@ export function OpexFilterToggle({ open, onToggle, filtros }: { open: boolean; o
       onClick={onToggle}
       className="inline-flex items-center gap-2.5 rounded-[10px] border-[1.5px] border-primary/30 bg-white px-4 py-2.5 text-[13.5px] font-bold text-primary hover:border-primary hover:bg-[#F4F7FE]"
     >
-      <Icon name="filter" size={15} color="#0047B0" />
+      <Icon name="filter" size={15} color="var(--color-primary)" />
       <span>Filtros</span>
       {activos > 0 && (
         <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary px-1.5 text-[10.5px] font-bold text-white">
           {activos}
         </span>
       )}
-      <Icon name={open ? 'chevron_up' : 'chevron_down'} size={13} color="#0047B0" />
+      <Icon name={open ? 'chevron_up' : 'chevron_down'} size={13} color="var(--color-primary)" />
     </button>
   )
 }
@@ -63,7 +63,7 @@ export function OpexFiltrosBar({ open, filtros, onChange }: OpexFiltrosBarProps)
         <div>
           <label className={labelClass}>Servicio</label>
           <div className="flex h-[38px] items-center gap-2 rounded-lg border border-border bg-white px-3">
-            <Icon name="search" size={13} color="#8A90A2" />
+            <Icon name="search" size={13} color="var(--muted-foreground)" />
             <input
               value={filtros.servicio}
               onChange={(e) => onChange({ ...filtros, servicio: e.target.value })}

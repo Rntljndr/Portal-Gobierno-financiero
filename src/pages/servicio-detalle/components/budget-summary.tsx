@@ -24,13 +24,13 @@ export function BudgetSummary({ s }: { s: Servicio }) {
   return (
     <div className="mx-8 mb-5 rounded-xl border border-border bg-white">
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3 p-[18px_24px]">
-        <Metric label="Total presupuesto" value={`${s.moneda} ${formatNumber(s.totalPlan)}`} />
+        <Metric label="Total plan" value={`${s.moneda} ${formatNumber(s.totalPlan)}`} />
         <div className="h-8 w-px shrink-0 bg-border" />
         <Metric label="Forecast base + IPC" value={`${s.moneda} ${formatNumber(s.forecastIPC)}`} />
         <div className="h-8 w-px shrink-0 bg-border" />
-        <Metric label="Variación %" value={variacion === 0 ? '—' : `${Math.abs(varPct).toFixed(1)}%`} tone={tone} />
+        <Metric label="Var. %" value={variacion === 0 ? '—' : `${Math.abs(varPct).toFixed(1)}%`} tone={tone} />
         <div className="h-8 w-px shrink-0 bg-border" />
-        <Metric label="Variación $" value={variacion === 0 ? '—' : `${s.moneda} ${formatNumber(Math.abs(variacion))}`} tone={tone} />
+        <Metric label="Var. $" value={variacion === 0 ? '—' : `${s.moneda} ${formatNumber(Math.abs(variacion))}`} tone={tone} />
       </div>
       <div className="h-px bg-border" />
       <CountryDistributionBar segments={getDestinos(s)} />

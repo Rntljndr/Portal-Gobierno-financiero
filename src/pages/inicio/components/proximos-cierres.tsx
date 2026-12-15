@@ -11,7 +11,7 @@ export function ProximosCierres() {
   const fcst = forecastAbierto()
   const hitos = [
     ...(fcst ? [{ id: 'f', fecha: fcst.fechaTermino, titulo: `Cierre ${fcst.titulo}`, sub: 'Termina la edición del forecast' }] : []),
-    { id: 'p', fecha: CIERRE_PRESUPUESTO, titulo: `Cierre presupuesto ${nextExercise.year}`, sub: 'La estructura queda cerrada para edición' },
+    { id: 'p', fecha: CIERRE_PRESUPUESTO, titulo: `Cierre plan ${nextExercise.year}`, sub: 'La estructura queda cerrada para edición' },
   ].sort((a, b) => a.fecha.localeCompare(b.fecha))
 
   return (

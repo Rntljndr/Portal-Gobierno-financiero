@@ -83,7 +83,7 @@ export function CrearForecastFormFields({ form, setField, errors, selEquipos, on
       </div>
 
       <div className="mb-4">
-        <label className={label}>Porcentaje desvío{!readOnly && <span className="text-[#E53E3E]"> *</span>}</label>
+        <label className={label}>Porcentaje de variación{!readOnly && <span className="text-[#E53E3E]"> *</span>}</label>
         <div className="relative">
           <input
             readOnly={readOnly}

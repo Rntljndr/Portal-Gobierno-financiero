@@ -3,15 +3,20 @@ import { Link, useNavigate } from 'react-router'
 import { Icon, type IconName } from '@/shared/ui'
 import { cn } from '@/shared/lib/utils'
 import { SidebarTooltip } from './sidebar-tooltip'
+import { itemActivo } from './sidebar-gastos-group'
 
-interface AdminItem {
+export interface AdminItem {
   label: string
   to: string
+  /** Prefijos de ruta que también marcan el ítem como activo (pantallas que se abren desde él). */
+  match?: string[]
 }
 
-interface AdminGroup {
+export interface AdminGroup {
   label: string
   icon: IconName
+  /** Año del ejercicio, como etiqueta (igual que en Ejercicio en planificación y Ejercicio en curso). */
+  anio?: number
   items: AdminItem[]
 }
 
@@ -55,7 +60,7 @@ const ADMIN_GROUPS: AdminGroup[] = [
     icon: 'control',
     items: [
       { label: 'Tipos de Solicitud', to: '/administracion/tipos-solicitud' },
-      { label: 'Justificación de Desvío', to: '/administracion/justificacion-desvio' },
+      { label: 'Justificación de Variación', to: '/administracion/justificacion-desvio' },
     ],
   },
   {
@@ -89,7 +94,7 @@ function SidebarAdminGroup({ group, active, open, onToggle, collapsed, currentPa
       <div
         className={cn(
           'group relative my-0.5 flex cursor-pointer items-center rounded-[10px] text-[13px] font-medium text-white/78 hover:bg-white/8 hover:text-white',
-          collapsed ? 'mx-1.5 justify-center gap-0 px-0 py-2.5' : 'mx-3 gap-3 px-3.5 py-2.5',
+          collapsed ? 'mx-1.5 justify-center gap-0 px-0 py-2.5' : 'mx-3 gap-2.5 px-3.5 py-2.5',
           active && 'border border-white/22 bg-sidebar-active font-semibold text-white',
           active && (collapsed ? 'py-[9px]' : 'p-[9px_13px]'),
         )}
@@ -98,11 +103,12 @@ function SidebarAdminGroup({ group, active, open, onToggle, collapsed, currentPa
         <Icon name={group.icon} size={16} color={active ? '#fff' : 'rgba(255,255,255,0.78)'} />
         {!collapsed && (
           <>
-            <span className="flex-1">{group.label}</span>
+            <span className="min-w-0 flex-1 leading-tight">{group.label}</span>
+            {group.anio && <span className="shrink-0 rounded-full bg-white/14 px-1.5 py-px text-[9.5px] font-semibold text-white/85">{group.anio}</span>}
             <Icon name={open ? 'chevron_up' : 'chevron_down'} size={12} color="rgba(255,255,255,0.6)" />
           </>
         )}
-        {collapsed && <SidebarTooltip label={group.label} />}
+        {collapsed && <SidebarTooltip label={group.anio ? `${group.label} ${group.anio}` : group.label} />}
       </div>
 
       {!collapsed && open && (
@@ -113,7 +119,7 @@ function SidebarAdminGroup({ group, active, open, onToggle, collapsed, currentPa
               to={item.to}
               className={cn(
                 'mx-2 my-px rounded-lg px-3 py-1.5 text-[12.5px] text-white/70',
-                currentPath === item.to && 'border border-white/22 bg-white/12 py-[6px] font-semibold text-white',
+                itemActivo(item, currentPath) && 'border border-white/22 bg-white/12 py-[6px] font-semibold text-white',
               )}
             >
               {item.label}
@@ -128,22 +134,24 @@ function SidebarAdminGroup({ group, active, open, onToggle, collapsed, currentPa
 interface SidebarAdminItemsProps {
   collapsed: boolean
   currentPath: string
+  /** Grupos a mostrar; por defecto, los de Administración (Gestión de Gastos pasa los suyos). */
+  groups?: AdminGroup[]
 }
 
 /** 5 grupos colapsables (sin toggle propio del sidebar entero, la visibilidad la controla el tab
  * superior "Administración") — ver comentario en `ADMIN_GROUPS` sobre el criterio de agrupación. */
-export function SidebarAdminItems({ collapsed, currentPath }: SidebarAdminItemsProps) {
-  const [openGroups, setOpenGroups] = useState(() => Object.fromEntries(ADMIN_GROUPS.map((g) => [g.label, true])))
+export function SidebarAdminItems({ collapsed, currentPath, groups = ADMIN_GROUPS }: SidebarAdminItemsProps) {
+  const [openGroups, setOpenGroups] = useState(() => Object.fromEntries(groups.map((g) => [g.label, true])))
 
   const toggleGroup = (label: string) => setOpenGroups((prev) => ({ ...prev, [label]: !prev[label] }))
 
   return (
     <>
-      {ADMIN_GROUPS.map((group) => (
+      {groups.map((group) => (
         <SidebarAdminGroup
           key={group.label}
           group={group}
-          active={group.items.some((item) => currentPath === item.to)}
+          active={group.items.some((item) => itemActivo(item, currentPath))}
           open={openGroups[group.label]}
           onToggle={() => toggleGroup(group.label)}
           collapsed={collapsed}

@@ -21,7 +21,7 @@ export function ReportesPage() {
           icon={<Icon name="view_cards" size={18} color="#1F6F47" />}
           label="Tecnología"
           title="Reporte Tecnología"
-          description="Presupuesto consolidado por país, gerencia y rubro"
+          description="Plan consolidado por país, gerencia y rubro"
           buttonLabel="Ver"
           onNavigate={() => navigate('/reporte-plan?reporte=tecnologia')}
         />

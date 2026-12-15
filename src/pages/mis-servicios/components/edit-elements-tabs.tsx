@@ -1,25 +1,16 @@
 import { Link } from 'react-router'
-import { Icon, type IconName } from '@/shared/ui'
-import { contarEstructura, estructuraParaAnio, GERENCIAS_EQUIPOS_ANIOS } from '@/data/gerencias-equipos'
+import { Icon } from '@/shared/ui'
+import { ELEMENTOS_ANUALES, type ElementItem } from '../lib/elementos-anuales'
 
-const gerenciasCount = contarEstructura(estructuraParaAnio(GERENCIAS_EQUIPOS_ANIOS[0])).gerencias
-
-export interface ElementItem {
-  to: string
-  icon: IconName
-  title: string
-  meta: string
-}
+export type { ElementItem }
 
 const ITEMS: ElementItem[] = [
-  { to: '/ejercicios/mis-servicios/drivers', icon: 'drives', title: 'Drivers', meta: '199 elementos' },
-  { to: '/ejercicios/mis-servicios/cecos', icon: 'ceco', title: 'Centros de costo', meta: '354 elementos' },
-  { to: '/ejercicios/mis-servicios/banderas', icon: 'flag', title: 'Banderas', meta: '120 elementos' },
-  { to: '/administracion/gerencias-equipos', icon: 'config', title: 'Gerencias y Equipos', meta: `${gerenciasCount} gerencias` },
+  ...ELEMENTOS_ANUALES,
+  { to: '/reporte-plan', icon: 'chart', title: 'Reporte eje. en\nPlanificación', meta: '3 reportes' },
 ]
 
 /** Accesos a los elementos del ejercicio. Por defecto, los de planificación (drivers, cecos, banderas,
- * gerencias); el ejercicio en curso pasa los suyos (forecast, reales, preliminares, reporte). */
+ * gerencias y su reporte); el ejercicio en curso pasa los suyos. */
 export function EditElementsTabs({ titulo = 'Editar elementos del ejercicio', items = ITEMS }: { titulo?: string; items?: ElementItem[] } = {}) {
   return (
     <>
@@ -29,16 +20,17 @@ export function EditElementsTabs({ titulo = 'Editar elementos del ejercicio', it
           <Link
             key={item.to}
             to={item.to}
-            className="group relative flex flex-1 items-center gap-3.5 rounded-xl border border-[#D9E2EE] bg-white p-[18px_22px] text-left shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all hover:-translate-y-px hover:border-primary hover:shadow-[0_4px_12px_rgba(0,71,176,0.1)]"
+            className="group relative flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-[#D9E2EE] bg-white p-[16px_10px_16px_14px] text-left shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all hover:-translate-y-px hover:border-primary hover:shadow-[0_4px_12px_rgba(0,71,176,0.1)]"
           >
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#EAF4FF]">
-              <Icon name={item.icon} size={16} color="#0047B0" />
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#EAF4FF]">
+              <Icon name={item.icon} size={16} color="var(--color-primary)" />
             </div>
             <div className="flex min-w-0 flex-col gap-0.5">
-              <span className="text-sm font-bold tracking-tight text-[#0F1D40] group-hover:text-primary">
+              {/* Títulos largos en máximo 2 líneas. */}
+              <span className="line-clamp-2 text-[13px] leading-tight font-bold tracking-tight whitespace-pre-line text-[#0F1D40] group-hover:text-primary">
                 {item.title}
               </span>
-              <span className="text-[11.5px] text-muted-foreground">{item.meta}</span>
+              <span className="truncate text-[11.5px] text-muted-foreground">{item.meta}</span>
             </div>
             <span className="ml-auto text-lg font-normal text-[#B7C0D1] group-hover:translate-x-0.5 group-hover:text-primary">
               ›

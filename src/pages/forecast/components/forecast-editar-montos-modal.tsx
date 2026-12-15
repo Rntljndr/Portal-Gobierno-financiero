@@ -7,6 +7,8 @@ import { pepN4Meta } from '@/data/pep-n4-meta'
 import { useForecastStore } from '../lib/use-forecast-store'
 import { calcN4Meses } from '../lib/forecast-edit-calc'
 import { ForecastAsignacionMesesTabla } from './forecast-asignacion-meses-tabla'
+import { ForecastN7DetalleDesvio } from './forecast-n7-detalle-desvio'
+import { FORECAST_JUSTIFICACION_OPTIONS } from '../lib/use-forecast-editar-n7-detalle'
 
 interface ForecastEditarMontosModalProps {
   open: boolean
@@ -41,6 +43,19 @@ function repartirIgual(montoNum: number, cutoff: number, cantidadEditables: numb
   return next
 }
 
+/** Justificación del desvío a nivel N4 (la que revisa Control de Gestión): la nota se guarda solo si se eligió un
+ * motivo o se escribió un comentario. */
+function useNotaDesvio() {
+  const [justificacion, setJustificacion] = useState(FORECAST_JUSTIFICACION_OPTIONS[0])
+  const [comentario, setComentario] = useState('')
+  const reiniciar = () => {
+    setJustificacion(FORECAST_JUSTIFICACION_OPTIONS[0])
+    setComentario('')
+  }
+  const nota = () => (justificacion !== FORECAST_JUSTIFICACION_OPTIONS[0] || comentario.trim() ? { justificacion, comentario: comentario.trim() || undefined } : undefined)
+  return { justificacion, setJustificacion, comentario, setComentario, reiniciar, nota }
+}
+
 /** "Asignación de monto" (F) — mismo drawer y componentes que "Asignación de monto" de Presupuesto,
  * sin el selector "Tipo de asignación" (F: "se debe eliminar"). Los meses de forecast ya traen el
  * monto vigente (F: "ya debe traer un monto") y se editan de dos formas: directo mes a mes en la
@@ -54,12 +69,14 @@ export function ForecastEditarMontosModal({ open, onClose, roundId, n4, cutoff }
 
   const [draft, setDraft] = useState<Record<string, string>>(() => buildDraft(calcN4Meses(n4), cutoff))
   const [montoTotal, setMontoTotal] = useState('')
+  const desvio = useNotaDesvio()
 
   useEffect(() => {
     if (!open) return
     const n4Meses = calcN4Meses(n4)
     setDraft(buildDraft(n4Meses, cutoff))
     setMontoTotal(String(monthKeys.reduce((s, k, i) => (i >= cutoff ? s + (n4Meses[k] || 0) : s), 0)))
+    desvio.reiniciar()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, n4.n4Codigo, cutoff])
 
@@ -74,9 +91,10 @@ export function ForecastEditarMontosModal({ open, onClose, roundId, n4, cutoff }
   }
 
   const aplicar = () => {
+    const nota = desvio.nota()
     monthKeys.forEach((k, i) => {
       if (i < cutoff) return
-      updateN4Monto(roundId, n4.n4Codigo, k, Number(draft[k]) || 0)
+      updateN4Monto(roundId, n4.n4Codigo, k, Number(draft[k]) || 0, nota)
     })
     showToast('Monto asignado entre los meses de forecast según la llave de distribución vigente.')
     onClose()
@@ -123,6 +141,9 @@ export function ForecastEditarMontosModal({ open, onClose, roundId, n4, cutoff }
         </div>
 
         <ForecastAsignacionMesesTabla cutoff={cutoff} valorMes={valorMes} total={totalAsignado} draft={draft} onChangeMes={setMes} />
+        <div className="mt-5">
+          <ForecastN7DetalleDesvio justificacion={desvio.justificacion} onChangeJustificacion={desvio.setJustificacion} comentario={desvio.comentario} onChangeComentario={desvio.setComentario} />
+        </div>
       </Drawer>
       <Toast message={message} />
     </>

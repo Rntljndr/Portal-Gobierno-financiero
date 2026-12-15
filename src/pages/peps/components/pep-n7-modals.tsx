@@ -41,7 +41,7 @@ export function PepN7Modals({
         onClose={onMasivoClose}
         title="Crear PEP N7 masivamente"
         subtitle="Sube un archivo .xlsx con los PEP N7 a crear."
-        infoNote="Cada PEP N7 se crea en los ejercicios abiertos donde su PEP N4 tenga presupuesto. Si el PEP N4 solo existe en el ejercicio en planificación, el PEP N7 se crea solo ahí."
+        infoNote="Cada PEP N7 se crea en los ejercicios abiertos donde su PEP N4 tenga plan. Si el PEP N4 solo existe en el ejercicio en planificación, el PEP N7 se crea solo ahí."
         applyLabel="Aplicar carga masiva"
         accept=".csv,.xlsx"
         hint="Formatos aceptados: .csv, .xlsx"

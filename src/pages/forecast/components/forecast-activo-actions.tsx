@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router'
 import { Button, Icon } from '@/shared/ui'
 import { useRole } from '@/shared/context/use-role'
 import type { ForecastRound } from '@/data/forecast'
@@ -26,6 +27,7 @@ interface ForecastActivoActionsProps {
  * del linter. */
 export function ForecastActivoActions({ round, anterioresCount, detalleOpen, onToggleDetalle, onVerTasas, onOpenAnteriores, onOpenConfiguraciones, onCerrar, ocultarConfigCerrar }: ForecastActivoActionsProps) {
   const { role } = useRole()
+  const navigate = useNavigate()
   const isCdG = role === 'cdg'
   // A4: `round` puede ser el último cerrado (fallback sin forecast activo) — Configuraciones y Cerrar
   // Forecast solo tienen sentido con uno realmente Abierto.
@@ -37,9 +39,13 @@ export function ForecastActivoActions({ round, anterioresCount, detalleOpen, onT
       <Button variant="outline" size="sm" disabled={!round} onClick={onVerTasas}>
         Ver tasa de cambio
       </Button>
+      {/* El forecast se edita en origen; este acceso lleva a la Gestión del gasto para ver cómo cae en destino. */}
+      <Button variant="outline" size="sm" disabled={!round} onClick={() => navigate('/reporte-ejercicio-curso?vista=gestion&sub=forecast')}>
+        <Icon name="chart" size={12} color="var(--color-primary)" /> Ver en destino
+      </Button>
       {!ocultarConfigCerrar && isCdG && esActivo && (
         <Button variant="outline" size="sm" onClick={onOpenConfiguraciones}>
-          <Icon name="config" size={12} color="#0047B0" /> Configuraciones
+          <Icon name="config" size={12} color="var(--color-primary)" /> Configuraciones
         </Button>
       )}
       {!ocultarConfigCerrar && isCdG && esActivo && (
@@ -55,7 +61,7 @@ export function ForecastActivoActions({ round, anterioresCount, detalleOpen, onT
           title={detalleOpen ? 'Ocultar detalle' : 'Ver detalle'}
           className="flex size-8 items-center justify-center rounded-lg border border-border-strong hover:bg-surface-hover"
         >
-          <Icon name={detalleOpen ? 'chevron_up' : 'chevron_down'} size={16} color="#0047B0" />
+          <Icon name={detalleOpen ? 'chevron_up' : 'chevron_down'} size={16} color="var(--color-primary)" />
         </button>
       )}
     </div>

@@ -25,7 +25,7 @@ function monthHeaders(cutoff: number): string[] {
   return monthLabels.map((label, i) => `${label} (${i < cutoff ? 'Real' : 'FC'})`)
 }
 
-const TOTALS_HEADERS = ['Plan', 'Real (YTD)', 'Desvío (Acum.)', 'Desvío % (Acum.)', 'Real + Forecast (Full Year)', 'Desvío (Anual)', 'Desvío % (Anual)']
+const TOTALS_HEADERS = ['Plan', 'Real (YTD)', 'Var. (Acum.)', 'Var. % (Acum.)', 'Real + Forecast (Full Year)', 'Var. (Anual)', 'Var. % (Anual)']
 
 function totalsRow(label: string, meses: Record<string, number>, plan: Record<string, number>, cutoff: number) {
   const t = calcTotalsFrom(meses, plan, cutoff)
@@ -69,7 +69,7 @@ function datosSheet(round: ForecastRound): XLSX.WorkSheet {
     ['Tipo', round.tipo === 'global' ? 'Global' : 'Parcial'],
     ['Fecha de inicio', formatFechaCorta(round.fechaInicio)],
     ['Fecha de término', formatFechaCorta(round.fechaTermino)],
-    ['Porcentaje desvío', `${round.desvio}%`],
+    ['Porcentaje de variación', `${round.desvio}%`],
     ['Notificar usuarios', round.notificar ? 'Sí' : 'No'],
   ]
   if (round.tipo === 'parcial') rows.push(['Equipos habilitados', String(equiposFromN4Codes(round.selPeps).size)])

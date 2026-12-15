@@ -1,7 +1,8 @@
-import { V3_MESES, V3_MESES_CERRADOS, v3Ventas, type V3Linea, type V3Pais } from '@/data/gasto-it-v3'
+import { V3_MESES, v3Ventas, type V3Linea, type V3Pais } from '@/data/gasto-it-v3'
+import { EJERCICIO } from './ejercicio-activo'
 
 const sum = (xs: number[]) => xs.reduce((s, v) => s + v, 0)
-const acum = (xs: number[]) => sum(xs.slice(0, V3_MESES_CERRADOS))
+const acum = (xs: number[]) => sum(xs.slice(0, EJERCICIO.cerrados))
 
 export interface Totales {
   plan: number
@@ -79,7 +80,7 @@ export interface Mes {
 export function mensual(lineas: V3Linea[]): Mes[] {
   return V3_MESES.map((label, i) => ({
     label,
-    cerrado: i < V3_MESES_CERRADOS,
+    cerrado: i < EJERCICIO.cerrados,
     plan: sum(lineas.map((l) => l.plan[i])),
     valor: sum(lineas.map((l) => l.realForecast[i])),
     anioAnterior: sum(lineas.map((l) => l.realAnioAnterior[i])),
@@ -89,7 +90,7 @@ export function mensual(lineas: V3Linea[]): Mes[] {
 /** Primer mes cerrado desde el cual el desvío mensual supera la tolerancia (en el mismo sentido) hasta el
  * corte — "en qué mes nació el desvío". null si no hay un desvío sostenido. */
 export function mesOrigenDesvio(lineas: V3Linea[], tol: number): number | null {
-  const meses = mensual(lineas).slice(0, V3_MESES_CERRADOS)
+  const meses = mensual(lineas).slice(0, EJERCICIO.cerrados)
   const signo = (m: Mes) => {
     const p = m.plan > 0 ? ((m.valor - m.plan) / m.plan) * 100 : 0
     return p > tol ? 1 : p < -tol ? -1 : 0
@@ -103,7 +104,7 @@ export function mesOrigenDesvio(lineas: V3Linea[], tol: number): number | null {
 
 /** Meses abiertos cuyo forecast sigue igual al plan (sin actualizar por el dueño del gasto). */
 export function mesesPendientes(l: V3Linea): number[] {
-  return l.plan.map((p, i) => (i >= V3_MESES_CERRADOS && Math.abs(l.realForecast[i] - p) < 1e-6 ? i : -1)).filter((i) => i >= 0)
+  return l.plan.map((p, i) => (i >= EJERCICIO.cerrados && Math.abs(l.realForecast[i] - p) < 1e-6 ? i : -1)).filter((i) => i >= 0)
 }
 
 export interface PesoVenta {

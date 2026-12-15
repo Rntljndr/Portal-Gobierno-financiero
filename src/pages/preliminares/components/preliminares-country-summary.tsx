@@ -27,7 +27,7 @@ export function PreliminaresCountrySummary({
   const gridStyle = cols > 1 ? { gap: GAP_PX, gridAutoColumns: `calc((100% - ${GAP_PX * (cols - 1)}px) / ${cols})` } : { gap: GAP_PX }
 
   return (
-    <div className="mx-8 mb-4 rounded-2xl bg-[linear-gradient(180deg,var(--color-cs-azul)_0%,#003685_100%)] p-5.5">
+    <div className="mx-8 mb-4 rounded-2xl bg-[linear-gradient(180deg,var(--panel-azul)_0%,var(--panel-azul-2)_100%)] p-5.5">
       <div className="mb-4.5">
         <div className="text-[17px] leading-tight font-extrabold tracking-tight text-white">{title}</div>
         <div className="mt-0.5 text-xs text-white/72">{subtitle}</div>

@@ -60,7 +60,7 @@ export function AnalysisHierCard({ title, groups, isDolar = false, metricMode = 
     <div className="overflow-hidden rounded-2xl border border-border bg-white">
       <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full items-center justify-between border-b border-border p-[12px_16px] text-left">
         <span className="text-[13px] font-bold text-primary">{title}</span>
-        <Icon name={open ? 'chevron_left' : 'chevron_right'} size={13} color="#0047B0" />
+        <Icon name={open ? 'chevron_left' : 'chevron_right'} size={13} color="var(--color-primary)" />
       </button>
       {open && (
         <table className="w-full table-fixed border-collapse text-xs">

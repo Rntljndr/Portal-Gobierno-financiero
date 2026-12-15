@@ -1,6 +1,6 @@
 import { Icon } from '@/shared/ui'
 import { cn } from '@/shared/lib/utils'
-import cencosudLogo from '@/assets/cencosud-logo.svg'
+import { SidebarLogo } from './sidebar-logo'
 
 interface SidebarHeaderProps {
   collapsed: boolean
@@ -15,17 +15,15 @@ export function SidebarHeader({ collapsed, onToggle }: SidebarHeaderProps) {
         collapsed && 'flex-col justify-center gap-2 p-[14px_0]',
       )}
     >
-      <div className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-white shadow-[0_2px_8px_rgba(0,0,0,0.2)]">
-        <img src={cencosudLogo} width={26} height={15} alt="Cencosud" />
-      </div>
+      <SidebarLogo />
       {!collapsed && (
-        <div>
-          <div className="text-sm leading-tight font-bold tracking-tight text-white">
+        <div className="flex h-10 flex-col justify-center">
+          <div className="text-[9px] leading-[11px] font-semibold tracking-[0.16em] text-white/55">PORTAL</div>
+          <div className="text-[13px] leading-[14.5px] font-bold tracking-tight text-white">
             Gobierno
             <br />
-            Financiero
+            Financiero Tech
           </div>
-          <div className="mt-0.5 text-[10px] font-semibold tracking-[0.16em] text-white/55">PORTAL IT</div>
         </div>
       )}
       <button

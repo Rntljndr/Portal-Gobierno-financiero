@@ -1,15 +1,16 @@
 import { useNavigate } from 'react-router'
-import { Button, Card, Icon, Tag } from '@/shared/ui'
+import { Button, Card, HoverTooltip, Icon, Tag } from '@/shared/ui'
+import { useHoverTooltip } from '@/shared/lib/use-hover-tooltip'
 import { nextExercise } from '@/data/exercises'
 import type { EstadoServicio } from '@/data/services'
 import { estadoPlanificacion, fmtPct, fmtUsd } from '../lib/estado-ejercicios'
 import { Cifra, Proceso, Var } from './proceso'
 
-const SEGMENTOS: { estado: EstadoServicio; label: string; clase: string }[] = [
-  { estado: 'Aprobado', label: 'Aprobadas', clase: 'bg-success' },
-  { estado: 'Enviado', label: 'Enviadas', clase: 'bg-primary' },
-  { estado: 'Requiere revisión', label: 'Requieren revisión', clase: 'bg-warning' },
-  { estado: 'Borrador', label: 'Borrador', clase: 'bg-border-strong' },
+const SEGMENTOS: { estado: EstadoServicio; label: string; clase: string; color: string }[] = [
+  { estado: 'Aprobado', label: 'Aprobadas', clase: 'bg-success', color: 'var(--color-success)' },
+  { estado: 'Enviado', label: 'Enviadas', clase: 'bg-primary', color: 'var(--color-primary)' },
+  { estado: 'Requiere revisión', label: 'Requieren revisión', clase: 'bg-warning', color: 'var(--color-warning)' },
+  { estado: 'Borrador', label: 'Borrador', clase: 'bg-border-strong', color: 'var(--color-border-strong)' },
 ]
 
 /** Panel del ejercicio en planificación: etapas del presupuesto, avance de las líneas y plan vs forecast. */
@@ -17,16 +18,17 @@ export function PanelPlanificacion() {
   const navigate = useNavigate()
   const e = estadoPlanificacion()
   const listas = e.porEstado.Aprobado + e.porEstado.Enviado
+  const hover = useHoverTooltip()
 
   return (
     <Card className="flex flex-col gap-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <Tag color="green" size="sm">
-            En planificación · presupuesto abierto
+            En planificación · plan abierto
           </Tag>
           <div className="mt-2 text-2xl font-bold tracking-tight text-primary">Ejercicio {nextExercise.year}</div>
-          <div className="text-sm text-muted-foreground">Cierre del presupuesto: 1 de noviembre de 2026</div>
+          <div className="text-sm text-muted-foreground">Cierre del plan: 1 de noviembre de 2026</div>
         </div>
       </div>
 
@@ -39,9 +41,21 @@ export function PanelPlanificacion() {
         </div>
         <div className="flex h-3 gap-0.5 overflow-hidden rounded-full bg-chart-track" aria-hidden>
           {SEGMENTOS.map((s) => (
-            <span key={s.estado} className={s.clase} style={{ width: `${(e.porEstado[s.estado] / e.total) * 100}%` }} />
+            <span
+              key={s.estado}
+              className={`${s.clase} cursor-default`}
+              style={{ width: `${(e.porEstado[s.estado] / e.total) * 100}%` }}
+              {...hover.en({
+                titulo: s.label,
+                filas: [
+                  { label: 'Líneas', valor: `${e.porEstado[s.estado]} de ${e.total}`, color: s.color },
+                  { label: 'Del total', valor: fmtPct((e.porEstado[s.estado] / e.total) * 100) },
+                ],
+              })}
+            />
           ))}
         </div>
+        {hover.tip && <HoverTooltip {...hover.tip} />}
         <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
           {SEGMENTOS.map((s) => (
             <span key={s.estado} className="inline-flex items-center gap-1.5">
@@ -62,7 +76,7 @@ export function PanelPlanificacion() {
           { titulo: 'Apertura del ejercicio', detalle: `Ejercicio ${nextExercise.year} abierto y líneas asignadas`, estado: 'hecho' },
           { titulo: 'Revisión y envío de líneas', detalle: `${listas} de ${e.total} enviadas · plazo 1 nov 2026`, estado: 'actual', to: '/ejercicios/mis-servicios' },
           { titulo: 'Aprobación de Control de Gestión', detalle: `${e.porEstado.Aprobado} de ${e.total} aprobadas`, estado: 'actual', to: '/reporte-plan' },
-          { titulo: 'Cierre del presupuesto', detalle: 'La estructura queda cerrada para edición', estado: 'pendiente' },
+          { titulo: 'Cierre del plan', detalle: 'La estructura queda cerrada para edición', estado: 'pendiente' },
         ]}
       />
 

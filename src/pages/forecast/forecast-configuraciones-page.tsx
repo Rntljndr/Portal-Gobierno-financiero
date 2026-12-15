@@ -7,6 +7,7 @@ import type { ForecastRound } from '@/data/forecast'
 import { useForecastStore } from './lib/use-forecast-store'
 import { ForecastSettingsCard } from './components/forecast-settings-card'
 import { TasasCambioTable } from './components/tasas-cambio-table'
+import { MIGAS } from '@/shared/lib/migas'
 
 const label = 'mb-1.5 block text-[11.5px] font-bold tracking-[0.05em] text-cs-gris-oscuro uppercase'
 const input = 'h-10 w-full rounded-lg border border-border bg-white px-3 text-[13px] outline-none focus:border-primary'
@@ -71,7 +72,7 @@ function DatosGeneralesCard({ draft, onChange, tipo }: DraftCardProps & { tipo: 
 /** Card "Periodo y desvío" — extraída por el mismo motivo que DatosGeneralesCard. */
 function PeriodoDesvioCard({ draft, onChange, hasChanges }: PeriodoDesvioCardProps) {
   return (
-    <ForecastSettingsCard icon="calendar" title="Periodo y desvío">
+    <ForecastSettingsCard icon="calendar" title="Periodo y variación">
       <div className="mb-4 grid grid-cols-2 gap-3">
         <div>
           <label className={label}>Fecha de inicio</label>
@@ -89,7 +90,7 @@ function PeriodoDesvioCard({ draft, onChange, hasChanges }: PeriodoDesvioCardPro
         </div>
       </div>
       <div className="mb-4">
-        <label className={label}>Porcentaje desvío</label>
+        <label className={label}>Porcentaje de variación</label>
         <div className="relative">
           <input type="number" min="0" max="100" step="0.1" value={draft.desvio} onChange={(e) => onChange({ ...draft, desvio: e.target.value })} className={`${input} pr-8`} />
           <span className="absolute top-1/2 right-3 -translate-y-1/2 text-[13px] font-bold text-muted-foreground">%</span>
@@ -168,7 +169,7 @@ export function ForecastConfiguracionesPage() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <Breadcrumb items={[{ label: 'SIP', to: '/' }, { label: 'Forecast', to: '/forecast' }, { label: round.titulo, to: volverHref }, { label: 'Configuraciones' }]} />
+      <Breadcrumb items={[...MIGAS.enCurso, { label: 'Forecast', to: '/forecast' }, { label: round.titulo, to: volverHref }, { label: 'Configuraciones' }]} />
       <PageHeader title="Configuraciones" subtitle={`Edita y actualiza la información del forecast "${round.titulo}".`} />
 
       <div className="grid grid-cols-2 gap-4 p-[0_32px_16px]">

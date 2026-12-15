@@ -12,7 +12,7 @@ export function EjecutivoComoProyectamosCard() {
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-border bg-white p-5">
       <div className="flex items-center gap-2 text-[13px] font-bold text-foreground">
-        <Icon name="trendup" size={15} color="#0047B0" /> ¿Cómo proyectamos llegar?
+        <Icon name="trendup" size={15} color="var(--color-primary)" /> ¿Cómo proyectamos llegar?
       </div>
 
       <div>

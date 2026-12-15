@@ -14,7 +14,6 @@ export const FORECAST_IDENTITY_N4_COLS: ColumnsDrawerColDef[] = [
   { key: 'moneda', label: 'Moneda' },
   /** F: "en los filtros de N4 y N7 se debe agregar el rubro, también en las columnas se debe agregar el rubro". */
   { key: 'rubro', label: 'Rubro' },
-  { key: 'completitud', label: 'Completitud' },
 ]
 
 export const FORECAST_IDENTITY_N7_COLS: ColumnsDrawerColDef[] = [
@@ -32,8 +31,6 @@ export const FORECAST_IDENTITY_N7_COLS: ColumnsDrawerColDef[] = [
   { key: 'rubro', label: 'Rubro' },
   /** No existe en Reales (A8: "si hay columnas que no existen en Reales, lístamelas") — ver C5. */
   { key: 'llave', label: 'Llave de Distribución' },
-  /** F: "al lado de la llave de distribución" — Enviado/No enviado según envioEstado del PEP N7. */
-  { key: 'estado', label: 'Estado' },
 ]
 
 export const FORECAST_IDENTITY_COLS: Record<'n4' | 'n7', ColumnsDrawerColDef[]> = { n4: FORECAST_IDENTITY_N4_COLS, n7: FORECAST_IDENTITY_N7_COLS }

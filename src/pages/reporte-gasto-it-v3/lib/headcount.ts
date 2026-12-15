@@ -1,4 +1,5 @@
-import { V3_COSTO_PERSONA, V3_MESES_CERRADOS, type V3Linea } from '@/data/gasto-it-v3'
+import { V3_COSTO_PERSONA, type V3Linea } from '@/data/gasto-it-v3'
+import { EJERCICIO } from './ejercicio-activo'
 
 /** Headcount (personas de TI) derivado de la nómina: monto mensual ÷ costo por persona del país.
  * Es una foto, no un acumulado: plan, real y año anterior al último mes cerrado; forecast a diciembre. */
@@ -12,7 +13,7 @@ export interface Headcount {
 }
 
 export function headcount(lineas: V3Linea[]): Headcount {
-  const corte = V3_MESES_CERRADOS - 1
+  const corte = EJERCICIO.cerrados - 1
   let plan = 0
   let real = 0
   let forecast = 0

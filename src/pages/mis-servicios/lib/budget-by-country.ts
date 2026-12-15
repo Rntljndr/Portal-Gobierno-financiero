@@ -2,8 +2,8 @@ import { convertMoneda, getDestinos, paisIpc, paisLabel, paisMoneda, paises, typ
 import { formatCompact } from '@/shared/lib/format'
 
 export type CardTone = 'up' | 'down' | 'ipc' | 'hl' | 'muted'
-/** Fila de una tarjeta de país ('sep' = separador). */
-export type CardMetric = { label: string; value: string; tone?: CardTone } | 'sep'
+/** Fila de métrica, separador o título de bloque (p. ej. "Acumulado a Jul"). */
+export type CardMetric = { label: string; value: string; tone?: CardTone } | 'sep' | { bloque: string }
 
 /** Datos de una tarjeta de país del panel "por país" (genérica: cada vista arma sus métricas). */
 export interface CountryCardData {
@@ -52,8 +52,8 @@ function summarize(pais: Pais, plan: number, base: number, fcIpc: number, empty:
     { label: 'Forecast base', value: r.base, tone: 'muted' },
     { label: 'Forecast + IPC', value: r.fcIpc, tone: 'hl' },
     'sep',
-    { label: 'Variación $', value: r.varAbs, tone },
-    { label: 'Variación %', value: `${r.varPct} ${up ? '↗' : '↘'}`, tone },
+    { label: 'Var. $', value: r.varAbs, tone },
+    { label: 'Var. %', value: `${r.varPct} ${up ? '↗' : '↘'}`, tone },
     'sep',
     { label: 'IPC', value: r.ipc, tone: 'ipc' },
   ]

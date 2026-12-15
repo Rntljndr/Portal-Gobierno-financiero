@@ -12,6 +12,8 @@ export const V3_CORTE_CORTO = `${V3_MESES[V3_MESES_CERRADOS - 1].toLowerCase()}-
 
 export type V3Pais = 'Chile' | 'Argentina' | 'Perú' | 'Colombia' | 'Brasil'
 export const V3_PAISES: V3Pais[] = ['Chile', 'Argentina', 'Perú', 'Colombia', 'Brasil']
+/** Los países en orden alfabético, como se muestran en los reportes (Argentina → Perú). */
+export const V3_PAISES_AZ: V3Pais[] = [...V3_PAISES].sort((a, b) => a.localeCompare(b, 'es'))
 
 /** Negocios por país con su venta anual plan (USD MM) — la venta es dato de ejemplo (fuente pendiente). */
 export const V3_NEGOCIOS: { pais: V3Pais; negocio: string; ventaAnualMM: number }[] = [
@@ -35,6 +37,20 @@ export const V3_NEGOCIOS: { pais: V3Pais; negocio: string; ventaAnualMM: number 
 export const V3_DIVISIONES = ['Supermercados', 'Mejoramiento del hogar', 'Tiendas por departamento'] as const
 export type V3Division = (typeof V3_DIVISIONES)[number]
 export const divisionDe = (negocio: string): V3Division => (negocio === 'Easy' ? 'Mejoramiento del hogar' : negocio === 'Paris' ? 'Tiendas por departamento' : 'Supermercados')
+
+/** Gerencias padre de TI y la gerencia padre de cada gerencia (dato de ejemplo, como la división de cada bandera):
+ * el Resumen gerencia de la Visión Tecnología agrupa Gerencia padre → Gerencia → Equipo. */
+export const V3_GERENCIAS_PADRE = ['TI Operaciones', 'TI Desarrollo', 'TI Gestión y Datos'] as const
+export type V3GerenciaPadre = (typeof V3_GERENCIAS_PADRE)[number]
+const GERENCIA_PADRE: Record<string, V3GerenciaPadre> = {
+  'Infraestructura y Cloud': 'TI Operaciones',
+  Workplace: 'TI Operaciones',
+  Aplicaciones: 'TI Desarrollo',
+  'Arquitectura y Proyectos': 'TI Desarrollo',
+  'Datos y Analytics': 'TI Gestión y Datos',
+  'Gestión TI': 'TI Gestión y Datos',
+}
+export const gerenciaPadreDe = (gerencia: string): V3GerenciaPadre => GERENCIA_PADRE[gerencia] ?? 'TI Gestión y Datos'
 
 export type V3Rubro = 'Cloud' | 'Licencias' | 'Servicios' | 'Nómina' | 'Amortizaciones'
 export const V3_RUBROS: V3Rubro[] = ['Cloud', 'Licencias', 'Servicios', 'Nómina', 'Amortizaciones']

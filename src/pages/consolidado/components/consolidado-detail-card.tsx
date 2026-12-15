@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Button, Icon } from '@/shared/ui'
+import { DescargaOpciones, type AlcanceDescarga } from '@/shared/ui'
 import { paisMoneda as paisMonedaMap, type Pais, type Servicio } from '@/data/services'
 import type { CurrencyView } from '@/data/reporteria'
 import { DIMENSION_LEVELS, LEAF_LABEL, type DimensionKey } from '../lib/dimensiones'
@@ -12,7 +12,7 @@ import { ConsolidadoTableHeader } from './consolidado-table-header'
 import { ConsolidadoRow, ConsolidadoTotalRow } from './consolidado-rows'
 import { ConsolidadoDimensionTabs } from './consolidado-dimension-tabs'
 import { ConsolidadoServicioTable } from './consolidado-servicio-table'
-import { downloadConsolidadoCsv } from '../lib/download-csv'
+import { descargarDetalle } from '../lib/download-csv'
 
 interface ConsolidadoDetailCardProps {
   servicios: Servicio[]
@@ -49,20 +49,18 @@ export function ConsolidadoDetailCard({ servicios, vista, paisMoneda }: Consolid
   const allExpanded = groupKeys.length > 0 && groupKeys.every((k) => expanded[k])
   const toggleExpandAll = () => (allExpanded ? reset() : expandAllKeys(groupKeys))
 
+  const descargar = (alcance: AlcanceDescarga) => descargarDetalle(alcance, { servicios, dim, vista, paisMoneda, levelLabels, leafLabel })
+
   let leafIndex = 0
 
   return (
     <div className="rounded-2xl border border-border bg-white">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border p-[14px_18px]">
         <div>
-          <div className="text-[15px] font-bold text-foreground">Detalle del presupuesto consolidado</div>
-          <div className="text-xs text-muted-foreground">Agrupa el presupuesto por país, división, gerencia, equipo, servicio, rubro, tipo de gasto o justificación de desvío.</div>
+          <div className="text-[15px] font-bold text-foreground">Detalle del plan consolidado</div>
+          <div className="text-xs text-muted-foreground">Agrupa el plan por país, división, gerencia, equipo, servicio, rubro, tipo de gasto o justificación de variación.</div>
         </div>
-        {!esServicio && (
-          <Button variant="outline" size="sm" onClick={() => downloadConsolidadoCsv(rows, levelLabels, leafLabel, vista)}>
-            <Icon name="download" size={12} color="#0047B0" /> Descargar selección
-          </Button>
-        )}
+        {!esServicio && <DescargaOpciones onDescargar={descargar} />}
       </div>
       <ConsolidadoDimensionTabs
         dim={dim}

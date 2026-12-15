@@ -3,6 +3,7 @@ import { Breadcrumb, Button, Icon, PageHeader, SearchToolbar } from '@/shared/ui
 import { centrosCosto } from '@/data/centros-costo'
 import { CentrosCostoKpis } from './components/centros-costo-kpis'
 import { CentrosCostoTable } from './components/centros-costo-table'
+import { MIGAS } from '@/shared/lib/migas'
 
 export function CentrosCostoPage() {
   const [query, setQuery] = useState('')
@@ -12,11 +13,7 @@ export function CentrosCostoPage() {
     <div className="flex h-full flex-col">
       <Breadcrumb
         items={[
-          { label: 'SIP', to: '/' },
-          { label: 'Presupuesto', to: '/ejercicios' },
-          { label: 'Ejercicios', to: '/ejercicios' },
-          { label: 'Mis Servicios', to: '/ejercicios/mis-servicios' },
-          { label: 'Centros de costo' },
+          ...MIGAS.planificacion, { label: 'Centros de costo' },
         ]}
       />
       <PageHeader
@@ -28,7 +25,7 @@ export function CentrosCostoPage() {
               Nuevo centro de costo
             </Button>
             <Button variant="outline" disabled className="opacity-50">
-              <Icon name="download" size={14} color="#0047B0" /> Descargar
+              <Icon name="download" size={14} color="var(--color-primary)" /> Descargar
             </Button>
           </>
         }

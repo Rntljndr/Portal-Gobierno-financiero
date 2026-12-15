@@ -9,7 +9,6 @@ export function useReporteriaPageState() {
   const [vistaMoneda, setVistaMoneda] = useState<CurrencyView>('origen')
   const [metricMode, setMetricMode] = useState<MetricMode>('ipc')
   const [activeTab, setActiveTab] = useState('Chile')
-  const [showDescargar, setShowDescargar] = useState(false)
   const [visibleCols, setVisibleCols] = useState<string[]>(TOGGLEABLE_COL_KEYS)
   const [showColumnas, setShowColumnas] = useState(false)
   const [scrollTarget, setScrollTarget] = useState<ScrollTarget | null>(null)
@@ -32,7 +31,6 @@ export function useReporteriaPageState() {
     vistaMoneda, setVistaMoneda,
     metricMode, setMetricMode,
     activeTab, setActiveTab,
-    showDescargar, setShowDescargar,
     visibleCols, setVisibleCols,
     showColumnas, setShowColumnas,
     scrollTarget, setScrollTarget,

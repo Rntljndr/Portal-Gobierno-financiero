@@ -23,7 +23,7 @@ export function DeadlineBanner({ deadline, onDismiss }: { deadline: number; onDi
       onDismiss={onDismiss}
       title={
         <>
-          El plazo para revisar el presupuesto venció el <strong className="font-bold">{fecha}</strong>
+          El plazo para revisar el plan venció el <strong className="font-bold">{fecha}</strong>
         </>
       }
     >
@@ -36,7 +36,7 @@ export function DeadlineBanner({ deadline, onDismiss }: { deadline: number; onDi
       onDismiss={onDismiss}
       title={
         <>
-          Quedan <strong className={days <= 5 ? 'font-bold text-destructive' : 'font-bold text-primary'}>{days}</strong> días para revisar y editar el presupuesto
+          Quedan <strong className={days <= 5 ? 'font-bold text-destructive' : 'font-bold text-primary'}>{days}</strong> días para revisar y editar el plan
         </>
       }
     >

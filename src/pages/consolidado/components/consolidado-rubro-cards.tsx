@@ -48,13 +48,13 @@ export function ConsolidadoRubroCards({ servicios, vista, paisMoneda }: Consolid
 
 function RubroTile({ nombre, node, total, lineas, highlight }: { nombre: string; node: DimNode; total: DimNode; lineas: number; highlight?: boolean }) {
   const m = computeDimMetrics(node, total.plan)
-  const varTone = m.varMonto > 0 ? '#B42318' : m.varMonto < 0 ? '#067647' : '#8A90A2'
+  const varTone = m.varMonto > 0 ? '#B42318' : m.varMonto < 0 ? '#067647' : 'var(--muted-foreground)'
 
   return (
     <KpiCard
       label={nombre.toUpperCase()}
       value={formatNumber(node.plan)}
-      icon={<Icon name={highlight ? 'dashboard' : 'chart'} size={16} color={highlight ? '#0047B0' : varTone} />}
+      icon={<Icon name={highlight ? 'dashboard' : 'chart'} size={16} color={highlight ? 'var(--color-primary)' : varTone} />}
       iconBg={highlight ? '#EEF1FB' : `${varTone}1A`}
       delta={
         <>
