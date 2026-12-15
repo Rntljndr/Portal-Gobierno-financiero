@@ -4549,7 +4549,10 @@ function pl({ proposal: e, section: t }) {
         ? (0, B.jsxs)(B.Fragment, {
             children: [
               (0, B.jsx)(`dl`, {
-                className: `grid grid-cols-[repeat(auto-fill,minmax(120px,1fr))] gap-2`,
+                // Máximo 6 cards por fila, repartidas en partes iguales: 7 años → 2 filas de 4 y 3,
+                // 13 → 3 filas de 5, etc. En pantallas angostas el tope baja a 3 y a 2.
+                className: `grid grid-cols-[repeat(var(--pl-xs),minmax(0,1fr))] gap-2 sm:grid-cols-[repeat(var(--pl-sm),minmax(0,1fr))] lg:grid-cols-[repeat(var(--pl-lg),minmax(0,1fr))]`,
+                style: Object.fromEntries([[`--pl-xs`, 2], [`--pl-sm`, 3], [`--pl-lg`, 6]].map(([k, m]) => [k, Math.ceil(n.length / Math.ceil(n.length / m))])),
                 children: n.map(([e, t]) =>
                   (0, B.jsxs)(
                     `div`,
