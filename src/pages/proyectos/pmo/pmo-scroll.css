@@ -24,3 +24,7 @@
     scrollbar-color: #b8c2d6 #f1f4fa;
   }
 }
+/* Scroll vertical de contenedores con alto máximo (p. ej. el cronograma). */
+.pmo-scroll-x::-webkit-scrollbar {
+  width: 10px;
+}

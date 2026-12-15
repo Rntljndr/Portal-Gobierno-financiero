@@ -46,7 +46,7 @@ export function PmoFeedbackHost() {
         {req?.destructive ? (
           <div className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-[10px_14px] text-[12px] leading-relaxed text-[#B42318]">{req.message}</div>
         ) : (
-          <p className="text-[13px] leading-relaxed text-cs-gris-oscuro">{req?.message}</p>
+          <p className="text-[13px] leading-relaxed whitespace-pre-line text-cs-gris-oscuro">{req?.message}</p>
         )}
       </Modal>
       <Toast message={message} />

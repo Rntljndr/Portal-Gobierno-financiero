@@ -2401,7 +2401,7 @@ var Lo = {
     reviewProposal: `Revisar propuesta`,
     sendProposal: `Enviar propuesta`,
     sentProposal: `Propuesta enviada`,
-    sentNotice: `La propuesta queda disponible para consulta en Planificación. No se ha enviado al sistema real.`,
+    sentNotice: `La propuesta está en revisión de PMO y queda disponible para consulta en Planificación. Si PMO solicita ajustes, podrás editarla y enviarla nuevamente.`,
     nextSection: `Continuar`,
     previousSection: `Anterior`,
     addRow: `Agregar registro`,
@@ -3675,7 +3675,7 @@ function ol({ proposal: e }) {
       (0, B.jsx)(`p`, { className: `my-3 text-xs text-muted-foreground`, children: W(`scheduleHint`) }),
       t.length && n.length
         ? (0, B.jsx)(`div`, {
-            className: `max-h-96 overflow-auto`,
+            className: `pmo-scroll-x max-h-96 overflow-auto`,
             children: (0, B.jsxs)(`table`, {
               className: `w-full text-left text-xs`,
               children: [
@@ -3683,7 +3683,7 @@ function ol({ proposal: e }) {
                   children: (0, B.jsxs)(PTr, {
                     children: [
                       (0, B.jsx)(PTh, { className: `min-w-52 p-2`, children: W(`scheduleItem`) }),
-                      t.map((e) => (0, B.jsx)(PTh, { className: `min-w-20 p-2 font-normal`, children: e }, e)),
+                      t.map((e) => (0, B.jsx)(PTh, { className: `min-w-20 p-2 font-normal`, children: Rl_mes(e) }, e)),
                     ],
                   }),
                 }),
@@ -3699,7 +3699,7 @@ function ol({ proposal: e }) {
                               e.name || W(`noValue`),
                               (0, B.jsxs)(`span`, {
                                 className: `block text-[10px] font-normal text-muted-foreground`,
-                                children: [e.start, ` → `, e.end],
+                                children: [Xm(e.start), ` → `, Xm(e.end)],
                               }),
                             ],
                           }),
@@ -4548,6 +4548,8 @@ function pl({ proposal: e, section: t }) {
       n.length
         ? (0, B.jsxs)(B.Fragment, {
             children: [
+              // Con un solo año la card repetiría el total: se muestra solo la línea de total.
+              n.length > 1 &&
               (0, B.jsx)(`dl`, {
                 // Máximo 6 cards por fila, repartidas en partes iguales: 7 años → 2 filas de 4 y 3,
                 // 13 → 3 filas de 5, etc. En pantallas angostas el tope baja a 3 y a 2.
@@ -4560,7 +4562,7 @@ function pl({ proposal: e, section: t }) {
                       className: `rounded-lg border border-border bg-[#FAFBFE] px-3 py-2`,
                       children: [
                         (0, B.jsx)(`dt`, { className: `text-[10.5px] font-bold tracking-[0.05em] text-muted-foreground uppercase`, children: e }),
-                        (0, B.jsx)(`dd`, { title: q(t), className: `text-[13px] font-semibold text-foreground tabular-nums`, children: nu(t) }),
+                        (0, B.jsx)(`dd`, { className: `text-[13px] font-semibold text-foreground tabular-nums`, children: q(t) }),
                       ],
                     },
                     e,
@@ -5962,7 +5964,7 @@ function Il({ proposal: e, row: t, section: n, update: r }) {
       })
     : (0, B.jsx)(`p`, { className: `mt-4 text-xs text-warning`, children: W(`datesNeeded`) })
 }
-function Ll({ proposal: e, index: t, update: n, showErrors: r, onGeneral: i }) {
+function Ll({ proposal: e, index: t, update: n, showErrors: r, onGeneral: i, bare: bb = !1 }) {
   let a = Ds[t],
     o = a.repeat ? e.rows[a.key] : [e.general],
     s = e.status !== `draft`,
@@ -5996,10 +5998,11 @@ function Ll({ proposal: e, index: t, update: n, showErrors: r, onGeneral: i }) {
         ? u(W(`metricInUse`))
         : pmoAsk(W(`confirmRemove`), () => n({ ...e, rows: { ...e.rows, [a.key]: o.filter((e, t) => t !== r) } }), ASK.remove)
   }
-  return (0, B.jsxs)(H, {
-    className: `p-5 md:p-7`,
+  // bare: editor embebido en la revisión (sin tarjeta propia ni título, que ya tiene la sección).
+  return (0, B.jsxs)(bb ? `div` : H, {
+    className: bb ? `` : `p-5 md:p-7`,
     children: [
-      (0, B.jsx)(`h2`, { className: `text-lg font-bold text-primary`, children: Ml(a.title) }),
+      !bb && (0, B.jsx)(`h2`, { className: `text-lg font-bold text-primary`, children: Ml(a.title) }),
       (0, B.jsx)(`p`, {
         className: `mt-2 mb-5 text-sm leading-relaxed text-muted-foreground`,
         children: t === 2 ? W(`investmentSectionDescription`) : Ml(a.hint),
@@ -7200,24 +7203,736 @@ function kl({ proposal: e }) {
     ],
   })
 }
-var Km = [wc, Rc, Xc, ko, uo, To, io, xo]
-function Rl({ proposal: e, onSection: t, onSend: n }) {
+var Km = [wc, Rc, Xc, ko, pmoIcon(`ceco`), To, io, xo]
+// ---------- Revisar propuesta ----------
+// Mismo orden que antes (cabecera de revisión → 8 secciones), con: checklist por sección y conclusión,
+// validaciones de coherencia, datos clave por sección, montos y fechas en un solo formato, años del
+// proyecto con su periodo calendario y vistas de lectura (sin campos deshabilitados).
+var Rl_money = new Set([`amount`, `y0`, `y1`, `y2`, `y3`, `y4`, `y5`, `investment`, `benefit`]),
+  Rl_mes = (e) => (e ? `${e.slice(5, 7)}/${e.slice(0, 4)}` : ``),
+  Rl_n = (e) => new Intl.NumberFormat(`es-CL`, { maximumFractionDigits: 2 }).format(e)
+function Rl_label(e, t) {
+  if (!/^y[0-5]$/.test(t.key)) return Ml(t.label)
+  let n = G(e, Number(t.key[1]))
+  return n.length ? `${Ml(t.label)} · ${Rl_mes(n[0])} → ${Rl_mes(n.at(-1))}` : Ml(t.label)
+}
+function Rl_value(e, t, n) {
+  let r = n[t.key]
+  if (t.type === `metric`)
+    return (
+      e.rows.metrics
+        .filter((e) => r?.split(`|`).includes(e.id))
+        .map((e) => e.name)
+        .join(` · `) || W(`noValue`)
+    )
+  if (r === void 0 || r === null || r === ``) return W(`noValue`)
+  if (t.type === `number`) return Rl_money.has(t.key) ? q(Number(r) || 0) : Rl_n(Number(r) || 0)
+  if (t.type === `date`) return Xm(r)
+  return String(r).split(`|`).join(` · `)
+}
+function Rl_coherence(e) {
+  let t = As(e),
+    n = e.rows.deliverables.reduce((e, t) => e + (Number(t.investment) || 0), 0)
+  return {
+    totals: t,
+    assigned: n,
+    assignedPct: t.investment ? Math.round((n / t.investment) * 100) : 0,
+    ratio: t.investment ? t.benefits / t.investment : 0,
+  }
+}
+function Rl_status(e, t) {
+  let n = Ds[t],
+    r = js(e).filter((e) => e.section === t).length,
+    i = n.repeat ? !e.rows[n.key].length : n.fields.every((t) => !e.general[t.key])
+  return i ? { kind: `blank`, n: r, label: `Sin información` } : r ? { kind: `pending`, n: r, label: `Incompleta · ${r} pendiente${r === 1 ? `` : `s`}` } : { kind: `done`, n: 0, label: `Completa` }
+}
+// Ícono de estado: check verde (completa), alerta ámbar (incompleta) o círculo vacío (sin información).
+function Rl_statusIcon({ status: e, onDark: t = !1 }) {
+  return e.kind === `blank`
+    ? (0, B.jsx)(`span`, {
+        role: `img`,
+        'aria-label': e.label,
+        title: e.label,
+        className: z(`inline-block size-3.5 shrink-0 rounded-full border-[1.5px]`, t ? `border-white/80` : `border-[#9AA3B5]`),
+      })
+    : (0, B.jsx)(`span`, {
+        role: `img`,
+        'aria-label': e.label,
+        title: e.label,
+        className: `inline-flex shrink-0`,
+        children: (0, B.jsx)(Icon, {
+          name: e.kind === `done` ? `circle_check` : `alert`,
+          size: 14,
+          color: t ? `#fff` : e.kind === `done` ? `var(--color-success)` : `var(--color-warning)`,
+        }),
+      })
+}
+function Rl_goto(e) {
+  let t = document.getElementById(`review-section-${e}`)
+  ;(t?.scrollIntoView({ block: `start`, behavior: `smooth` }), t?.focus({ preventScroll: !0 }))
+}
+// ---------- Revisar propuesta: jerarquía «indicadores visuales + tablas consolidadas» ----------
+// Cada sección abre con su cifra principal y un gráfico mínimo (decidir) y, debajo, una tabla
+// consolidada con todos los datos (auditar). En Información general, Dominios y Riesgos, donde
+// predomina el texto, el detalle se agrupa con títulos.
+const Rl_pal = [`var(--color-primary)`, `#8FA8E3`, `#0A1F7A`, `#C9D6F5`, `#5B7BD6`, `#3E5BA8`]
+const Rl_k = (v) =>
+  v >= 1e6 ? `US$${Rl_n(Math.round(v / 1e5) / 10)}M` : v >= 1e3 ? `US$${Rl_n(Math.round(v / 1e3))}k` : q(v)
+const Rl_num = (v) => (v === void 0 || v === null || v === `` ? null : Number(v) || 0)
+const Rl_dash = (v) => (v === void 0 || v === null || v === `` ? `—` : v)
+const Rl_yearCal = (e, t) => G(e, t)[0]?.slice(0, 4)
+const Rl_yearHead = (e, t) => {
+  let n = Rl_yearCal(e, t)
+  return (
+    <span>
+      Año {t}
+      {n && <span className="block font-semibold text-muted-foreground/80 normal-case">{n}</span>}
+    </span>
+  )
+}
+function Rl_GroupTitle({ children }) {
+  return <h4 className="mb-1.5 text-[10.5px] font-bold tracking-[0.06em] text-primary uppercase">{children}</h4>
+}
+function Rl_Table({ head, rows, total, minW = 560, caption, firstW, dense }) {
+  let cell = (i) => z(dense && i > 0 ? `px-2 py-2.5 align-top` : `px-3 py-2.5 align-top`, head[i][1] && `text-right tabular-nums whitespace-nowrap`)
+  return (
+    <div className="pmo-scroll-x overflow-x-auto rounded-lg border border-border">
+      <table className="w-full border-collapse text-xs" style={{ minWidth: minW }}>
+        {caption && <caption className="sr-only">{caption}</caption>}
+        <thead className="bg-[#F7F9FC]">
+          <tr className="border-b border-border">
+            {head.map(([l, n], i) => (
+              <th
+                key={i}
+                scope="col"
+                style={i === 0 && firstW ? { width: firstW } : void 0}
+                className={z(`px-3 py-2 text-[10.5px] font-bold tracking-[0.05em] whitespace-nowrap text-muted-foreground uppercase`, n ? `text-right` : `text-left`)}
+              >
+                {l}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([cells, key, sub]) => (
+            <tr key={key} className={z(`border-b border-border last:border-b-0`, sub && `bg-[#FBFCFE]`)}>
+              {cells.map((c, i) => (
+                <td key={i} className={cell(i)}>
+                  {c}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+        {total && (
+          <tfoot>
+            <tr className="border-t border-border bg-info-surface font-bold text-primary">
+              {total.map((c, i) => (
+                <td key={i} className={cell(i)}>
+                  {c}
+                </td>
+              ))}
+            </tr>
+          </tfoot>
+        )}
+      </table>
+    </div>
+  )
+}
+function Rl_Main({ title, sub }) {
+  return (
+    <>
+      <span className="font-semibold text-foreground">{title}</span>
+      {sub && <span className="mt-0.5 block text-[11px] leading-snug text-muted-foreground">{sub}</span>}
+    </>
+  )
+}
+// Bloque superior de la sección: cifra principal a la izquierda y gráfico a la derecha.
+function Rl_Hero({ value, caption, badge, children }) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-8 gap-y-4 rounded-xl bg-[#F7F9FC] p-4">
+      <div className="min-w-[180px]">
+        <p className="text-2xl font-bold tracking-tight text-cs-azul-oscuro tabular-nums">{value}</p>
+        {caption && <p className="mt-0.5 text-xs text-muted-foreground">{caption}</p>}
+        {badge && <div className="mt-2">{badge}</div>}
+      </div>
+      {children && <div className="min-w-[260px] flex-1">{children}</div>}
+    </div>
+  )
+}
+function Rl_Chip({ tone = `info`, children }) {
+  let c = {
+    info: `bg-info-surface text-primary`,
+    ok: `bg-success-surface text-success`,
+    warn: `bg-warning-surface text-warning`,
+    danger: `bg-destructive-surface text-destructive`,
+    neutral: `bg-white text-cs-gris-oscuro border border-border`,
+  }[tone]
+  return <span className={z(`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold`, c)}>{children}</span>
+}
+function Rl_Bars({ items, muted }) {
+  let max = Math.max(0, ...items.map((e) => e.value)) || 1
+  return (
+    <div className="flex h-[92px] items-end gap-2" role="img" aria-label={items.map((e) => `${e.label}: ${q(e.value)}`).join(`, `)}>
+      {items.map((e) => (
+        <div key={e.label} className="flex min-w-0 flex-1 flex-col items-center justify-end">
+          <span className="mb-1 text-[10px] font-semibold text-foreground tabular-nums">{Rl_k(e.value)}</span>
+          <span
+            className={z(`w-full max-w-12 rounded-t`, muted ? `bg-[#8FA0C8]` : `bg-primary`)}
+            style={{ height: Math.max(2, Math.round((48 * e.value) / max)) }}
+          />
+          <span className="mt-1 text-[10px] text-muted-foreground">{e.label}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+function Rl_Split({ items }) {
+  let t = items.reduce((e, t) => e + t.value, 0) || 1
+  return (
+    <div>
+      <div className="flex h-3 overflow-hidden rounded-full bg-[#EEF1F6]" role="img" aria-label={items.map((e) => `${e.label}: ${Math.round((100 * e.value) / t)}%`).join(`, `)}>
+        {items.map((e, n) => (
+          <span key={e.label} style={{ width: `${(100 * e.value) / t}%`, background: Rl_pal[n % Rl_pal.length] }} />
+        ))}
+      </div>
+      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        {items.map((e, n) => (
+          <li key={e.label} className="flex items-center gap-1.5">
+            <span className="size-2.5 rounded-sm" style={{ background: Rl_pal[n % Rl_pal.length] }} />
+            {e.label}
+            <b className="text-foreground tabular-nums">{q(e.value)}</b>({Math.round((100 * e.value) / t)}%)
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+function Rl_byCal(e, t) {
+  return Object.entries(ls(e, t)).map(([e, t]) => ({ label: e, value: t }))
+}
+function Rl_Gauge({ m }) {
+  let b = Rl_num(m.baseline),
+    t = Rl_num(m.target),
+    u = m.unit ? ` ${m.unit}` : ``,
+    max = m.unit === `%` ? 100 : Math.max(b ?? 0, t ?? 0) * 1.15 || 1,
+    p = (v) => `${Math.min(100, Math.max(0, (100 * v) / max))}%`
+  return (
+    <div className="rounded-lg border border-border bg-white p-3">
+      <div className="flex flex-wrap justify-between gap-x-3">
+        <b className="text-sm text-foreground">{m.name || W(`noValue`)}</b>
+        {m.start && <span className="text-xs text-muted-foreground">desde {Xm(m.start)}</span>}
+      </div>
+      <div className="relative mt-3 h-2 rounded-full bg-[#EEF1F6]" role="img" aria-label={`Actual ${b ?? `—`}${u}, meta ${t ?? `—`}${u}`}>
+        {b !== null && <span className="absolute inset-y-0 left-0 rounded-full bg-primary" style={{ width: p(b) }} />}
+        {t !== null && <span className="absolute -top-1 h-4 w-0.5 rounded bg-success" style={{ left: p(t) }} />}
+      </div>
+      <div className="mt-1.5 flex flex-wrap justify-between gap-x-3 text-xs text-muted-foreground">
+        <span>
+          Actual <b className="text-primary tabular-nums">{b === null ? `—` : `${Rl_n(b)}${u}`}</b>
+        </span>
+        <span>
+          Meta <b className="text-success tabular-nums">{t === null ? `—` : `${Rl_n(t)}${u}`}</b>
+          {b !== null && t !== null && ` (${t - b > 0 ? `+` : ``}${Rl_n(t - b)}${u})`}
+        </span>
+      </div>
+    </div>
+  )
+}
+function Rl_Timeline({ e }) {
+  let d = e.rows.deliverables.filter((e) => e.start && e.end),
+    s = Math.min(...[e.general.start, ...d.map((e) => e.start)].filter(Boolean).map(Date.parse)),
+    f = Math.max(...[e.general.end, ...d.map((e) => e.end)].filter(Boolean).map(Date.parse)),
+    w = f - s || 1,
+    iso = (v) => new Date(v).toISOString().slice(0, 10)
+  if (!d.length || !isFinite(s) || !isFinite(f)) return null
+  return (
+    <div>
+      <div className="flex justify-between text-[10px] text-muted-foreground tabular-nums">
+        {[0, 0.25, 0.5, 0.75, 1].map((t) => (
+          <span key={t}>{Rl_mes(iso(s + w * t))}</span>
+        ))}
+      </div>
+      <div className="mt-1 space-y-1.5 border-l border-border">
+        {d.map((e, t) => {
+          let n = ((Date.parse(e.start) - s) / w) * 100,
+            r = Math.max(2, ((Date.parse(e.end) - Date.parse(e.start)) / w) * 100)
+          return (
+            <div key={e.id} className="relative h-6">
+              <span
+                className="absolute inset-y-0 flex items-center overflow-hidden rounded-md px-2 text-[10.5px] font-semibold whitespace-nowrap text-white"
+                style={{ left: `${n}%`, width: `${r}%`, background: t % 2 ? `#0A1F7A` : `var(--color-primary)` }}
+                title={`${e.name}: ${Xm(e.start)} → ${Xm(e.end)}`}
+              >
+                <span className="truncate">
+                  {e.name}
+                  {Rl_num(e.investment) !== null && ` · ${q(Number(e.investment))}`}
+                </span>
+              </span>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+// Ficha técnica: pares etiqueta–valor en dos columnas, compactos.
+function Rl_Ficha({ items }) {
+  return (
+    <dl className="grid overflow-hidden rounded-lg border border-border sm:grid-cols-2">
+      {items.map(([k, v]) => (
+        <div key={k} className="flex items-baseline justify-between gap-4 border-b border-border px-3 py-2 text-xs sm:odd:border-r">
+          <dt className="shrink-0 text-muted-foreground">{k}</dt>
+          <dd className="text-right font-semibold break-words text-foreground">{v}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+function Rl_months(e) {
+  let t = Date.parse(e.general.start),
+    n = Date.parse(e.general.end)
+  return isFinite(t) && isFinite(n) && n > t ? Math.round(((n - t) / (30.44 * 864e5)) * 10) / 10 : null
+}
+function Rl_Body({ e, r }) {
+  let g = e.general,
+    rows = e.rows,
+    c = Rl_coherence(e),
+    yrs = [0, 1, 2, 3, 4, 5],
+    sumY = (t, n) => t.reduce((e, t) => e + (Number(t[`y${n}`]) || 0), 0),
+    rowTot = (e) => yrs.reduce((t, n) => t + (Number(e[`y${n}`]) || 0), 0),
+    empty = Ds[r].repeat && !rows[Ds[r].key].length
+  if (empty) return <PEmpty text={W(`emptyRows`)} />
+  if (r === 0) {
+    let mo = Rl_months(e)
+    return (
+      <>
+        <Rl_Hero
+          value={<span className="text-xl">{g.name || W(`noValue`)}</span>}
+          caption={[...ns(g.countries), ...ns(g.units)].join(` · `) || void 0}
+          badge={
+            <div className="flex flex-wrap gap-1.5">
+              {g.priority && <Rl_Chip tone={g.priority === `Alta` ? `danger` : g.priority === `Media` ? `warn` : `neutral`}>Prioridad {g.priority.toLowerCase()}</Rl_Chip>}
+              {g.projectType && <Rl_Chip>{g.projectType}</Rl_Chip>}
+              {g.category && <Rl_Chip tone="neutral">{g.category}</Rl_Chip>}
+            </div>
+          }
+        >
+          <p className="text-[10.5px] font-bold tracking-[0.05em] text-muted-foreground uppercase">Plazo{mo !== null && ` · ${Rl_n(mo)} meses`}</p>
+          <div className="mt-1.5 flex h-6 items-center rounded-md bg-primary px-2.5 text-[11px] font-semibold text-white tabular-nums">
+            {g.start ? Xm(g.start) : `—`} → {g.end ? Xm(g.end) : `—`}
+          </div>
+          <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <p className="text-muted-foreground">Owner</p>
+              <p className="font-semibold">{Rl_dash(g.owner)}</p>
+            </div>
+            <div>
+              <p className="text-muted-foreground">Sponsor</p>
+              <p className="font-semibold">{Rl_dash(g.sponsor)}</p>
+            </div>
+          </div>
+        </Rl_Hero>
+        <div className="grid gap-4 md:grid-cols-2">
+          <div>
+            <Rl_GroupTitle>Problema y oportunidad</Rl_GroupTitle>
+            <p className="text-sm leading-relaxed whitespace-pre-wrap text-cs-gris-oscuro">{g.summary || W(`noValue`)}</p>
+          </div>
+          <div>
+            <Rl_GroupTitle>Solución y alcance</Rl_GroupTitle>
+            <p className="text-sm leading-relaxed whitespace-pre-wrap text-cs-gris-oscuro">{g.solution || W(`noValue`)}</p>
+          </div>
+        </div>
+        <div>
+          <Rl_GroupTitle>Gobierno y clasificación</Rl_GroupTitle>
+          <Rl_Ficha
+            items={[
+              [`Líder de proyecto / Owner`, Rl_dash(g.owner)],
+              [`Responsable`, Rl_dash(g.responsible)],
+              [`Área responsable`, Rl_dash(g.area)],
+              [`Gerente`, Rl_dash(g.manager)],
+              [`Sponsor`, Rl_dash(g.sponsor)],
+              [`Líder usuario`, Rl_dash(g.userLeader)],
+              [`Focal PMO`, Rl_dash(g.pmo)],
+              [`Focal Estrategia`, Rl_dash(g.strategy)],
+              [`Categoría`, Rl_dash(g.category)],
+              [`Tipo de proyecto`, Rl_dash(g.projectType)],
+            ]}
+          />
+          {g.attachments && <p className="mt-2 text-xs break-words text-muted-foreground">{W(`attachmentsTitle`)}: {g.attachments}</p>}
+        </div>
+      </>
+    )
+  }
+  if (r === 1)
+    return (
+      <>
+        <div className="space-y-2 rounded-xl bg-[#F7F9FC] p-4">
+          {rows.domains.map((e) => (
+            <div key={e.id} className="flex flex-wrap items-center gap-2 text-sm">
+              <Rl_Chip>{Rl_dash(e.domain)}</Rl_Chip>
+              <span className="text-muted-foreground">→</span>
+              <b className="text-foreground">{Rl_dash(e.capacity)}</b>
+              <span className="text-muted-foreground">→</span>
+              <Rl_Chip tone="ok">{Rl_dash(e.product)}</Rl_Chip>
+            </div>
+          ))}
+        </div>
+        <Rl_Table
+          caption="Dominios y capacidades"
+          minW={640}
+          head={[[`Dominio`], [`Capacidad`], [`Producto`], [`Impacto esperado`]]}
+          rows={rows.domains.map((e) => [[Rl_dash(e.domain), <Rl_Main title={Rl_dash(e.capacity)} sub={e.description} />, Rl_dash(e.product), Rl_dash(e.impact)], e.id])}
+        />
+      </>
+    )
+  if (r === 2) {
+    let by = Object.entries(rows.investment.reduce((e, t) => ((e[t.concept || `Sin concepto`] = (e[t.concept || `Sin concepto`] ?? 0) + (Number(t.amount) || 0)), e), {})).map(
+        ([e, t]) => ({ label: e, value: t }),
+      ),
+      cal = Rl_byCal(e, `investment`)
+    return (
+      <>
+        <Rl_Hero
+          value={q(c.totals.investment)}
+          caption={`${rows.investment.length} ${rows.investment.length === 1 ? `partida` : `partidas`} · ${[...new Set(rows.investment.map((e) => e.country).filter(Boolean))].join(` · `) || `—`} · ${cal.map((e) => e.label).join(`, `) || `—`}`}
+        >
+          <Rl_Split items={by} />
+          {cal.length > 1 && (
+            <div className="mt-3">
+              <Rl_Bars items={cal} />
+            </div>
+          )}
+        </Rl_Hero>
+        <Rl_Table
+          caption="Partidas de inversión"
+          head={[[`Concepto`], [`País · Unidad`], [`Monto USD`, !0]]}
+          rows={rows.investment.map((e) => [[<Rl_Main title={Rl_dash(e.concept)} sub={e.description} />, [e.country, e.unit].filter(Boolean).join(` · `) || `—`, q(Number(e.amount) || 0)], e.id])}
+          total={[`Total`, ``, q(c.totals.investment)]}
+        />
+      </>
+    )
+  }
+  if (r === 3 || r === 4) {
+    let key = r === 3 ? `benefits` : `post`,
+      list = rows[key],
+      tot = r === 3 ? c.totals.benefits : c.totals.post,
+      nz = yrs.filter((e) => sumY(list, e) > 0)
+    return (
+      <>
+        <Rl_Hero
+          value={q(tot)}
+          caption={
+            r === 3
+              ? `Años 0–5 · ${g.benefitMode ? W(g.benefitMode === `nonFinancial` ? `nonFinancialBenefits` : `financialBenefits`) : `sin tipo de evaluación`}`
+              : `Años 0–5 · ${nz.length ? `promedio ${q(Math.round(tot / nz.length))} por año con gasto` : `sin gasto registrado`}`
+          }
+          badge={
+            r === 3 && c.totals.investment ? (
+              <Rl_Chip tone={c.ratio >= 1 ? `ok` : `warn`}>{Rl_n(Math.round(c.ratio * 10) / 10)}× la inversión</Rl_Chip>
+            ) : void 0
+          }
+        >
+          <Rl_Bars items={Rl_byCal(e, key)} muted={r === 4} />
+        </Rl_Hero>
+        <Rl_Table
+          caption={r === 3 ? `Beneficios por año` : `OPEX por año`}
+          minW={760}
+          dense
+          firstW="24%"
+          head={[[`Registro`], ...yrs.map((t) => [Rl_yearHead(e, t), !0]), [`Total`, !0]]}
+          rows={list.map((e) => [
+            [
+              <Rl_Main
+                title={r === 3 ? [e.classification, e.kpi].filter(Boolean).join(` · `) || `—` : Rl_dash(e.concept)}
+                sub={
+                  (r === 3
+                    ? [e.country, e.unit, e.source && `Fuente: ${e.source}`, Rl_num(e.probability) !== null && `Probabilidad ${e.probability}%`]
+                    : [e.type, e.country, e.responsible, e.area]
+                  )
+                    .filter(Boolean)
+                    .join(` · `) + (e.description ? ` — ${e.description}` : ``)
+                }
+              />,
+              ...yrs.map((t) => q(Number(e[`y${t}`]) || 0)),
+              <b>{q(rowTot(e))}</b>,
+            ],
+            e.id,
+          ])}
+          total={[`Total`, ...yrs.map((e) => q(sumY(list, e))), q(tot)]}
+        />
+        {r === 3 && g.benefitMode === `nonFinancial` && (
+          <div>
+            <Rl_GroupTitle>{W(`benefitReason`)}</Rl_GroupTitle>
+            <p className="text-sm whitespace-pre-wrap text-cs-gris-oscuro">{g.benefitReason || W(`noValue`)}</p>
+          </div>
+        )}
+      </>
+    )
+  }
+  if (r === 5)
+    return (
+      <>
+        <div className={z(`grid gap-3 rounded-xl bg-[#F7F9FC] p-4`, rows.metrics.length > 1 && `md:grid-cols-2`)}>
+          {rows.metrics.map((e) => (
+            <Rl_Gauge key={e.id} m={e} />
+          ))}
+        </div>
+        <Rl_Table
+          caption="Value Metrics"
+          minW={760}
+          head={[[`Métrica`], [`Unidad`], [`Actual`, !0], [`Meta`, !0], [`Fuente`], [`Validador`], [`Inicio`]]}
+          rows={rows.metrics.map((e) => [
+            [<Rl_Main title={Rl_dash(e.name)} sub={e.description} />, Rl_dash(e.unit), Rl_dash(e.baseline), Rl_dash(e.target), Rl_dash(e.source), Rl_dash(e.validator), e.start ? Xm(e.start) : `—`],
+            e.id,
+          ])}
+        />
+      </>
+    )
+  if (r === 6) {
+    let met = (t) =>
+        e.rows.metrics
+          .filter((e) => t.metric?.split(`|`).includes(e.id))
+          .map((e) => e.name)
+          .join(` · `),
+      ben = rows.deliverables.reduce((e, t) => e + (Number(t.benefit) || 0), 0),
+      tasks = rows.deliverables.reduce((t, n) => t + (e.tasks?.[n.id]?.length ?? 0), 0)
+    return (
+      <>
+        <div className="rounded-xl bg-[#F7F9FC] p-4">
+          <Rl_Timeline e={e} />
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            <Rl_Chip tone={c.assignedPct === 100 ? `ok` : `warn`}>Inversión asignada {c.assignedPct}%</Rl_Chip>
+            <Rl_Chip>
+              {rows.deliverables.length} {rows.deliverables.length === 1 ? `entregable` : `entregables`} · {tasks} {tasks === 1 ? `tarea` : `tareas`}
+            </Rl_Chip>
+          </div>
+        </div>
+        <Rl_Table
+          caption="Entregables y tareas"
+          minW={700}
+          firstW="27%"
+          head={[[`Entregable / tarea`], [`Responsable`], [`Inicio`], [`Fin`], [`Inversión`, !0], [`Beneficio`, !0], [`Value Metrics`]]}
+          rows={rows.deliverables.flatMap((t) => [
+            [
+              [
+                <Rl_Main title={Rl_dash(t.name)} sub={t.description} />,
+                ``,
+                t.start ? Xm(t.start) : `—`,
+                t.end ? Xm(t.end) : `—`,
+                q(Number(t.investment) || 0),
+                q(Number(t.benefit) || 0),
+                met(t) || `—`,
+              ],
+              t.id,
+            ],
+            ...(e.tasks?.[t.id] ?? []).map((e, n) => [
+              [
+                <span className="block pl-4 text-cs-gris-oscuro">
+                  ↳ <span className="font-semibold">{Rl_dash(e.name)}</span>
+                  {e.description && <span className="mt-0.5 block pl-3.5 text-[11px] text-muted-foreground">{e.description}</span>}
+                </span>,
+                Rl_dash(e.owner),
+                e.start ? Xm(e.start) : `—`,
+                e.end ? Xm(e.end) : `—`,
+                ``,
+                ``,
+                ``,
+              ],
+              `${t.id}-t${e.id ?? n}`,
+              !0,
+            ]),
+          ])}
+          total={[`Total`, ``, ``, ``, `${q(c.assigned)} (${c.assignedPct}%)`, q(ben), ``]}
+        />
+        <details className="group rounded-lg border border-border">
+          <summary className="cursor-pointer px-3 py-2.5 text-xs font-semibold text-primary">Partidas vinculadas por entregable</summary>
+          <div className="space-y-3 border-t border-border p-3">
+            {rows.deliverables.map((t) => (
+              <div key={t.id}>
+                <h5 className="text-xs font-bold text-foreground">{t.name}</h5>
+                {(0, B.jsx)(jl, { proposal: { ...e, status: `sent` }, row: t, update: () => {} })}
+              </div>
+            ))}
+          </div>
+        </details>
+      </>
+    )
+  }
+  let lv = [`Alto`, `Medio`, `Bajo`]
+  return (
+    <>
+      <div className="flex flex-wrap gap-3 rounded-xl bg-[#F7F9FC] p-4">
+        {lv.map((t) => {
+          let n = rows.risks.filter((e) => e.impact === t).length
+          return (
+            <div
+              key={t}
+              className={z(
+                `min-w-[120px] flex-1 rounded-lg px-4 py-2.5`,
+                !n ? `bg-white text-muted-foreground` : t === `Alto` ? `bg-destructive-surface text-destructive` : t === `Medio` ? `bg-warning-surface text-warning` : `bg-success-surface text-success`,
+              )}
+            >
+              <p className="text-2xl font-bold tabular-nums">{n}</p>
+              <p className="text-xs font-semibold">Impacto {t.toLowerCase()}</p>
+            </div>
+          )
+        })}
+      </div>
+      <Rl_Table
+        caption="Riesgos"
+        minW={760}
+        head={[[`Riesgo`], [`Categoría`], [`Impacto`], [`Plan de mitigación`], [`Vence`]]}
+        rows={rows.risks.map((e) => [
+          [
+            <span className="font-semibold">{Rl_dash(e.name)}</span>,
+            Rl_dash(e.category),
+            e.impact ? <Rl_Chip tone={e.impact === `Alto` ? `danger` : e.impact === `Medio` ? `warn` : `ok`}>{e.impact}</Rl_Chip> : `—`,
+            <span className="text-cs-gris-oscuro">{Rl_dash(e.mitigation)}</span>,
+            e.due ? Xm(e.due) : `—`,
+          ],
+          e.id,
+        ])}
+      />
+    </>
+  )
+}
+// Campos de Información general de los que dependen otras secciones.
+var Rl_deps = {
+  start: [`Inversión (distribución mensual)`, `Beneficios y OPEX (flujos por año)`, `Entregables y tareas (fechas)`],
+  end: [`Inversión (distribución mensual)`, `Beneficios y OPEX (flujos por año)`, `Entregables y tareas (fechas)`],
+  countries: [`Inversión, Beneficios y OPEX (país de cada registro)`],
+  units: [`Inversión, Beneficios y OPEX (unidad de negocio de cada registro)`],
+}
+function Rl({ proposal: e, onSection: t, onSend: n, onSave: sv, onEditing: oe }) {
   let r = js(e),
-    i = e.status !== `draft`
+    i = e.status !== `draft`,
+    c = Rl_coherence(e),
+    // Edición en línea: índice de la sección en edición y copia de trabajo de la propuesta.
+    [ed, sed] = (0, k.useState)(null),
+    [dr, sdr] = (0, k.useState)(null),
+    dirty = ed !== null && JSON.stringify(dr) !== JSON.stringify(e)
+  ;(0, k.useEffect)(() => oe?.(ed !== null), [ed])
+  ;(0, k.useEffect)(() => () => oe?.(!1), [])
+  function edStart(t) {
+    ;(sed(t), sdr(JSON.parse(JSON.stringify(e))), setTimeout(() => Rl_goto(t), 30))
+  }
+  function edClose() {
+    ;(sed(null), sdr(null))
+  }
+  function edCancel() {
+    dirty
+      ? pmoAsk(`Modificaste información de «${Ml(Ds[ed].title)}». Si cancelas, se descartarán los cambios que no guardaste.`, edClose, {
+          title: `Descartar cambios`,
+          confirmLabel: `Descartar cambios`,
+          destructive: !0,
+        })
+      : edClose()
+  }
+  function edSave() {
+    let t = r.map((e) => e.message),
+      n = js(dr).filter((e) => e.section !== ed && !t.includes(e.message)),
+      a = ed === 0 ? Object.keys(Rl_deps).filter((t) => (e.general[t] ?? ``) !== (dr.general[t] ?? ``)) : [],
+      o = [...new Set(a.flatMap((e) => Rl_deps[e]))],
+      l = () => {
+        ;(sv(dr), edClose(), pmoToast(`Cambios guardados en «${Ml(Ds[ed].title)}».`))
+      }
+    if (!n.length && !a.length) return l()
+    pmoAsk(
+      [
+        a.length && `Cambiaste: ${a.map((e) => Ml(Ds[0].fields.find((t) => t.key === e).label)).join(`, `)}.`,
+        `Al guardar, deberás revisar y modificar:`,
+        ...o.map((e) => `• ${e}`),
+        ...n.map((e) => `• ${Ml(e.message)}`),
+      ]
+        .filter(Boolean)
+        .join(`\n`),
+      l,
+      { title: `Confirmar cambios`, confirmLabel: `Guardar cambios` },
+    )
+  }
   return (0, B.jsxs)(`div`, {
     className: `space-y-5`,
     children: [
+      // Cabecera de revisión compacta: estado de envío y acción en una fila; indicadores en una franja.
       (0, B.jsxs)(H, {
-        className: `border-t-4 border-t-primary bg-info-surface p-6`,
+        className: `overflow-hidden border-t-4 border-t-primary`,
         children: [
-          (0, B.jsx)(`h2`, {
-            className: `text-2xl font-bold tracking-tight text-cs-azul-oscuro`,
-            children: W(i ? `proposalReadOnly` : `reviewTitle`),
+          (0, B.jsxs)(`div`, {
+            className: `flex flex-wrap items-center gap-4 bg-info-surface px-5 py-4`,
+            children: [
+              (0, B.jsx)(`span`, {
+                className: z(
+                  `flex size-11 shrink-0 items-center justify-center rounded-full`,
+                  i ? `bg-white text-primary` : r.length ? `bg-warning-surface text-warning` : `bg-success-surface text-success`,
+                ),
+                children: (0, B.jsx)(Icon, { name: i ? `info` : r.length ? `alert` : `circle_check`, size: 22, color: `currentColor` }),
+              }),
+              (0, B.jsxs)(`div`, {
+                role: `status`,
+                className: `min-w-[240px] flex-1`,
+                children: [
+                  (0, B.jsx)(`h2`, {
+                    className: `text-lg font-bold text-cs-azul-oscuro`,
+                    children: i ? W(`proposalReadOnly`) : r.length ? `Faltan ${r.length} ${r.length === 1 ? `dato` : `datos`} por completar` : `Propuesta lista para enviar`,
+                  }),
+                  (0, B.jsx)(`p`, {
+                    className: `mt-0.5 text-sm text-muted-foreground`,
+                    children: i
+                      ? W(`sentNotice`)
+                      : r.length
+                        ? `Corrige los pendientes marcados para habilitar el envío.`
+                        : `Todas las secciones están completas. Revisa el detalle y envíala a PMO.`,
+                  }),
+                ],
+              }),
+              !i &&
+                (0, B.jsx)(V, {
+                  className: `shrink-0`,
+                  disabled: r.length > 0 || ed !== null,
+                  onClick: n,
+                  children: W(Ms_v2(e) ? `resendProposal` : `sendProposal`),
+                }),
+            ],
           }),
-          (0, B.jsx)(`p`, { className: `my-3 text-sm text-muted-foreground`, children: W(i ? `sentNotice` : `reviewHint`) }),
+          (0, B.jsx)(`dl`, {
+            className: `flex flex-wrap border-t border-border bg-white`,
+            children: [
+              [
+                `Inversión asignada a entregables`,
+                `${c.assignedPct}%`,
+                c.assignedPct === 100 ? `text-success` : `text-warning`,
+                c.assignedPct === 100 ? `${q(c.assigned)} de ${q(c.totals.investment)}` : `Faltan ${q(c.totals.investment - c.assigned)} por asignar`,
+              ],
+              [
+                `Beneficio / inversión`,
+                c.totals.investment ? `${Rl_n(Math.round(c.ratio * 10) / 10)}×` : `—`,
+                `text-primary`,
+                c.totals.investment ? `US$${Rl_n(Math.round(c.ratio * 10) / 10)} de beneficio por cada US$1 invertido (años 0–5)` : `Sin inversión registrada`,
+              ],
+            ].map(([e, t, n, r]) =>
+              (0, B.jsxs)(
+                `div`,
+                {
+                  className: `min-w-[220px] flex-1 border-r border-border px-5 py-3 last:border-r-0`,
+                  children: [
+                    (0, B.jsx)(`dt`, { className: `text-[10.5px] font-bold tracking-[0.05em] text-muted-foreground uppercase`, children: e }),
+                    (0, B.jsxs)(`dd`, {
+                      className: `mt-0.5 flex flex-wrap items-baseline gap-x-2`,
+                      children: [
+                        (0, B.jsx)(`span`, { className: z(`text-base font-bold tabular-nums`, n), children: t }),
+                        (0, B.jsx)(`span`, { className: `text-xs text-muted-foreground`, children: r }),
+                      ],
+                    }),
+                  ],
+                },
+                e,
+              ),
+            ),
+          }),
           !!r.length &&
             (0, B.jsx)(`ul`, {
-              className: `max-h-60 space-y-2 overflow-auto rounded-lg bg-background p-4`,
+              className: `max-h-60 space-y-1.5 overflow-auto border-t border-border bg-white px-5 py-3`,
               children: r.map((e, n) =>
                 (0, B.jsx)(
                   `li`,
@@ -7231,28 +7946,24 @@ function Rl({ proposal: e, onSection: t, onSend: n }) {
                           }, 80))
                       },
                       className: `text-left text-xs text-destructive underline`,
-                      children: Ml(e.message),
+                      children: [Ml(Ds[e.section].title), ` · `, Ml(e.message)],
                     }),
                   },
                   n,
                 ),
               ),
             }),
-          !i &&
-            (0, B.jsx)(V, {
-              className: `mt-4`,
-              disabled: r.length > 0,
-              onClick: n,
-              children: W(Ms_v2(e) ? `resendProposal` : `sendProposal`),
-            }),
         ],
       }),
       Ds.map((n, r) => {
-        let a = Km[r]
+        let a = Km[r],
+          st = Rl_status(e, r)
         return (0, B.jsxs)(
           H,
           {
-            className: `overflow-hidden`,
+            id: `review-section-${r}`,
+            tabIndex: -1,
+            className: `scroll-mt-5 overflow-hidden outline-none`,
             children: [
               (0, B.jsxs)(`div`, {
                 className: `flex flex-wrap items-center justify-between gap-3 border-b border-border bg-info-surface px-5 py-4`,
@@ -7264,79 +7975,49 @@ function Rl({ proposal: e, onSection: t, onSend: n }) {
                         className: `rounded-xl bg-primary p-2.5 text-primary-foreground`,
                         children: (0, B.jsx)(a, { size: 20, 'aria-hidden': `true` }),
                       }),
-                      (0, B.jsx)(`h3`, { className: `text-lg font-bold text-primary`, children: Ml(n.title) }),
+                      // Título y estado en una sola línea, con el mismo ícono del menú lateral.
+                      (0, B.jsxs)(`h3`, {
+                        className: `flex flex-wrap items-center gap-x-2.5 gap-y-1 text-lg font-bold text-primary`,
+                        children: [
+                          (0, B.jsxs)(`span`, { children: [r + 1, `. `, Ml(n.title)] }),
+                          (0, B.jsx)(Rl_statusIcon, { status: st }),
+                          st.kind !== `done` &&
+                            (0, B.jsx)(`span`, {
+                              className: z(`text-xs font-semibold`, st.kind === `pending` ? `text-warning` : `text-muted-foreground`),
+                              children: st.label,
+                            }),
+                        ],
+                      }),
                     ],
                   }),
-                  (0, B.jsx)(V, { variant: `ghost`, onClick: () => t(r), children: W(i ? `openProposal` : `editSection`) }),
+                  i
+                    ? (0, B.jsx)(V, { variant: `ghost`, onClick: () => t(r), children: W(`openProposal`) })
+                    : ed !== r &&
+                      (0, B.jsx)(V, {
+                        variant: `ghost`,
+                        disabled: ed !== null,
+                        onClick: () => edStart(r),
+                        children: W(`editSection`),
+                      }),
                 ],
               }),
-              (0, B.jsxs)(`div`, {
-                className: `space-y-4 p-5 md:p-6`,
-                children: [
-                  (n.repeat ? e.rows[n.key] : [e.general]).map((t, r) =>
-                    (0, B.jsx)(
-                      `dl`,
-                      {
-                        className: `grid gap-x-6 gap-y-4 rounded-xl border border-border bg-white p-4 sm:grid-cols-2`,
-                        children: n.fields.map((n) =>
-                          (0, B.jsxs)(
-                            `div`,
-                            {
-                              className: n.type === `textarea` ? `sm:col-span-2` : `min-w-0`,
-                              children: [
-                                (0, B.jsx)(`dt`, { className: `text-[11px] font-semibold text-muted-foreground`, children: Ml(n.label) }),
-                                (0, B.jsx)(`dd`, {
-                                  className:
-                                    n.type === `number`
-                                      ? `mt-1 break-words text-lg font-bold tabular-nums text-cs-azul-oscuro`
-                                      : n.type === `textarea`
-                                        ? `mt-2 whitespace-pre-wrap break-words text-sm leading-relaxed`
-                                        : `mt-1 whitespace-pre-wrap break-words text-sm font-semibold text-foreground`,
-                                  children:
-                                    n.type === `metric`
-                                      ? e.rows.metrics
-                                          .filter((e) => t[n.key]?.split(`|`).includes(e.id))
-                                          .map((e) => e.name)
-                                          .join(` · `) || W(`noValue`)
-                                      : t[n.key]?.split(`|`).join(` · `) || W(`noValue`),
-                                }),
-                              ],
-                            },
-                            n.key,
-                          ),
-                        ),
-                      },
-                      t.id ?? r,
-                    ),
-                  ),
-                  r === 0 &&
-                    e.general.attachments &&
-                    (0, B.jsxs)(`p`, { className: `break-words text-xs`, children: [W(`attachmentsTitle`), `: `, e.general.attachments] }),
-                  r === 3 && (0, B.jsx)(Pl, { index: 3, proposal: { ...e, status: `sent` }, update: () => {} }),
-                  [`investment`, `benefits`, `post`].includes(n.key) && (0, B.jsx)(pl, { proposal: e, section: n.key }),
-                  r === 6 &&
-                    (0, B.jsxs)(B.Fragment, {
+              ed === r &&
+                (0, B.jsxs)(`div`, {
+                  className: `p-5 md:p-6`,
+                  children: [
+                    (0, B.jsx)(Ll, { bare: !0, proposal: dr, index: r, update: sdr, showErrors: !1, onGeneral: () => (edClose(), edStart(0)) }),
+                    (0, B.jsxs)(`div`, {
+                      className: `mt-5 flex justify-end gap-2.5 border-t border-border pt-4`,
                       children: [
-                        (0, B.jsx)(ol, { proposal: e }),
-                        e.rows.deliverables.map((t) =>
-                          (0, B.jsxs)(
-                            `div`,
-                            {
-                              className: `mb-4 rounded-lg border border-border p-3`,
-                              children: [
-                                (0, B.jsx)(`h4`, { className: `font-semibold`, children: t.name }),
-                                (0, B.jsx)(jl, { proposal: { ...e, status: `sent` }, row: t, update: () => {} }),
-                                (0, B.jsx)(Al, { proposal: { ...e, status: `sent` }, row: t, update: () => {} }),
-                              ],
-                            },
-                            t.id,
-                          ),
-                        ),
+                        (0, B.jsx)(V, { variant: `outline`, onClick: edCancel, children: `Cancelar` }),
+                        (0, B.jsx)(V, { onClick: edSave, disabled: !dirty, children: `Guardar` }),
                       ],
                     }),
-                  n.repeat && !e.rows[n.key].length && (0, B.jsx)(PEmpty, { text: W(`emptyRows`) }),
-                ],
-              }),
+                  ],
+                }),
+              ed !== r &&
+                // Indicadores visuales arriba y tabla consolidada abajo.
+                (0, B.jsx)(`div`, { className: `space-y-4 p-5 md:p-6`, children: (0, B.jsx)(Rl_Body, { e: e, r: r }) }),
             ],
           },
           n.key,
@@ -7367,17 +8048,28 @@ function Bl() {
     w = Vs(v) !== `draft` || i !== `creator`,
     T = w ? { ...v, status: `sent` } : v,
     E = Ws(l),
-    D = Object.fromEntries([`planning`, `execution`, `implemented`].map((e) => [e, E.filter((t) => t.stage === e).length]))
+    D = Object.fromEntries([`planning`, `execution`, `implemented`].map((e) => [e, E.filter((t) => t.stage === e).length])),
+    // Hay una sección editándose dentro de la revisión: el envío queda bloqueado hasta guardar o cancelar.
+    [ie, sie] = (0, k.useState)(!1)
   function O() {
     k_(8)
   }
   function k_(e) {
     ;(e === 8 && m(!0), f(e), g(``), r((e) => e + 1))
   }
+  // Enviar pide confirmación con un resumen del caso y explica qué pasa después.
   function ee() {
-    w ||
-      js(v).length ||
-      (c(Hs(v, `sent`, Ms_v2(v) ? `workflowHistoryResend` : `workflowHistorySend`, `creator`)) && (g(``), pmoToast(W(`sentProposal`))))
+    if (w || js(v).length) return
+    let t = As(v)
+    pmoAsk(
+      `Se enviará «${v.general.name || W(`untitledProposal`)}» a revisión de PMO.\n\n` +
+        `Inversión: ${q(t.investment)}\nBeneficios años 0–5: ${q(t.benefits)}\nOPEX años 0–5: ${q(t.post)}\n\n` +
+        `Mientras esté en revisión no podrás editarla. Si PMO solicita ajustes, podrás corregirla y enviarla nuevamente.`,
+      () => {
+        c(Hs(v, `sent`, Ms_v2(v) ? `workflowHistoryResend` : `workflowHistorySend`, `creator`)) && (g(``), pmoToast(W(`sentProposal`)))
+      },
+      { title: W(Ms_v2(v) ? `resendProposal` : `sendProposal`), confirmLabel: W(Ms_v2(v) ? `resendProposal` : `sendProposal`) },
+    )
   }
   return _ && !l.some((e) => e.id === _)
     ? (0, B.jsx)(Yr, { to: `/proyectos/planificacion`, replace: !0 })
@@ -7388,7 +8080,12 @@ function Bl() {
         hideDemo: !0,
         crumbLabel: _ ? `Ficha de ${v.general.name || _}` : void 0,
         heading: v.general.name || W(`newProposal`),
-        subtitle: W(`proposalIntro`),
+        // Bajada según el estado: solo lectura, revisión o edición por etapas.
+        subtitle: w
+          ? `Propuesta en modo consulta: no se puede editar en su estado actual.`
+          : d === 8
+            ? `Verifica que la información esté completa y correcta antes de enviarla a PMO.`
+            : W(`proposalIntro`),
         crumbs: [
           e.get(`from`) === `execution`
             ? { label: W(`execution`), to: `/proyectos/cartera-activa` }
@@ -7408,8 +8105,8 @@ function Bl() {
                 children: [
                   (0, B.jsxs)(`div`, {
                     children: [
-                      (0, B.jsx)(`p`, {
-                        className: `text-xs text-muted-foreground`,
+                      (0, B.jsx)(Io, {
+                        tone: { draft: `neutral`, sent: `purple`, approved: `success`, rejected: `danger`, deleted: `danger` }[Vs(v)] ?? `info`,
                         children: W(
                           Vs(v) === `draft`
                             ? `draftProposal`
@@ -7495,7 +8192,7 @@ function Bl() {
                             (0, B.jsxs)(
                               `button`,
                               {
-                                onClick: () => k_(t),
+                                onClick: () => (d === 8 ? Rl_goto(t) : k_(t)),
                                 'aria-current': d === t ? `step` : void 0,
                                 className: z(
                                   `flex w-full gap-3 rounded-xl px-4 py-3 text-left text-xs`,
@@ -7503,22 +8200,27 @@ function Bl() {
                                 ),
                                 children: [
                                   (0, B.jsxs)(`span`, { children: [t + 1, `.`] }),
-                                  (0, B.jsxs)(`span`, {
-                                    children: [
-                                      (0, B.jsx)(`span`, { className: `block font-semibold`, children: Ml(e.title) }),
-                                      C.some((e) => e.section === t) &&
-                                        (0, B.jsx)(`span`, {
-                                          className: `mt-1 block text-[10px] opacity-75`,
-                                          children: W(`sectionPending`),
-                                        }),
-                                    ],
+                                  (0, B.jsx)(`span`, {
+                                    className: `min-w-0 flex-1`,
+                                    children: (0, B.jsx)(`span`, { className: `block font-semibold`, children: Ml(e.title) }),
+                                  }),
+                                  (0, B.jsx)(`span`, {
+                                    className: `flex items-center pt-px`,
+                                    children: (0, B.jsx)(Rl_statusIcon, { status: Rl_status(v, t), onDark: d === t }),
                                   }),
                                 ],
                               },
                               e.key,
                             ),
                           ),
-                          (0, B.jsx)(V, { className: `mt-3 w-full`, onClick: O, children: W(`reviewProposal`) }),
+                          // Revisar propuesta se ve como paso activo cuando se está en la revisión.
+                          (0, B.jsx)(V, {
+                            className: `mt-3 w-full`,
+                            variant: d === 8 ? void 0 : `outline`,
+                            'aria-current': d === 8 ? `step` : void 0,
+                            onClick: O,
+                            children: W(`reviewProposal`),
+                          }),
                           (0, B.jsx)(V, {
                             variant: `outline`,
                             className: `mt-2 w-full`,
@@ -7558,7 +8260,7 @@ function Bl() {
                           ? (0, B.jsx)(Sl, { proposal: v })
                           : d === 9
                             ? (0, B.jsx)(kl, { proposal: v })
-                            : (0, B.jsx)(Rl, { proposal: T, onSection: k_, onSend: ee }),
+                            : (0, B.jsx)(Rl, { proposal: T, onSection: k_, onSend: ee, onEditing: sie, onSave: (e) => (s(e), c(e)) }),
                       (d < 8 || !w) &&
                         (0, B.jsxs)(`div`, {
                           'data-proposal-actions': !0,
@@ -7586,6 +8288,13 @@ function Bl() {
                                   (0, B.jsx)(V, {
                                     onClick: () => (d === 7 ? O() : k_(d + 1)),
                                     children: W(d === 7 ? `reviewProposal` : `nextSection`),
+                                  }),
+                                d === 8 &&
+                                  !w &&
+                                  (0, B.jsx)(V, {
+                                    disabled: C.length > 0 || ie,
+                                    onClick: ee,
+                                    children: W(Ms_v2(v) ? `resendProposal` : `sendProposal`),
                                   }),
                               ],
                             }),
