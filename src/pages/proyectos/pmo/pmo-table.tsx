@@ -65,16 +65,34 @@ export function PSummary({ children }: { children?: ReactNode; className?: strin
   return <>{children}</>
 }
 
-export function PDetails({ className, open: initial, children }: { className?: string; open?: boolean; children?: ReactNode }) {
+export function PDetails({
+  className,
+  open: initial,
+  children,
+  id,
+  onToggle,
+}: {
+  className?: string
+  open?: boolean
+  children?: ReactNode
+  id?: string
+  /** Recibe un objeto con forma de evento (currentTarget.open), compatible con el <details> nativo. */
+  onToggle?: (e: { currentTarget: { open: boolean } }) => void
+}) {
   const [open, setOpen] = useState(!!initial)
   const items = Children.toArray(children)
   const idx = items.findIndex((c) => isValidElement(c) && c.type === PSummary)
   const summary = idx >= 0 ? (items[idx] as ReactElement<{ children?: ReactNode }>).props.children : null
   const rest = items.filter((_, i) => i !== idx)
+  const toggle = () => {
+    const next = !open
+    setOpen(next)
+    onToggle?.({ currentTarget: { open: next } })
+  }
   return (
-    <div className={cn('rounded-xl border border-border bg-white', layoutClasses(className))}>
-      <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="flex w-full items-center justify-between gap-3 p-[14px_18px] text-left">
-        <span className="text-sm font-bold text-primary">{summary}</span>
+    <div id={id} tabIndex={id ? -1 : undefined} className={cn('rounded-xl border border-border bg-white', layoutClasses(className))}>
+      <button type="button" aria-expanded={open} onClick={toggle} className="flex w-full items-center justify-between gap-3 p-[14px_18px] text-left">
+        <span className="min-w-0 flex-1 text-sm font-bold text-primary">{summary}</span>
         <Icon name={open ? 'chevron_up' : 'chevron_down'} size={16} color="var(--color-primary)" />
       </button>
       {open && <div className="p-[0_18px_18px] text-xs">{rest}</div>}

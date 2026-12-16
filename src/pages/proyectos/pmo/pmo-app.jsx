@@ -661,6 +661,21 @@ var Qc = pmoIcon(`x_close`),
 4. Entregables y métricas: precisar el resultado esperado del piloto y las condiciones de aceptación por parte del negocio. Revisar que todas las tareas se encuentren dentro de las fechas del entregable, y que las métricas vinculadas permitan comprobar el beneficio declarado con una línea base, meta y fuente verificables.
 
 5. Riesgos y reenvío: actualizar el plan de mitigación ante falta de disponibilidad de los equipos operativos y retrasos en las integraciones. Una vez incorporadas las correcciones, guardar el borrador, revisar los pendientes de cada sección y enviar nuevamente la propuesta para revisión de PMO.`
+// Catálogo de unidades de negocio (UdN) por país, distinto de la División del alcance.
+// Las partidas de Inversión, Beneficios y OPEX eligen su UdN según el país de cada partida. Pendiente de validar con datos/PMO.
+function udnOf(e) {
+  return (
+    {
+      Argentina: [`Blaisten`, `Cencosud Shopping`, `Corporativo`, `Disco`, `Easy`, `Jumbo`, `Vea`],
+      Brasil: [`Bretas`, `Corporativo`, `GBarbosa`, `Giga Atacado`, `Perini`, `Prezunic`],
+      Chile: [`Cencosud Shopping`, `Corporativo`, `Easy`, `Jumbo`, `Paris`, `Santa Isabel`, `Servicios Financieros`, `Spid`],
+      Colombia: [`Corporativo`, `Easy`, `Jumbo`, `Metro`],
+      Perú: [`Cencosud Shopping`, `Corporativo`, `Metro`, `Wong`],
+      USA: [`Corporativo`, `The Fresh Market`],
+      Uruguay: [`Corporativo`, `Devoto`, `Disco`, `Géant`],
+    }[e] ?? []
+  )
+}
 function Io_v2(e) {
   let t = (t, n, r, i = `creator`, a = ``) => ({
       id: `${e.id}-history-${t}`,
@@ -1174,7 +1189,7 @@ var us = [
           {
             id: e.id + `-inv1`,
             country: hs[e.country],
-            unit: e.unit,
+            unit: udnOf(hs[e.country])[0],
             type: `Activo`,
             concept: `Desarrollo e integración`,
             description: `Configuración, integración y pruebas de la solución.`,
@@ -1183,7 +1198,7 @@ var us = [
           {
             id: e.id + `-inv2`,
             country: hs[e.country],
-            unit: e.unit,
+            unit: udnOf(hs[e.country])[0],
             type: `Gasto`,
             concept: `Implementación y adopción`,
             description: `Piloto, capacitación y acompañamiento de operación.`,
@@ -1195,7 +1210,7 @@ var us = [
             id: e.id + `-benefit`,
             classification: `Ahorro`,
             country: hs[e.country],
-            unit: e.unit,
+            unit: udnOf(hs[e.country])[0],
             kpi: fs[Number(qo[t].name.slice(1)) - 1],
             source: `Modelo de volumen operativo y costo unitario · ejemplo`,
             probability: `80`,
@@ -1214,6 +1229,7 @@ var us = [
             responsible: e.owner,
             area: `Operaciones IT`,
             country: hs[e.country],
+            unit: udnOf(hs[e.country])[0],
             type: `Sistemas`,
             concept: `Licencias y soporte`,
             description: `Costo anual de operación y mantenimiento.`,
@@ -1416,15 +1432,17 @@ var K = (e, t, n = `text`, r = !0, i) => ({ key: e, label: t, type: n, required:
         K(`start`, `Inicio estimado`, `date`, !0),
         K(`end`, `Fin de implementación`, `date`, !0),
         K(`countries`, `Países del alcance`, `multi`, !0, [`Chile`, `Argentina`, `Perú`, `Brasil`, `Colombia`, `Uruguay`, `USA`]),
-        K(`units`, `Unidades de negocio del alcance`, `multi`, !0, [
-          `Groceries`,
-          `Digital Factory`,
+        K(`units`, `División`, `multi`, !0, [
           `Corporación`,
-          `Finanzas`,
-          `Jumbo`,
-          `Santa Isabel`,
-          `Paris`,
+          `Digital Factory`,
           `Easy`,
+          `Finanzas`,
+          `Groceries`,
+          `Jumbo`,
+          `Paris`,
+          `Recursos Humanos`,
+          `Santa Isabel`,
+          `Servicios Financieros`,
           `Shopping`,
         ]),
         K(`owner`, `Líder de proyecto / Owner`, `text`, !0),
@@ -1491,6 +1509,7 @@ var K = (e, t, n = `text`, r = !0, i) => ({ key: e, label: t, type: n, required:
         K(`responsible`, `Responsable`, `text`, !0),
         K(`area`, `Gerencia / área`),
         K(`country`, `País`, `select`, !0),
+        K(`unit`, `Unidad de negocio`, `select`, !0),
         K(`type`, `Origen`, `select`, !0, [`Negocio`, `Sistemas`]),
         K(`concept`, `Concepto`, `text`, !0),
         K(`description`, `Descripción`, `textarea`),
@@ -1647,12 +1666,20 @@ function Ms(e, t) {
     e.rows[n].forEach((i, a) => {
       for (let [n, o] of [
         [`country`, ns(e.general.countries)],
-        [`unit`, ns(e.general.units)],
+        [`unit`, udnOf(i.country)],
       ])
         i[n] &&
           o.length &&
           !o.includes(i[n]) &&
-          t.push({ section: r, row: a, field: n, message: `${i[n]}: no pertenece al alcance. Revisa la partida o amplía el alcance.` })
+          t.push({
+            section: r,
+            row: a,
+            field: n,
+            message:
+              n === `unit`
+                ? `${i[n]}: no es una unidad de negocio de ${i.country}. Selecciona una UdN del país de la partida.`
+                : `${i[n]}: no pertenece al alcance. Revisa la partida o amplía el alcance.`,
+          })
       n === `benefits` &&
         i.classification === `Protección de ingresos` &&
         !i.probability &&
@@ -1709,7 +1736,7 @@ function Ms_v2(e) {
       if ([`workflowHistorySend`, `workflowHistoryResend`, `workflowHistoryApproved`, `workflowHistoryRejected`].includes(t.action)) return
     }
 }
-var Ns_v2 = [`name`, `category`, `manager`, `owner`, `responsible`, `countries`, `units`, `phase`, `health`, `reportStatus`, `sapStatus`],
+var Ns_v2 = [`name`, `category`, `manager`, `owner`, `responsible`, `countries`, `investmentCountries`, `units`, `phase`, `health`, `reportStatus`, `sapStatus`],
   Ps_v2 = [
     `start`,
     `end`,
@@ -1742,6 +1769,8 @@ function Is_v2(e, t, n) {
       health: n ? (Zo(n) ? `Con alertas` : `Sin alertas`) : ``,
       reportStatus: Ss(e) ? `Con reporte` : `Sin reporte`,
       sapStatus: n?.sap == null ? `Pendiente SAP` : `Con presupuesto SAP`,
+      // País donde se pone la inversión y se capturan los beneficios (puede diferir del país del alcance).
+      investmentCountries: [...new Set([...e.rows.investment, ...e.rows.benefits].map((e) => e.country).filter(Boolean))].join(`|`),
     }[t] ??
     e.general[t] ??
     ``
@@ -1946,15 +1975,20 @@ var Lo = {
     filterOnlyAdjustments: `Solo borradores con ajustes solicitados`,
     filterInvalidRange: `Ingresa un valor válido, mayor o igual a cero.`,
     filterVanUnavailable: `Sin valores calculados para filtrar.`,
-    planningDraftAdjustments: `Borrador • Requiere ajustes`,
+    planningDraftAdjustments: `Requiere revisión`,
     planningProposal: `Propuesta`,
     planningState: `Estado`,
+    planningCondition: `Condición`,
+    conditionActive: `Activa`,
+    conditionDropped: `Dada de baja`,
+    conditionDeleted: `Eliminada`,
     planningClassification: `Clasificación`,
     planningManager: `Gerente`,
     planningOwner: `Owner`,
     planningResponsible: `Responsable`,
-    planningCountry: `País`,
-    planningUnit: `División / UdN`,
+    planningCountry: `País del alcance`,
+    filterInvestmentCountry: `País de inversión / beneficio`,
+    planningUnit: `División`,
     planningStart: `Fecha inicio`,
     planningEnd: `Fecha fin`,
     planningPost: `Gastos post`,
@@ -1964,9 +1998,9 @@ var Lo = {
     planningNeedsAttention: `Requiere tu atención`,
     planningAdjustments: `Ajustes solicitados`,
     planningVanPending: `VAN no calculado`,
-    rejectionTitle: `Propuesta cancelada por PMO`,
-    rejectionMissing: `No se registró un motivo de cancelación.`,
-    rejectionHelp: `Esta propuesta está en modo consulta. Contacta a PMO si necesitas aclarar la decisión.`,
+    rejectionTitle: `Propuesta rechazada por PMO`,
+    rejectionMissing: `No se registró un motivo de rechazo.`,
+    rejectionHelp: `La propuesta quedó dada de baja y en modo consulta: se conserva su historial. Solo puede reactivarse mediante una solicitud de cambio a PMO.`,
     adjustmentsTitle: `PMO solicitó ajustes`,
     adjustmentsRequested: `Qué debes corregir`,
     adjustmentsMissing: `Consulta con PMO el detalle de los ajustes.`,
@@ -1974,26 +2008,26 @@ var Lo = {
     workflowHistoryResend: `Propuesta corregida y reenviada`,
     resendProposal: `Enviar nuevamente`,
     pmoChooseDecision: `Selecciona una decisión`,
-    pmoRejectReason: `Escribe el motivo de la cancelación para continuar.`,
+    pmoRejectReason: `Escribe el motivo del rechazo para continuar.`,
     pmoAdjustReason: `Indica qué debe corregir el creador para continuar.`,
-    pmoRejectLabel: `Motivo de la cancelación`,
+    pmoRejectLabel: `Motivo del rechazo`,
     pmoAdjustLabel: `Correcciones solicitadas al creador`,
     pmoConfirmApproval: `Confirmar aprobación`,
-    pmoConfirmReject: `Confirmar cancelación`,
+    pmoConfirmReject: `Confirmar rechazo`,
     pmoConfirmAdjustments: `Enviar solicitud de ajustes`,
     pmoCancelDecision: `Volver`,
     pmoReviewTitle: `Revisión PMO`,
-    pmoReject: `Cancelar`,
-    rejectedAdmin: `Cancelado`,
-    rejectedExplanation: `La propuesta fue cancelada por PMO.`,
-    rejectedDiagnosis: `Consulta el motivo de la cancelación en el historial.`,
-    rejectedNext: `Revisar la decisión con PMO.`,
-    workflowHistoryRejected: `Propuesta cancelada`,
+    pmoReject: `Rechazar`,
+    rejectedAdmin: `Rechazado`,
+    rejectedExplanation: `La propuesta fue rechazada por PMO y quedó dada de baja.`,
+    rejectedDiagnosis: `Consulta el motivo del rechazo en el historial.`,
+    rejectedNext: `Para reactivarla, gestiona una solicitud de cambio con PMO.`,
+    workflowHistoryRejected: `Propuesta rechazada · dada de baja`,
     historyCreated: `Propuesta creada`,
     historyRemoved: `Propuesta eliminada`,
-    pmoReasonRequired: `Escribe el motivo para cancelar o solicitar ajustes.`,
-    pmoRejectConfirm: `¿Cancelar esta propuesta? La decisión y su motivo quedarán registrados.`,
-    pmoChangesConfirm: `¿Solicitar ajustes y devolver la propuesta a Borrador?`,
+    pmoReasonRequired: `Escribe el motivo para rechazar o solicitar ajustes.`,
+    pmoRejectConfirm: `¿Rechazar esta propuesta? Quedará dada de baja y no continuará en el flujo. La decisión y su motivo quedarán registrados.`,
+    pmoChangesConfirm: `¿Solicitar ajustes? La propuesta pasará a Requiere revisión para que el creador la corrija y la reenvíe.`,
     pmoDecisionDone: `Decisión registrada.`,
     pmoApprovalPending: `Completa los pendientes y adjunta un respaldo para aprobar.`,
     pmoNotes: `Observaciones / motivo`,
@@ -2010,7 +2044,7 @@ var Lo = {
     draftReadyPmo: `Sin pendientes detectados; aún no enviada`,
     consultDraft: `Consultar borrador`,
     creatorSentStep: `Tu propuesta está pendiente de revisión por PMO. Consulta aquí la decisión y las observaciones.`,
-    pmoSentStep: `Revisa la propuesta y solicita correcciones o registra la aprobación con su respaldo.`,
+    pmoSentStep: `Revisa la propuesta y decide: aprobar con su respaldo, solicitar ajustes o rechazar.`,
     creatorApprovedStep: `Tu propuesta está aprobada. PMO debe gestionar la creación del PEP y el paso a Cartera Activa.`,
     pmoApprovedStep: `Crea el PEP para pasar la propuesta aprobada a Cartera Activa.`,
     decisionSentTitle: `Seguimiento de la revisión`,
@@ -2032,7 +2066,7 @@ var Lo = {
     decisionPriorObservations: `Última devolución registrada; se conserva como antecedente del envío actual.`,
     decisionNoEvidence: `Sin respaldos disponibles.`,
     decisionNextStep: `Próximo paso`,
-    decisionSentNext: `PMO debe revisar la propuesta y registrar la aprobación con su respaldo, o solicitar ajustes. Puedes consultar el seguimiento aquí.`,
+    decisionSentNext: `PMO debe revisar la propuesta y aprobarla con su respaldo, solicitar ajustes o rechazarla. Puedes consultar el seguimiento aquí.`,
     decisionApprovedNext: `Gestionar la creación del PEP y el paso a Cartera Activa. La aprobación por sí sola no implica que el presupuesto esté liberado en SAP.`,
     decisionNotRecorded: `Sin registro disponible`,
     decisionLegacyHint: `Sin historial registrado.`,
@@ -2060,11 +2094,13 @@ var Lo = {
     evidenceInvalid: `Selecciona archivos PDF, PNG, JPG o TXT de hasta 1 MB en total.`,
     evidenceReading: `Preparando respaldos…`,
     evidenceFailed: `No fue posible leer los archivos. Vuelve a seleccionarlos.`,
-    approvalAction: `Registrar aprobación`,
+    approvalAction: `Aprobar`,
     approvalConfirm: `¿Registrar la aprobación con estos respaldos?`,
     decisionNote: `Comentario de la decisión`,
     requestChanges: `Solicitar ajustes`,
-    changesHint: `Regla de demostración: solicitar ajustes devuelve la propuesta a Borrador. Este destino debe validarse con negocio.`,
+    changesHint: `Una vez enviada la solicitud, la propuesta pasa a Requiere revisión para que el creador la corrija y la reenvíe. Los cambios quedan registrados en el historial.`,
+    rejectHint: `La propuesta se da de baja y no continúa en el flujo. Se conserva con su motivo para consulta y solo puede reactivarse mediante una solicitud de cambio.`,
+    approveHint: `La propuesta queda aprobada. El siguiente paso es crear el PEP y pasarla a Cartera Activa.`,
     changesReason: `Escribe el motivo antes de solicitar ajustes.`,
     approvalMissing: `Adjunta al menos un respaldo para registrar la aprobación.`,
     pepAction: `Crear PEP y pasar a Cartera Activa`,
@@ -2073,7 +2109,7 @@ var Lo = {
     pepFailureDemo: `Simular fallo de creación de PEP`,
     workflowHistorySend: `Propuesta enviada`,
     workflowHistoryApproved: `Aprobación registrada`,
-    workflowHistoryChanges: `Ajustes solicitados · retorno a Borrador`,
+    workflowHistoryChanges: `Ajustes solicitados · Requiere revisión`,
     workflowHistoryActive: `PEP creado · paso a Cartera Activa`,
     taskTitle: `Tareas del entregable`,
     taskAdd: `Agregar tarea`,
@@ -2109,6 +2145,7 @@ var Lo = {
     flowBalanced: `Distribución completa`,
     financialAnalysis: `Análisis financiero`,
     financialAnalysisHint: `Vista de trabajo calculada desde las partidas. No reemplaza la presentación para comité.`,
+    financialPendingRulesSim: `VAN, TIR y payback se muestran con valores simulados para el prototipo. Tasas, impuestos y fórmulas definitivas están pendientes de validación con Finanzas.`,
     financialPendingRules: `Tasas, impuestos y fórmulas de VAN, TIR y payback pendientes de validación con Finanzas. No se presentan valores estimados como definitivos.`,
     financialFlow: `Flujo antes de impuestos`,
     financialCumulative: `Flujo acumulado antes de impuestos`,
@@ -2158,7 +2195,7 @@ var Lo = {
     phaseFilter: `Filtrar por fase`,
     allPhases: `Todas las fases`,
     resumeDraft: `Retomar borrador de trabajo`,
-    scopeHint: `Selecciona el alcance una sola vez. Las partidas de inversión, beneficios y OPEX usarán estos países y unidades. Si cambias el alcance, revisaremos los registros existentes.`,
+    scopeHint: `Selecciona el alcance una sola vez. Las partidas de inversión, beneficios y OPEX usarán estos países; la unidad de negocio de cada partida se elige según su país. Si cambias el alcance, revisaremos los registros existentes.`,
     domainHelp: `Dominio: ámbito del negocio o de tecnología al que contribuye el proyecto. Capacidad: lo que ese ámbito necesita poder hacer. Producto: solución existente que evolucionará o producto nuevo. Ejemplo ilustrativo: Operaciones → Gestión de inventario → Plataforma de stock. Confirma la clasificación con Estrategia; no es un catálogo oficial.`,
     categoryHelp: `Costo cero: sin inversión declarada. No CAPEX: la grabación lo describe como un caso sin creación de CAPEX en SAP; no equivale necesariamente a costo cero. Confirma la categoría con PMO antes de enviar.`,
     rolesHelp: `El líder conduce el proyecto. Estrategia acompaña la preparación y validación del caso de negocio; el focal PMO acompaña su seguimiento. Los catálogos y aprobadores deben configurarse por área.`,
@@ -2167,7 +2204,7 @@ var Lo = {
     requiredError: `Completa este campo antes de enviar.`,
     numberError: `Ingresa un número mayor o igual a cero.`,
     probabilityError: `La probabilidad debe estar entre 0 y 100%.`,
-    scopeEmpty: `Define primero los países y las unidades en Información general.`,
+    scopeEmpty: `Define primero los países y la división en Información general.`,
     benefitMode: `¿Cómo se evaluará el beneficio?`,
     financialBenefits: `Beneficios monetarios cuantificables`,
     nonFinancialBenefits: `Sin beneficio monetario cuantificable`,
@@ -2383,7 +2420,7 @@ var Lo = {
     proposalFinancialPeriod: `Años 0–5 · USD`,
     proposalInvestmentHint: `Suma de la inversión de la propuesta.`,
     proposalBenefitsHint: `Beneficios previstos durante los años 0–5.`,
-    proposalOpexHint: `Gastos operacionales previstos durante los años 0–5.`,
+    proposalOpexHint: `Gastos operacionales previstos: años 0–5`,
     submittedAdmin: `Enviada a revisión`,
     brazil: `Brasil`,
     colombia: `Colombia`,
@@ -2430,7 +2467,9 @@ var Lo = {
     draftProposal: `Borrador`,
     sentStatus: `Enviada`,
     openProposal: `Abrir propuesta`,
-    financialNote: `Los totales son nominales en USD. No incluyen VAN ni payback: requieren criterios financieros acordados.`,
+    financialNote: `Los totales son nominales en USD. VAN, TIR y payback se muestran en la Visión financiera y se calcularán con los criterios acordados con Finanzas.`,
+    financialKpiPending: `Se calculará con las tasas e impuestos validados por Finanzas.`,
+    financialPaybackUnit: `años`,
     noValue: `Sin información`,
     confirmRemove: `¿Eliminar este registro? Se perderán sus datos.`,
     metricInUse: `Esta métrica está vinculada a un entregable. Cambia el vínculo antes de eliminarla.`,
@@ -2483,6 +2522,7 @@ var Lo = {
     lifecycleSub: `Explora los proyectos de cada etapa.`,
     viewStage: `Ver proyectos`,
     draft: `Borrador`,
+    reviewAdmin: `Requiere revisión`,
     approvedAdmin: `Aprobado`,
     activeAdmin: `Activo`,
     development: `Desarrollo`,
@@ -2575,6 +2615,9 @@ var Lo = {
     checklistGeneral: `Información general y responsables`,
     checklistFinance: `Inversión, beneficios y gastos post`,
     checklistDelivery: `Métricas, entregables y riesgos`,
+    reviewExplanation: `PMO solicitó ajustes. La propuesta funciona como un borrador: el creador debe corregirla y reenviarla.`,
+    reviewDiagnosis: `Revisa los ajustes solicitados por PMO en el detalle de la propuesta o en su historial.`,
+    reviewNext: `Corregir los puntos indicados por PMO y enviar nuevamente la propuesta.`,
     draftExplanation: `La propuesta está en preparación. Las fechas y el caso de negocio deben validarse antes del envío.`,
     approvedExplanation: `La propuesta está aprobada y pendiente de inicio. Aprobación e inicio son hitos diferentes.`,
     p7: `Inteligencia de demanda regional`,
@@ -2787,6 +2830,7 @@ var jl_v2 = {
   owner: `planningOwner`,
   responsible: `planningResponsible`,
   countries: `planningCountry`,
+  investmentCountries: `filterInvestmentCountry`,
   units: `planningUnit`,
   start: `planningStart`,
   end: `planningEnd`,
@@ -2811,7 +2855,7 @@ function Ml_v2({ proposals: e, projects: t = [], stage: n = `planning`, value: r
   ;(0, k.useEffect)(() => l(r), [r])
   let u = Ns_v2.filter((e) => e !== `name`).filter((e) =>
       n === `planning`
-        ? [`name`, `category`, `manager`, `owner`, `responsible`, `countries`, `units`].includes(e)
+        ? [`name`, `category`, `manager`, `owner`, `responsible`, `countries`, `investmentCountries`, `units`].includes(e)
         : n === `execution`
           ? [`name`, `owner`, `countries`, `phase`, `reportStatus`, `sapStatus`].includes(e)
           : [`name`, `owner`, `countries`, `units`, `phase`, `health`].includes(e),
@@ -2887,7 +2931,7 @@ function Ml_v2({ proposals: e, projects: t = [], stage: n = `planning`, value: r
               className: `grid gap-x-4 gap-y-3 sm:grid-cols-2 xl:grid-cols-4`,
               children: [
                 [
-                  { title: `filterIdentification`, keys: [`category`, `countries`, `units`, `phase`] },
+                  { title: `filterIdentification`, keys: [`category`, `countries`, `investmentCountries`, `units`, `phase`] },
                   { title: `filterPeople`, keys: [`manager`, `owner`, `responsible`] },
                   {
                     title: `filterTracking`,
@@ -3082,7 +3126,7 @@ function Pl_v2({ title: e, description: t, count: n, actions: r }) {
   })
 }
 var ta = {
-  planning: [`draft`, `submittedAdmin`, `approvedAdmin`, `rejectedAdmin`, `deletedAdmin`],
+  planning: [`draft`, `reviewAdmin`, `submittedAdmin`, `approvedAdmin`, `rejectedAdmin`, `deletedAdmin`],
   execution: [`notStarted`, `development`, `rollout`, `suspended`, `cancelled`],
   implemented: [`closing`, `finished`],
 }
@@ -3092,6 +3136,7 @@ function na(e) {
 var Wo = {
   rejectedAdmin: `danger`,
   draft: `neutral`,
+  reviewAdmin: `warning`,
   submittedAdmin: `purple`,
   approvedAdmin: `success`,
   deletedAdmin: `danger`,
@@ -3273,7 +3318,9 @@ function Ws(e) {
                       ? `activeAdmin`
                       : t === `sent`
                         ? `submittedAdmin`
-                        : `draft`,
+                        : Ms_v2(e)
+                          ? `reviewAdmin`
+                          : `draft`,
           }
         : {
             id: e.id,
@@ -3297,7 +3344,9 @@ function Ws(e) {
                       ? `activeAdmin`
                       : t === `sent`
                         ? `submittedAdmin`
-                        : `draft`,
+                        : Ms_v2(e)
+                          ? `reviewAdmin`
+                          : `draft`,
             status: `onTrack`,
             original: r.investment,
             approved: r.investment,
@@ -5145,7 +5194,7 @@ function xm({ proposal: e, row: t, number: n, issues: r, showErrors: i, locked: 
 function Sm({ proposal: e, row: t, index: n, number: r, issues: i, showErrors: a, locked: o, change: s }) {
   function c(c) {
     let l = Ds[n].fields.find((e) => e.key === c),
-      u = [`country`, `unit`].includes(c) ? { ...l, options: ns(e.general[c === `country` ? `countries` : `units`]) } : l
+      u = c === `country` ? { ...l, options: ns(e.general.countries) } : c === `unit` ? { ...l, options: udnOf(t.country) } : l
     return (0, B.jsx)(Nl, {
       field: u,
       row: t,
@@ -5166,7 +5215,7 @@ function Sm({ proposal: e, row: t, index: n, number: r, issues: i, showErrors: a
           (0, B.jsx)(`h4`, { className: `text-xs font-bold text-primary`, children: W(`financialIdentification`) }),
           (0, B.jsx)(`div`, {
             className: `grid items-start gap-3 sm:grid-cols-2 xl:grid-cols-3`,
-            children: (n === 3 ? [`classification`, `country`, `unit`] : [`responsible`, `area`, `country`, `type`, `concept`]).map((e) =>
+            children: (n === 3 ? [`classification`, `country`, `unit`] : [`responsible`, `area`, `country`, `unit`, `type`, `concept`]).map((e) =>
               (0, B.jsx)(`div`, { children: c(e) }, e),
             ),
           }),
@@ -5216,7 +5265,7 @@ function Sm({ proposal: e, row: t, index: n, number: r, issues: i, showErrors: a
     ],
   })
 }
-function Cm({ row: e, index: t, number: n, children: r }) {
+function Cm({ row: e, index: t, number: n, children: r, pending: pd = !0 }) {
   let i = [``, e.domain, e.concept, e.kpi || e.classification, e.concept, e.name, e.name, e.name],
     a = [
       `newDomainRecord`,
@@ -5228,8 +5277,8 @@ function Cm({ row: e, index: t, number: n, children: r }) {
       `deliveryNewRecord`,
       `newRiskRecord`,
     ],
-    // Cada registro de la sección (dominios, inversión, beneficios, OPEX, métricas, entregables, riesgos) parte desplegado.
-    [o, s] = (0, k.useState)(!0),
+    // Los registros con pendientes parten desplegados; los completos parten colapsados en modo resumen (revisión rápida).
+    [o, s] = (0, k.useState)(pd),
     c = `proposal-${t}-${n}-row`,
     l =
       t === 1
@@ -5240,7 +5289,11 @@ function Cm({ row: e, index: t, number: n, children: r }) {
             ? [e.start && e.end ? `${e.start} → ${e.end}` : ``]
             : t === 7
               ? [e.category, e.impact]
-              : [e.country, e.unit],
+              : t === 3
+                ? [e.classification, e.country, e.unit]
+                : [2, 4].includes(t)
+                  ? [e.type, e.country, e.unit]
+                  : [e.country, e.unit],
     u =
       t === 2
         ? Number(e.amount) || 0
@@ -5256,7 +5309,48 @@ function Cm({ row: e, index: t, number: n, children: r }) {
     children: [
       (0, B.jsx)(PSummary, {
         className: `cursor-pointer rounded-xl p-4 text-sm focus-visible:outline-2 focus-visible:outline-primary`,
-        children: (0, B.jsxs)(`span`, {
+        children:
+          // Inversión: colapsada muestra una línea jerarquizada (concepto · país · UdN · monto);
+          // desplegada solo deja el nombre, porque el detalle está en los campos del formulario.
+          t === 2
+            ? o
+              ? (0, B.jsxs)(`strong`, { className: `break-words text-primary`, children: [n + 1, `. `, i[t] || W(a[t])] })
+              : (0, B.jsxs)(`span`, {
+                  className: `grid w-full items-center gap-x-6 gap-y-2 sm:grid-cols-[minmax(0,1.6fr)_minmax(0,0.8fr)_minmax(0,1fr)_auto]`,
+                  children: [
+                    (0, B.jsxs)(`span`, {
+                      className: `min-w-0`,
+                      children: [
+                        (0, B.jsx)(`span`, { className: `block text-[10.5px] font-semibold tracking-[0.05em] text-muted-foreground uppercase`, children: `Concepto` }),
+                        (0, B.jsxs)(`span`, { className: `block truncate text-sm font-bold text-primary`, children: [n + 1, `. `, i[t] || W(a[t])] }),
+                      ],
+                    }),
+                    [
+                      [`País`, e.country],
+                      [`Unidad de negocio`, e.unit],
+                    ].map(([e, t]) =>
+                      (0, B.jsxs)(
+                        `span`,
+                        {
+                          className: `min-w-0`,
+                          children: [
+                            (0, B.jsx)(`span`, { className: `block text-[10.5px] font-semibold tracking-[0.05em] text-muted-foreground uppercase`, children: e }),
+                            (0, B.jsx)(`span`, { className: `block truncate text-xs font-medium text-foreground`, children: t || `—` }),
+                          ],
+                        },
+                        e,
+                      ),
+                    ),
+                    (0, B.jsxs)(`span`, {
+                      className: `sm:text-right`,
+                      children: [
+                        (0, B.jsx)(`span`, { className: `block text-[10.5px] font-semibold tracking-[0.05em] text-muted-foreground uppercase`, children: `Monto USD` }),
+                        (0, B.jsx)(`span`, { className: `block text-base font-bold tabular-nums text-cs-azul-oscuro`, children: q(u) }),
+                      ],
+                    }),
+                  ],
+                })
+            : (0, B.jsxs)(`span`, {
           className: `ml-2 inline-flex max-w-[90%] flex-wrap items-center gap-x-4 gap-y-1 align-middle`,
           children: [
             (0, B.jsxs)(`strong`, { className: `break-words text-primary`, children: [n + 1, `. `, i[t] || W(a[t])] }),
@@ -5977,7 +6071,13 @@ function Ll({ proposal: e, index: t, update: n, showErrors: r, onGeneral: i, bar
     n({ ...e, rows: { ...e.rows, [a.key]: o.map((e, n) => (n === t ? r : e)) } })
   }
   function h(t, r, i) {
-    if (a.repeat) m(t, { ...o[t], [r]: i })
+    if (a.repeat)
+      m(
+        t,
+        r === `country` && cs.includes(a.key) && !udnOf(i).includes(o[t].unit)
+          ? { ...o[t], country: i, unit: udnOf(i)[0] ?? `` }
+          : { ...o[t], [r]: i },
+      )
     else {
       ;[`start`, `end`, `countries`, `units`].includes(r) && u(W(`dependencyChanged`))
       let t = Cs_v2(e.general, r, i)
@@ -5985,7 +6085,8 @@ function Ll({ proposal: e, index: t, update: n, showErrors: r, onGeneral: i, bar
     }
   }
   function g() {
-    let r = { id: crypto.randomUUID(), country: ns(e.general.countries)[0] ?? ``, unit: ns(e.general.units)[0] ?? `` }
+    let c0 = ns(e.general.countries)[0] ?? ``,
+      r = { id: crypto.randomUUID(), country: c0, unit: cs.includes(a.key) ? (udnOf(c0)[0] ?? ``) : (ns(e.general.units)[0] ?? ``) }
     ;(t === 6 && ((r.start = e.general.start), (r.end = e.general.end)), n({ ...e, rows: { ...e.rows, [a.key]: [...o, r] } }))
   }
   function _(r) {
@@ -6069,6 +6170,7 @@ function Ll({ proposal: e, index: t, update: n, showErrors: r, onGeneral: i, bar
                             row: i,
                             index: t,
                             number: o,
+                            pending: c.some((e) => e.row === o),
                             children: [
                               a.repeat &&
                                 (0, B.jsxs)(`div`, {
@@ -6143,9 +6245,11 @@ function Ll({ proposal: e, index: t, update: n, showErrors: r, onGeneral: i, bar
                                                     : void 0,
                                                 u = l
                                                   ? { ...n, options: l }
-                                                  : cs.includes(a.key) && [`country`, `unit`].includes(n.key)
-                                                    ? { ...n, options: ns(e.general[n.key === `country` ? `countries` : `units`]) }
-                                                    : n,
+                                                  : cs.includes(a.key) && n.key === `country`
+                                                    ? { ...n, options: ns(e.general.countries) }
+                                                    : cs.includes(a.key) && n.key === `unit`
+                                                      ? { ...n, options: udnOf(i.country) }
+                                                      : n,
                                                 d = c.find((e) => e.row === o && e.field === n.key)?.message,
                                                 f =
                                                   t === 1
@@ -6213,20 +6317,94 @@ function Ll({ proposal: e, index: t, update: n, showErrors: r, onGeneral: i, bar
     ],
   })
 }
+// VAN, TIR y Payback simulados SOLO para el prototipo: pseudoaleatorios pero estables por propuesta (semilla = id + inversión)
+// y coherentes entre sí (TIR alta → VAN positivo y payback corto). Reemplazar por el cálculo validado por Finanzas.
+function evalSim(e) {
+  let t = As(e).investment
+  if (!t) return null
+  let n = 2166136261
+  for (let r of `${e.id}|${t}`) n = Math.imul(n ^ r.charCodeAt(0), 16777619)
+  let r = ((n >>> 0) % 1e4) / 1e4,
+    i = Math.round((6 + r * 36) * 10) / 10,
+    a = Math.round(((t * (i - 10)) / 18) / 1e3) * 1e3,
+    o = Math.round((5.4 - r * 4.1) * 10) / 10
+  return { van: a, tir: i, payback: o }
+}
+var evalFmt = {
+  van: (e) => (e ? `${e.van < 0 ? `-` : ``}US$${new Intl.NumberFormat(`es-CL`, { maximumFractionDigits: 2 }).format(Math.abs(e.van) / 1e6)}M` : `—`),
+  tir: (e) => (e ? `${new Intl.NumberFormat(`es-CL`, { maximumFractionDigits: 1 }).format(e.tir)} %` : `—`),
+  payback: (e) => (e ? `${new Intl.NumberFormat(`es-CL`, { maximumFractionDigits: 1 }).format(e.payback)} años` : `—`),
+}
 function Nm({ proposal: e }) {
-  let t = As(e)
-  return (0, B.jsx)(Nl_v2, {
-    title: W(`financialView`),
-    indicators: [
-      { label: W(`proposalInvestmentLabel`), labelDetail: `USD`, value: nu(t.investment), icon: Xc, hint: W(`proposalInvestmentHint`) },
-      {
-        label: W(`proposalBenefitsLabel`),
-        labelDetail: W(`proposalFinancialPeriod`),
-        value: nu(t.benefits),
-        icon: ko,
-        hint: W(`proposalBenefitsHint`),
-      },
-      { label: `OPEX`, labelDetail: W(`proposalFinancialPeriod`), value: nu(t.post), icon: uo, hint: W(`proposalOpexHint`) },
+  let t = As(e),
+    ev = evalSim(e),
+    kpi = (e, t, n, r, i) =>
+      (0, B.jsx)(KpiCard, {
+        label: e,
+        value: t,
+        icon: (0, B.jsx)(n, { size: 16, className: `text-primary` }),
+        iconBg: `#EEF1FB`,
+        delta: (0, B.jsx)(`span`, { className: `text-cs-gris-oscuro`, children: r }),
+      }, i)
+  return (0, B.jsxs)(`section`, {
+    'aria-label': W(`financialView`),
+    className: `space-y-3`,
+    children: [
+      (0, B.jsx)(`h2`, { className: `text-lg leading-snug font-bold text-primary`, children: W(`financialView`) }),
+      (0, B.jsxs)(`div`, {
+        className: `grid gap-4 sm:grid-cols-3 xl:grid-cols-[1fr_1fr_1fr_1.9fr]`,
+        children: [
+          kpi(`${W(`proposalInvestmentLabel`)} · USD`, nu(t.investment), Xc, W(`proposalInvestmentHint`), `inv`),
+          kpi(`${W(`proposalBenefitsLabel`)} · ${W(`proposalFinancialPeriod`)}`, nu(t.benefits), ko, W(`proposalBenefitsHint`), `ben`),
+          kpi(`OPEX · ${W(`proposalFinancialPeriod`)}`, nu(t.post), uo, W(`proposalOpexHint`), `opex`),
+          // Evaluación financiera: VAN, TIR y Payback agrupados en una sola card, con el mismo protagonismo que los montos.
+          // Se calculan cuando Finanzas valide tasas, impuestos y fórmulas.
+          (0, B.jsxs)(`div`, {
+            className: `rounded-xl border border-border-table bg-white p-[16px_18px_18px] transition-all hover:-translate-y-px hover:shadow-[0_8px_24px_rgba(6,20,148,0.08)] sm:col-span-3 xl:col-span-1`,
+            children: [
+              (0, B.jsxs)(`div`, {
+                className: `mb-1.5 flex items-start justify-between`,
+                children: [
+                  (0, B.jsx)(`div`, {
+                    className: `text-[10px] leading-snug font-bold tracking-[0.08em] text-muted-foreground uppercase`,
+                    children: `Evaluación financiera`,
+                  }),
+                  (0, B.jsx)(`div`, {
+                    className: `flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#FFF4E0]`,
+                    children: (0, B.jsx)(ko, { size: 16, className: `text-[#B54708]` }),
+                  }),
+                ],
+              }),
+              (0, B.jsx)(`dl`, {
+                className: `my-1 grid grid-cols-3 divide-x divide-border`,
+                children: [
+                  [`VAN`, `USD`, `van`],
+                  [`TIR`, `%`, `tir`],
+                  [`Payback`, W(`financialPaybackUnit`), `payback`],
+                ].map(([e, t, k], n) =>
+                  (0, B.jsxs)(
+                    `div`,
+                    {
+                      className: z(`min-w-0`, n === 0 ? `pr-3` : n === 2 ? `pl-3` : `px-3`),
+                      children: [
+                        (0, B.jsxs)(`dt`, {
+                          className: `text-xs font-bold text-primary`,
+                          children: [e, (0, B.jsxs)(`span`, { className: `font-medium text-muted-foreground`, children: [` · `, t] })],
+                        }),
+                        (0, B.jsx)(`dd`, {
+                          className: z(`mt-0.5 truncate text-[19px] font-extrabold tracking-tight`, k === `van` && ev?.van < 0 ? `text-destructive` : `text-foreground`),
+                          children: evalFmt[k](ev),
+                        }),
+                      ],
+                    },
+                    e,
+                  ),
+                ),
+              }),
+            ],
+          }),
+        ],
+      }),
     ],
   })
 }
@@ -6263,7 +6441,11 @@ function Pm({ proposal: e }) {
     onOpenChange: (e) => {
       e || (l(!1), s(``))
     },
-    trigger: (0, B.jsxs)(V, { variant: `outline`, children: [(0, B.jsx)(yo, { size: 16 }), `Compartir`] }),
+    trigger: (0, B.jsxs)(V, {
+      variant: `outline`,
+      title: `Disponible en la iteración 2`,
+      children: [(0, B.jsx)(yo, { size: 16 }), `Compartir`, (0, B.jsx)(Io, { tone: `neutral`, children: `Iteración 2` })],
+    }),
     title: c ? `Propuesta · Solo lectura` : `Compartir propuesta`,
     subtitle: e.general.name || `Propuesta sin título`,
     children: [
@@ -6292,7 +6474,7 @@ function Pm({ proposal: e }) {
                   (0, B.jsx)(Ha, { className: `shrink-0 text-primary`, size: 20 }),
                   (0, B.jsx)(`p`, {
                     className: `text-sm`,
-                    children: `Las personas seleccionadas podrán consultar únicamente esta propuesta, sin editarla ni acceder al resto del portafolio.`,
+                    children: `Las personas seleccionadas podrán consultar únicamente esta propuesta, sin editarla ni acceder al resto del portafolio. Solo el owner de la propuesta o PMO pueden compartirla. Funcionalidad prevista para la iteración 2.`,
                   }),
                 ],
               }),
@@ -6381,7 +6563,7 @@ function Pm({ proposal: e }) {
     ],
   })
 }
-var Vl = { draft: `Borrador`, sent: `Enviado`, approved: `Aprobado`, active: `Cartera Activa`, deleted: `Eliminado`, rejected: `Cancelado` }
+var Vl = { draft: `Borrador`, review: `Requiere revisión`, sent: `Enviado`, approved: `Aprobado`, active: `Cartera Activa`, deleted: `Eliminado`, rejected: `Rechazado` }
 function Im({ values: e }) {
   return (0, B.jsx)(`dl`, {
     className: `pdf-fields`,
@@ -6536,7 +6718,7 @@ function Rm({ proposal: e }) {
                     children: [
                       (0, B.jsx)(`strong`, { children: `PMO` }),
                       (0, B.jsx)(`span`, { children: `Propuesta completa` }),
-                      (0, B.jsx)(`b`, { children: Vl[Vs(e)] }),
+                      (0, B.jsx)(`b`, { children: Vl[Ms_v2(e) ? `review` : Vs(e)] }),
                     ],
                   }),
                   (0, B.jsx)(`h1`, { children: e.general.name || `Propuesta sin título` }),
@@ -6598,9 +6780,33 @@ function Rm({ proposal: e }) {
     ],
   })
 }
+// Texto largo truncado a 3 líneas con «Ver más / Ver menos» (mensajes de PMO e historial).
+function ClampText({ text: e, className: t, lines: n = 3 }) {
+  let [r, i] = (0, k.useState)(!1),
+    a = String(e ?? ``).split(`\n`).length > n || String(e ?? ``).length > n * 110
+  return (0, B.jsxs)(`div`, {
+    className: t,
+    children: [
+      (0, B.jsx)(`p`, {
+        className: z(`whitespace-pre-wrap break-words leading-relaxed`, !r && a && (n === 2 ? `line-clamp-2` : `line-clamp-3`)),
+        children: e,
+      }),
+      a &&
+        (0, B.jsx)(`button`, {
+          type: `button`,
+          onClick: (e) => (e.stopPropagation(), i((e) => !e)),
+          'aria-expanded': r,
+          className: `mt-1 text-xs font-semibold text-primary hover:underline`,
+          children: r ? `Ver menos` : `Ver más`,
+        }),
+    ],
+  })
+}
+// Mensaje de PMO (ajustes o rechazo): colapsable para no ocupar la ficha completa.
 function zm({ proposal: e }) {
   let t = Vs(e) === `rejected`,
-    n = t ? [...(e.history ?? [])].reverse().find((e) => e.action === `workflowHistoryRejected`) : Ms_v2(e)
+    n = t ? [...(e.history ?? [])].reverse().find((e) => e.action === `workflowHistoryRejected`) : Ms_v2(e),
+    [r, i] = (0, k.useState)(!0)
   return !n && !t
     ? null
     : (0, B.jsxs)(`section`, {
@@ -6609,27 +6815,34 @@ function zm({ proposal: e }) {
           `rounded-xl border border-l-4 p-5 ` +
           (t ? `border-destructive/30 border-l-destructive bg-destructive/5` : `border-warning/30 border-l-warning bg-warning-surface`),
         children: [
-          (0, B.jsxs)(`div`, {
-            className: `flex items-center gap-2`,
+          (0, B.jsxs)(`button`, {
+            type: `button`,
+            onClick: () => i((e) => !e),
+            'aria-expanded': r,
+            className: `flex w-full items-center gap-2 text-left`,
             children: [
               (0, B.jsx)(oo, { size: 20 }),
-              (0, B.jsx)(`h2`, { className: `text-base font-bold`, children: W(t ? `rejectionTitle` : `adjustmentsTitle`) }),
+              (0, B.jsx)(`h2`, { className: `flex-1 text-base font-bold`, children: W(t ? `rejectionTitle` : `adjustmentsTitle`) }),
+              (0, B.jsx)(`span`, { className: `text-xs font-semibold text-primary`, children: r ? `Ocultar` : `Mostrar` }),
+              (0, B.jsx)(Icon, { name: r ? `chevron_up` : `chevron_down`, size: 16, color: `var(--color-primary)` }),
             ],
           }),
-          (0, B.jsx)(`h3`, { className: `mt-3 text-xs font-semibold`, children: W(t ? `pmoRejectLabel` : `adjustmentsRequested`) }),
-          (0, B.jsx)(`p`, {
-            className: `mt-1 whitespace-pre-wrap text-sm leading-relaxed`,
-            children: n?.note || W(t ? `rejectionMissing` : `adjustmentsMissing`),
-          }),
-          (0, B.jsxs)(`p`, {
-            className: `mt-3 text-xs text-muted-foreground`,
-            children: [
-              n?.actor || `PMO`,
-              ` · `,
-              n?.date ? new Date(n.date).toLocaleString(`es-CL`, { timeZone: `America/Santiago` }) : W(`historyNoDate`),
-            ],
-          }),
-          (0, B.jsx)(`p`, { className: `mt-3 text-xs font-medium`, children: W(t ? `rejectionHelp` : `adjustmentsHelp`) }),
+          r &&
+            (0, B.jsxs)(B.Fragment, {
+              children: [
+                (0, B.jsx)(`h3`, { className: `mt-3 text-xs font-semibold`, children: W(t ? `pmoRejectLabel` : `adjustmentsRequested`) }),
+                (0, B.jsx)(ClampText, { className: `mt-1 text-sm`, text: n?.note || W(t ? `rejectionMissing` : `adjustmentsMissing`) }),
+                (0, B.jsxs)(`p`, {
+                  className: `mt-3 text-xs text-muted-foreground`,
+                  children: [
+                    n?.actor || `PMO`,
+                    ` · `,
+                    n?.date ? new Date(n.date).toLocaleString(`es-CL`, { timeZone: `America/Santiago` }) : W(`historyNoDate`),
+                  ],
+                }),
+                (0, B.jsx)(`p`, { className: `mt-3 text-xs font-medium`, children: W(t ? `rejectionHelp` : `adjustmentsHelp`) }),
+              ],
+            }),
         ],
       })
 }
@@ -6791,6 +7004,11 @@ function Vm({ proposal: e, onReview: t }) {
                 (0, B.jsxs)(`div`, {
                   className: `space-y-3 border-t border-border pt-4`,
                   children: [
+                    // Franja informativa: explica qué pasa con la propuesta al confirmar la acción elegida.
+                    (0, B.jsx)(Alert, {
+                      variant: u === `rejected` ? `warning` : `info`,
+                      children: W(u === `rejected` ? `rejectHint` : u === `draft` ? `changesHint` : `approveHint`),
+                    }),
                     (0, B.jsxs)(`label`, {
                       className: `block text-xs font-semibold`,
                       htmlFor: `pmo-decision-note`,
@@ -6906,11 +7124,7 @@ function Hm({ proposal: e }) {
                             children: W(`historyLatest`),
                           }),
                         (0, B.jsx)(`h3`, { className: `text-sm font-bold text-foreground`, children: W(e.action) || e.action }),
-                        e.note &&
-                          (0, B.jsx)(`p`, {
-                            className: `mt-1 whitespace-pre-wrap break-words text-sm text-muted-foreground`,
-                            children: e.note,
-                          }),
+                        e.note && (0, B.jsx)(ClampText, { text: e.note, className: `mt-1 text-sm text-muted-foreground` }),
                         (0, B.jsx)(`p`, { className: `mt-2 text-xs text-muted-foreground`, children: i }),
                         (0, B.jsx)(`time`, {
                           dateTime: r ? e.date : void 0,
@@ -6976,7 +7190,23 @@ function Um({ dirty: e, onSave: t, onDiscard: n }) {
     }),
   })
 }
-function Sl({ proposal: e }) {
+// Análisis financiero con selector de país (fase 2, incluida en el diseño): recalcula los flujos con las partidas de ese país.
+function Sl({ proposal: p0 }) {
+  let [pc, spc] = (0, k.useState)(``),
+    pcs = [...new Set([...p0.rows.investment, ...p0.rows.benefits, ...p0.rows.post].map((e) => e.country).filter(Boolean))].sort(),
+    e = pc
+      ? {
+          ...p0,
+          rows: {
+            ...p0.rows,
+            investment: p0.rows.investment.filter((e) => e.country === pc),
+            benefits: p0.rows.benefits.filter((e) => e.country === pc),
+            post: p0.rows.post.filter((e) => e.country === pc),
+          },
+        }
+      : p0
+  // Propuesta vigente (consolidada o filtrada por país) para los indicadores simulados.
+  let e_full = e
   let t = [0, 1, 2, 3, 4, 5],
     n = t.map((t) => (t === 0 ? ks(e.rows.investment, [`amount`]) : 0)),
     r = t.map((t) =>
@@ -7003,8 +7233,37 @@ function Sl({ proposal: e }) {
   return (0, B.jsxs)(H, {
     className: `p-5 md:p-7`,
     children: [
-      (0, B.jsx)(`h2`, { className: `text-lg font-bold text-primary`, children: W(`financialAnalysis`) }),
-      (0, B.jsx)(`p`, { className: `mt-2 text-sm text-muted-foreground`, children: W(`financialAnalysisHint`) }),
+      (0, B.jsxs)(`div`, {
+        className: `flex flex-wrap items-start justify-between gap-4`,
+        children: [
+          (0, B.jsxs)(`div`, {
+            children: [
+              (0, B.jsx)(`h2`, { className: `text-lg font-bold text-primary`, children: W(`financialAnalysis`) }),
+              (0, B.jsx)(`p`, { className: `mt-2 text-sm text-muted-foreground`, children: W(`financialAnalysisHint`) }),
+            ],
+          }),
+          (0, B.jsxs)(`div`, {
+            className: `min-w-52`,
+            children: [
+              (0, B.jsxs)(`label`, {
+                htmlFor: `financial-country`,
+                className: `mb-1 flex items-center gap-2 text-xs font-semibold`,
+                children: [`País`, (0, B.jsx)(Io, { tone: `info`, children: `Fase 2` })],
+              }),
+              (0, B.jsxs)(PSelect, {
+                id: `financial-country`,
+                value: pc,
+                onChange: (e) => spc(e.target.value),
+                className: `w-full rounded-lg border border-border bg-white p-2.5 text-sm`,
+                children: [
+                  (0, B.jsx)(`option`, { value: ``, children: `Todos los países (consolidado)` }),
+                  ...pcs.map((e) => (0, B.jsx)(`option`, { value: e, children: e }, e)),
+                ],
+              }),
+            ],
+          }),
+        ],
+      }),
       (0, B.jsx)(Em, { proposal: e }),
       (0, B.jsx)(`div`, {
         className: `overflow-auto`,
@@ -7041,16 +7300,19 @@ function Sl({ proposal: e }) {
       (0, B.jsxs)(Alert, {
         variant: `warning`,
         children: [
-          (0, B.jsx)(`p`, { className: `text-xs`, children: W(`financialPendingRules`) }),
+          (0, B.jsx)(`p`, { className: `text-xs`, children: W(`financialPendingRulesSim`) }),
           (0, B.jsx)(`dl`, {
             className: `mt-3 grid gap-3 sm:grid-cols-3`,
-            children: [`VAN`, `TIR`, `Payback`, W(`financialRates`), W(`financialLifetime`)].map((e) =>
+            children: [`VAN`, `TIR`, `Payback`, W(`financialRates`), W(`financialLifetime`)].map((e, n) =>
               (0, B.jsxs)(
                 `div`,
                 {
                   children: [
                     (0, B.jsx)(`dt`, { className: `text-xs font-semibold`, children: e }),
-                    (0, B.jsx)(`dd`, { className: `text-xs`, children: W(`financialUnconfirmed`) }),
+                    (0, B.jsx)(`dd`, {
+                      className: z(`text-xs`, n < 3 && `font-bold`),
+                      children: n < 3 ? `${evalFmt[[`van`, `tir`, `payback`][n]](evalSim(e_full))} · simulado` : W(`financialUnconfirmed`),
+                    }),
                   ],
                 },
                 e,
@@ -7266,10 +7528,6 @@ function Rl_statusIcon({ status: e, onDark: t = !1 }) {
           color: t ? `#fff` : e.kind === `done` ? `var(--color-success)` : `var(--color-warning)`,
         }),
       })
-}
-function Rl_goto(e) {
-  let t = document.getElementById(`review-section-${e}`)
-  ;(t?.scrollIntoView({ block: `start`, behavior: `smooth` }), t?.focus({ preventScroll: !0 }))
 }
 // ---------- Revisar propuesta: jerarquía «indicadores visuales + tablas consolidadas» ----------
 // Cada sección abre con su cifra principal y un gráfico mínimo (decidir) y, debajo, una tabla
@@ -7797,60 +8055,11 @@ function Rl_Body({ e, r }) {
     </>
   )
 }
-// Campos de Información general de los que dependen otras secciones.
-var Rl_deps = {
-  start: [`Inversión (distribución mensual)`, `Beneficios y OPEX (flujos por año)`, `Entregables y tareas (fechas)`],
-  end: [`Inversión (distribución mensual)`, `Beneficios y OPEX (flujos por año)`, `Entregables y tareas (fechas)`],
-  countries: [`Inversión, Beneficios y OPEX (país de cada registro)`],
-  units: [`Inversión, Beneficios y OPEX (unidad de negocio de cada registro)`],
-}
-function Rl({ proposal: e, onSection: t, onSend: n, onSave: sv, onEditing: oe }) {
+// Revisar propuesta es solo informativa: resume lo completado y lo pendiente; las acciones llevan a la pestaña del formulario.
+function Rl({ proposal: e, onSection: t, onSend: n }) {
   let r = js(e),
     i = e.status !== `draft`,
-    c = Rl_coherence(e),
-    // Edición en línea: índice de la sección en edición y copia de trabajo de la propuesta.
-    [ed, sed] = (0, k.useState)(null),
-    [dr, sdr] = (0, k.useState)(null),
-    dirty = ed !== null && JSON.stringify(dr) !== JSON.stringify(e)
-  ;(0, k.useEffect)(() => oe?.(ed !== null), [ed])
-  ;(0, k.useEffect)(() => () => oe?.(!1), [])
-  function edStart(t) {
-    ;(sed(t), sdr(JSON.parse(JSON.stringify(e))), setTimeout(() => Rl_goto(t), 30))
-  }
-  function edClose() {
-    ;(sed(null), sdr(null))
-  }
-  function edCancel() {
-    dirty
-      ? pmoAsk(`Modificaste información de «${Ml(Ds[ed].title)}». Si cancelas, se descartarán los cambios que no guardaste.`, edClose, {
-          title: `Descartar cambios`,
-          confirmLabel: `Descartar cambios`,
-          destructive: !0,
-        })
-      : edClose()
-  }
-  function edSave() {
-    let t = r.map((e) => e.message),
-      n = js(dr).filter((e) => e.section !== ed && !t.includes(e.message)),
-      a = ed === 0 ? Object.keys(Rl_deps).filter((t) => (e.general[t] ?? ``) !== (dr.general[t] ?? ``)) : [],
-      o = [...new Set(a.flatMap((e) => Rl_deps[e]))],
-      l = () => {
-        ;(sv(dr), edClose(), pmoToast(`Cambios guardados en «${Ml(Ds[ed].title)}».`))
-      }
-    if (!n.length && !a.length) return l()
-    pmoAsk(
-      [
-        a.length && `Cambiaste: ${a.map((e) => Ml(Ds[0].fields.find((t) => t.key === e).label)).join(`, `)}.`,
-        `Al guardar, deberás revisar y modificar:`,
-        ...o.map((e) => `• ${e}`),
-        ...n.map((e) => `• ${Ml(e.message)}`),
-      ]
-        .filter(Boolean)
-        .join(`\n`),
-      l,
-      { title: `Confirmar cambios`, confirmLabel: `Guardar cambios` },
-    )
-  }
+    c = Rl_coherence(e)
   return (0, B.jsxs)(`div`, {
     className: `space-y-5`,
     children: [
@@ -7889,7 +8098,7 @@ function Rl({ proposal: e, onSection: t, onSend: n, onSave: sv, onEditing: oe })
               !i &&
                 (0, B.jsx)(V, {
                   className: `shrink-0`,
-                  disabled: r.length > 0 || ed !== null,
+                  disabled: r.length > 0,
                   onClick: n,
                   children: W(Ms_v2(e) ? `resendProposal` : `sendProposal`),
                 }),
@@ -7990,34 +8199,11 @@ function Rl({ proposal: e, onSection: t, onSend: n, onSave: sv, onEditing: oe })
                       }),
                     ],
                   }),
-                  i
-                    ? (0, B.jsx)(V, { variant: `ghost`, onClick: () => t(r), children: W(`openProposal`) })
-                    : ed !== r &&
-                      (0, B.jsx)(V, {
-                        variant: `ghost`,
-                        disabled: ed !== null,
-                        onClick: () => edStart(r),
-                        children: W(`editSection`),
-                      }),
+                  (0, B.jsx)(V, { variant: `ghost`, onClick: () => t(r), children: W(i ? `openProposal` : `editSection`) }),
                 ],
               }),
-              ed === r &&
-                (0, B.jsxs)(`div`, {
-                  className: `p-5 md:p-6`,
-                  children: [
-                    (0, B.jsx)(Ll, { bare: !0, proposal: dr, index: r, update: sdr, showErrors: !1, onGeneral: () => (edClose(), edStart(0)) }),
-                    (0, B.jsxs)(`div`, {
-                      className: `mt-5 flex justify-end gap-2.5 border-t border-border pt-4`,
-                      children: [
-                        (0, B.jsx)(V, { variant: `outline`, onClick: edCancel, children: `Cancelar` }),
-                        (0, B.jsx)(V, { onClick: edSave, disabled: !dirty, children: `Guardar` }),
-                      ],
-                    }),
-                  ],
-                }),
-              ed !== r &&
-                // Indicadores visuales arriba y tabla consolidada abajo.
-                (0, B.jsx)(`div`, { className: `space-y-4 p-5 md:p-6`, children: (0, B.jsx)(Rl_Body, { e: e, r: r }) }),
+              // Indicadores visuales arriba y tabla consolidada abajo.
+              (0, B.jsx)(`div`, { className: `space-y-4 p-5 md:p-6`, children: (0, B.jsx)(Rl_Body, { e: e, r: r }) }),
             ],
           },
           n.key,
@@ -8048,9 +8234,7 @@ function Bl() {
     w = Vs(v) !== `draft` || i !== `creator`,
     T = w ? { ...v, status: `sent` } : v,
     E = Ws(l),
-    D = Object.fromEntries([`planning`, `execution`, `implemented`].map((e) => [e, E.filter((t) => t.stage === e).length])),
-    // Hay una sección editándose dentro de la revisión: el envío queda bloqueado hasta guardar o cancelar.
-    [ie, sie] = (0, k.useState)(!1)
+    D = Object.fromEntries([`planning`, `execution`, `implemented`].map((e) => [e, E.filter((t) => t.stage === e).length]))
   function O() {
     k_(8)
   }
@@ -8106,10 +8290,12 @@ function Bl() {
                   (0, B.jsxs)(`div`, {
                     children: [
                       (0, B.jsx)(Io, {
-                        tone: { draft: `neutral`, sent: `purple`, approved: `success`, rejected: `danger`, deleted: `danger` }[Vs(v)] ?? `info`,
+                        tone: Ms_v2(v) ? `warning` : ({ draft: `neutral`, sent: `purple`, approved: `success`, rejected: `danger`, deleted: `danger` }[Vs(v)] ?? `info`),
                         children: W(
                           Vs(v) === `draft`
-                            ? `draftProposal`
+                            ? Ms_v2(v)
+                              ? `reviewAdmin`
+                              : `draftProposal`
                             : Vs(v) === `sent`
                               ? `workflowSent`
                               : Vs(v) === `approved`
@@ -8127,7 +8313,8 @@ function Bl() {
                     className: `ml-auto flex flex-wrap items-center gap-3`,
                     children: [
                       (0, B.jsx)(Rm, { proposal: v }),
-                      (0, B.jsx)(Pm, { proposal: v }),
+                      // Compartir (iteración 2): solo el owner de la propuesta o PMO pueden abrir la visualización a otras personas.
+                      (i === `pmo` || !v.general.owner || v.general.owner === xs_v2) && (0, B.jsx)(Pm, { proposal: v }),
                       (0, B.jsx)(Hm, { proposal: v }),
                       (0, B.jsxs)(`label`, {
                         className: `flex shrink-0 items-center gap-2 text-xs text-muted-foreground`,
@@ -8192,7 +8379,7 @@ function Bl() {
                             (0, B.jsxs)(
                               `button`,
                               {
-                                onClick: () => (d === 8 ? Rl_goto(t) : k_(t)),
+                                onClick: () => k_(t),
                                 'aria-current': d === t ? `step` : void 0,
                                 className: z(
                                   `flex w-full gap-3 rounded-xl px-4 py-3 text-left text-xs`,
@@ -8260,7 +8447,7 @@ function Bl() {
                           ? (0, B.jsx)(Sl, { proposal: v })
                           : d === 9
                             ? (0, B.jsx)(kl, { proposal: v })
-                            : (0, B.jsx)(Rl, { proposal: T, onSection: k_, onSend: ee, onEditing: sie, onSave: (e) => (s(e), c(e)) }),
+                            : (0, B.jsx)(Rl, { proposal: T, onSection: k_, onSend: ee }),
                       (d < 8 || !w) &&
                         (0, B.jsxs)(`div`, {
                           'data-proposal-actions': !0,
@@ -8292,7 +8479,7 @@ function Bl() {
                                 d === 8 &&
                                   !w &&
                                   (0, B.jsx)(V, {
-                                    disabled: C.length > 0 || ie,
+                                    disabled: C.length > 0,
                                     onClick: ee,
                                     children: W(Ms_v2(v) ? `resendProposal` : `sendProposal`),
                                   }),
@@ -8319,6 +8506,7 @@ function Bl() {
 var Ym = [
     `planningProposal`,
     `planningState`,
+    `planningCondition`,
     `planningClassification`,
     `planningManager`,
     `planningOwner`,
@@ -8339,6 +8527,7 @@ var Ym = [
 var Zm_cols = {
   planningProposal: (e) => e.title ?? W(e.name),
   planningState: (e) => W(na(e)) ?? ``,
+  planningCondition: (e) => W(Zm_condition(e)),
   planningClassification: (e) => e.general?.category ?? ``,
   planningManager: (e) => e.general?.manager ?? ``,
   planningOwner: (e) => e.general?.owner ?? ``,
@@ -8350,6 +8539,14 @@ var Zm_cols = {
   investment: (e) => e.approved,
   planningPost: (e) => e.post,
   planningBenefits: (e) => e.benefits,
+}
+// Condición del proyecto: se modela aparte del estado del flujo. Rechazar da de baja; al reactivar vuelve a su estado previo.
+function Zm_condition(e) {
+  return e.admin === `rejectedAdmin` ? `conditionDropped` : e.admin === `deletedAdmin` ? `conditionDeleted` : `conditionActive`
+}
+function Zm_conditionChip({ project: e }) {
+  let c = Zm_condition(e)
+  return (0, B.jsx)(Io, { tone: c === `conditionActive` ? `success` : c === `conditionDropped` ? `warning` : `danger`, children: W(c) })
 }
 function Zm_card({ project: e, general: r, adjustments: o, onSelect: t, onAdjustments: i }) {
   let n = e.title ?? W(e.name)
@@ -8377,7 +8574,10 @@ function Zm_card({ project: e, general: r, adjustments: o, onSelect: t, onAdjust
       }),
       (0, B.jsx)(`div`, {
         className: `mb-3 flex flex-wrap gap-1.5 self-start`,
-        children: o ? (0, B.jsx)(Io, { tone: `warning`, children: W(`planningDraftAdjustments`) }) : (0, B.jsx)(Go, { project: e }),
+        children: [
+          o ? (0, B.jsx)(Io, { tone: `warning`, children: W(`planningDraftAdjustments`) }) : (0, B.jsx)(Go, { project: e }),
+          Zm_condition(e) !== `conditionActive` && (0, B.jsx)(Zm_conditionChip, { project: e }),
+        ],
       }),
       (0, B.jsx)(`div`, {
         className: `flex flex-col gap-1.5 text-xs text-cs-gris-oscuro`,
@@ -8554,6 +8754,7 @@ function Zm({ projects: e, onSelect: t, onClear: n, header: r, onAdjustments: i,
                                 }),
                             ],
                           }),
+                          (0, B.jsx)(PTd, { className: `whitespace-nowrap`, children: (0, B.jsx)(Zm_conditionChip, { project: e }) }),
                           s.map((e, t) =>
                             (0, B.jsx)(PTd, { className: (t >= 6 ? `whitespace-nowrap` : `min-w-36`), children: e || `—` }, t),
                           ),
@@ -8564,7 +8765,10 @@ function Zm({ projects: e, onSelect: t, onClear: n, header: r, onAdjustments: i,
                               t,
                             ),
                           ),
-                          (0, B.jsx)(PTd, { className: `text-right`, title: W(`planningVanPending`), children: `—` }),
+                          (0, B.jsx)(PTd, {
+                            className: z(`whitespace-nowrap text-right font-semibold tabular-nums`, n && evalSim(n)?.van < 0 && `text-destructive`),
+                            children: n ? evalFmt.van(evalSim(n)) : `—`,
+                          }),
                           (0, B.jsx)(PTd, {
                             children: (0, B.jsxs)(V, {
                               variant: `ghost`,
@@ -9152,10 +9356,7 @@ function sh({ project: e }) {
                 className: `mt-2 text-xs text-muted-foreground`,
                 children: [e.actor || `PMO`, ` · `, new Date(e.date).toLocaleString(`es-CL`, { timeZone: `America/Santiago` })],
               }),
-              (0, B.jsx)(`p`, {
-                className: `mt-4 whitespace-pre-wrap break-words text-sm leading-relaxed`,
-                children: e.note || W(`adjustmentsMissing`),
-              }),
+              (0, B.jsx)(ClampText, { className: `mt-4 text-sm`, lines: 3, text: e.note || W(`adjustmentsMissing`) }),
             ],
           },
           e.id,
@@ -9167,6 +9368,7 @@ function sh({ project: e }) {
 var Hp = {
   rejectedAdmin: { explanation: `rejectedExplanation`, diagnosis: `rejectedDiagnosis`, next: `rejectedNext` },
   draft: { explanation: `draftExplanation`, diagnosis: `draftDiagnosis`, next: `draftNext` },
+  reviewAdmin: { explanation: `reviewExplanation`, diagnosis: `reviewDiagnosis`, next: `reviewNext` },
   submittedAdmin: { explanation: `submittedExplanation`, diagnosis: `submittedDiagnosis`, next: `submittedNext` },
   approvedAdmin: { explanation: `approvedExplanation`, diagnosis: `approvedDiagnosis`, next: `approvedNext` },
   deletedAdmin: { explanation: `deletedExplanation`, diagnosis: `deletedDiagnosis`, next: `deletedNext` },
@@ -9736,7 +9938,7 @@ function Qp({ stage: e }) {
                 }),
                 (0, B.jsx)(Hl, {
                   compact: !0,
-                  visibleIds: E.filter((e) => e.admin === `draft`).map((e) => e.id),
+                  visibleIds: E.filter((e) => e.admin === `draft` || e.admin === `reviewAdmin`).map((e) => e.id),
                   showWorking: !v || v === `draft`,
                 }),
               ],
