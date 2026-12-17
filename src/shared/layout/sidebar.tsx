@@ -3,7 +3,6 @@ import { cn } from '@/shared/lib/utils'
 import { marcarNavegacionMenu } from '@/shared/lib/migas'
 import { SidebarHeader } from './sidebar-header'
 import { SidebarNav } from './sidebar-nav'
-import { SidebarFooter } from './sidebar-footer'
 
 const STORAGE_KEY = 'sidebar-collapsed'
 
@@ -15,16 +14,18 @@ function loadCollapsed(): boolean {
   }
 }
 
-export function Sidebar() {
-  const [collapsed, setCollapsed] = useState(loadCollapsed)
+export function Sidebar({ forceCollapsed = false }: { forceCollapsed?: boolean }) {
+  const [userCollapsed, setCollapsed] = useState(loadCollapsed)
+  // Con el agente abierto el sidebar se comprime; al cerrarlo vuelve a la preferencia del usuario.
+  const collapsed = userCollapsed || forceCollapsed
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, String(collapsed))
+      localStorage.setItem(STORAGE_KEY, String(userCollapsed))
     } catch {
       // localStorage no disponible — la preferencia simplemente no persiste
     }
-  }, [collapsed])
+  }, [userCollapsed])
 
   return (
     <aside
@@ -37,7 +38,6 @@ export function Sidebar() {
     >
       <SidebarHeader collapsed={collapsed} onToggle={() => setCollapsed((v) => !v)} />
       <SidebarNav collapsed={collapsed} />
-      <SidebarFooter collapsed={collapsed} />
     </aside>
   )
 }

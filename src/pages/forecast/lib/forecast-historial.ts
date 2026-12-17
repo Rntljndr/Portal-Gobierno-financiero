@@ -4,7 +4,7 @@ import type { ForecastHistorialEntry, ForecastHistorialEstado, ForecastN7Linea }
 
 /** Mismo usuario fijo que muestra el resto del portal (ver sidebar-footer.tsx/role-switcher.tsx) — no
  * hay login real, así que todo evento manual del historial queda a su nombre. */
-export const FORECAST_USUARIO_ACTUAL = 'Andrea Morales'
+export const FORECAST_USUARIO_ACTUAL = 'Renato Galecio'
 
 export function formatFechaHistorial(d: Date): string {
   const dia = String(d.getDate()).padStart(2, '0')

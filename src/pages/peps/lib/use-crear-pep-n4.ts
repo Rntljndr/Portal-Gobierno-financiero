@@ -94,7 +94,7 @@ export function useCrearPepN4(peps: PepN4Row[]) {
       area: form.area,
       cuenta: form.cuenta,
       fechaCreacion: new Date().toISOString().slice(0, 10),
-      ultimaEdicion: { fecha: new Date().toISOString().slice(0, 10), usuario: 'Andrea Morales' },
+      ultimaEdicion: { fecha: new Date().toISOString().slice(0, 10), usuario: 'Renato Galecio' },
     }
   }
 

@@ -1,14 +1,15 @@
 import { Link } from 'react-router'
-import { Icon } from '@/shared/ui'
+import { AiAssistantTopbarIcon, Icon, type useAiAssistant } from '@/shared/ui'
 import { RoleSwitcher } from './role-switcher'
 import { TopbarTabs } from './topbar-tabs'
 
 interface TopbarProps {
   pais?: string
   notifCount?: number
+  assistant: ReturnType<typeof useAiAssistant>
 }
 
-export function Topbar({ pais = 'Chile', notifCount = 3 }: TopbarProps) {
+export function Topbar({ pais = 'Chile', notifCount = 3, assistant }: TopbarProps) {
   return (
     <div className="flex h-16 shrink-0 items-center gap-4 border-b border-border bg-white pl-2 pr-6">
       <TopbarTabs />
@@ -18,6 +19,7 @@ export function Topbar({ pais = 'Chile', notifCount = 3 }: TopbarProps) {
           {pais}
           <Icon name="chevron_down" size={12} color="#061494" />
         </div>
+        <AiAssistantTopbarIcon assistant={assistant} />
         <Link to="/notificaciones" aria-label="Notificaciones" className="relative cursor-pointer p-1.5">
           <Icon name="bell" size={18} color="#455B85" />
           {notifCount > 0 && (

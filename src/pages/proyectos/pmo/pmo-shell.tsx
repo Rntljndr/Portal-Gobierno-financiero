@@ -11,7 +11,7 @@ import { TabCount } from './pmo-filters'
 
 interface PmoShellProps {
   title: string
-  subtitle?: string
+  subtitle?: ReactNode
   /** Migas intermedias entre "Gestión de Proyectos" y la pantalla (p. ej. Cartera Activa en un detalle). */
   crumbs?: Miga[]
   /** Pestañas del ciclo de vida; vacío para no mostrarlas (Planificación ya se navega desde el menú lateral). */

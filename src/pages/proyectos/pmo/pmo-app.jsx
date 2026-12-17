@@ -1859,6 +1859,9 @@ var Lo = {
     executionCapexUnit: `CAPEX UdN | Ud`,
     executionProjectId: `ID`,
     executionColumns: `Columnas`,
+    executionViewApproved: `Ver propuesta aprobada`,
+    executionOpenFull: `Abrir ficha completa`,
+    proposalApprovedVersion: `versión aprobada`,
     executionIntro: `Avance, presupuesto y decisiones de los proyectos en curso.`,
     executionRole: `Rol`,
     executionPmo: `PMO · Cartera completa`,
@@ -3597,10 +3600,71 @@ function il_cell(c, e, g, p) {
   }
   return null
 }
+// Tarjeta de un proyecto en Cartera Activa (vista Tarjetas), con la misma estructura que las de Planificación.
+function il_card({ project: e, proposal: t }) {
+  let g = t?.general
+  return (0, B.jsxs)(`article`, {
+    className: `flex flex-col rounded-xl border border-border bg-white p-4 transition-shadow hover:shadow-[0_2px_15px_-3px_rgba(0,0,0,0.15)]`,
+    children: [
+      (0, B.jsxs)(`div`, {
+        className: `mb-3`,
+        children: [
+          (0, B.jsx)(Hi, { className: `text-sm font-semibold text-primary hover:underline`, to: `/proyectos/cartera-activa/` + e.id, children: e.title }),
+          (0, B.jsxs)(`p`, { className: `mt-0.5 text-xs text-muted-foreground`, children: [e.id, ` · `, e.countries.map((e) => W(e)).join(` · `)] }),
+        ],
+      }),
+      (0, B.jsxs)(`div`, {
+        className: `mb-3 flex flex-wrap gap-1.5`,
+        children: [(0, B.jsx)(Go, { project: e }), (0, B.jsx)(Io, { tone: il_tone[e.status] ?? `neutral`, children: W(e.status) })],
+      }),
+      (0, B.jsx)(ProgressBar, {
+        value: e.progress,
+        marker: e.expected,
+        variant: { onTrack: `success`, atRisk: `warning`, delayed: `error` }[e.status] ?? `info`,
+        label: W(`executionActual`),
+        valueLabel: `${e.progress}% · ${W(`executionExpected`).toLowerCase()} ${e.expected}%`,
+      }),
+      (0, B.jsxs)(`dl`, {
+        className: `mt-3 grid grid-cols-2 gap-2 text-xs`,
+        children: [
+          [`owner`, g?.owner || e.owner],
+          [`executionApprovedEnd`, Xm(g?.end)],
+          [`sapApproved`, e.sap === null ? `—` : q(e.sap)],
+          [`real`, e.sap === null ? `—` : q(e.spent)],
+        ].map(([k, v]) =>
+          (0, B.jsxs)(
+            `div`,
+            {
+              children: [
+                (0, B.jsx)(`dt`, { className: `text-muted-foreground`, children: W(k) }),
+                (0, B.jsx)(`dd`, { className: `font-semibold text-foreground tabular-nums`, children: v }),
+              ],
+            },
+            k,
+          ),
+        ),
+      }),
+      (0, B.jsx)(`div`, { className: `flex-1` }),
+      (0, B.jsxs)(`div`, {
+        className: `mt-3 flex items-center justify-between gap-2 border-t border-border pt-2.5`,
+        children: [
+          (0, B.jsxs)(`span`, { className: `text-[11.5px] text-muted-foreground`, children: [W(`executionReportDate`), `: `, Ss(t)?.date ? Xm(Ss(t).date) : W(`executionNoReport`)] }),
+          (0, B.jsxs)(Hi, {
+            className: J.action + ` whitespace-nowrap`,
+            'aria-label': `${W(`tableViewDetail`)}: ${e.title}`,
+            to: `/proyectos/cartera-activa/` + e.id,
+            children: [W(`tableViewDetail`), (0, B.jsx)(uc, { size: 15, 'aria-hidden': `true` })],
+          }),
+        ],
+      }),
+    ],
+  })
+}
 function il() {
   let { visible: e, counts: t, items: n, executionRole: r } = Gs(),
     [vc, svc] = (0, k.useState)(il_default),
     [oc, soc] = (0, k.useState)(!1),
+    [vm, svm] = (0, k.useState)(`tabla`),
     cols = il_cols.map(([c]) => c).filter((c) => c === `executionInitiative` || vc.includes(c)),
     [i, a] = (0, k.useState)(``),
     [o, s] = (0, k.useState)(``),
@@ -3635,23 +3699,25 @@ function il() {
   return (0, B.jsx)(nl, {
     title: `execution`,
     counts: t,
+    hideTabs: !0,
     subtitle: W(`executionIntro`),
     children: (0, B.jsxs)(`div`, {
       className: `space-y-5`,
       children: [
         (0, B.jsx)(Ks, {}),
-        (0, B.jsxs)(H, {
-          className: `space-y-4 p-5`,
-          children: [
-            (0, B.jsx)(Ml_v2, {
-              leading: (0, B.jsx)($c, { tabStyle: !0, stage: `execution`, projects: f, value: i, onChange: a }),
-              stage: `execution`,
-              projects: e,
-              proposals: n.filter((t) => e.some((e) => e.id === t.id)),
-              value: u,
-              onChange: d,
-            }),
-            (0, B.jsx)(PmoInlineSearch, {
+        (0, B.jsx)(Nl_v2, {
+          indicators: [
+            { label: W(`executionReportTotal`), value: p.length, icon: Rc },
+            { label: W(`executionReportCount`), value: p.filter((e) => Ss(n.find((t) => t.id === e.id))).length, icon: Pa },
+            { label: W(`executionPendingRequests`), value: m, icon: bc, warning: m > 0 },
+          ],
+        }),
+        // Bajo el resumen: Filtros (izquierda) y búsqueda en una fila, como en Planificación.
+        (0, B.jsx)(`section`, {
+          'aria-label': W(`stateFilters`),
+          children: (0, B.jsx)(Ml_v2, {
+            toggleFirst: !0,
+            leading: (0, B.jsx)(PmoInlineSearch, {
               value: o,
               onChange: s,
               label: W(`searchShort`),
@@ -3661,14 +3727,12 @@ function il() {
               clearLabel: W(`reset`),
               onClear: o || c ? () => (s(``), l(!1)) : void 0,
             }),
-          ],
-        }),
-        (0, B.jsx)(Nl_v2, {
-          indicators: [
-            { label: W(`executionReportTotal`), value: p.length, icon: Rc },
-            { label: W(`executionReportCount`), value: p.filter((e) => Ss(n.find((t) => t.id === e.id))).length, icon: Pa },
-            { label: W(`executionPendingRequests`), value: m, icon: bc, warning: m > 0 },
-          ],
+            stage: `execution`,
+            projects: e,
+            proposals: n.filter((t) => e.some((e) => e.id === t.id)),
+            value: u,
+            onChange: d,
+          }),
         }),
         (0, B.jsxs)(H, {
           className: `overflow-hidden`,
@@ -3676,13 +3740,22 @@ function il() {
             (0, B.jsx)(Pl_v2, {
               title: W(`executionWorkspace`),
               count: p.length,
-              actions: (0, B.jsxs)(Button, {
-                variant: `outline`,
-                size: `sm`,
-                onClick: () => soc(!0),
-                children: [(0, B.jsx)(Icon, { name: `eye`, size: 12, color: `var(--color-primary)` }), ` `, W(`executionColumns`)],
+              actions: (0, B.jsxs)(`div`, {
+                className: `flex items-center gap-2`,
+                children: [
+                  vm === `tabla` &&
+                    (0, B.jsxs)(Button, {
+                      variant: `outline`,
+                      size: `sm`,
+                      onClick: () => soc(!0),
+                      children: [(0, B.jsx)(Icon, { name: `eye`, size: 12, color: `var(--color-primary)` }), ` `, W(`executionColumns`)],
+                    }),
+                  (0, B.jsx)(ViewModeToggle, { value: vm, onChange: svm }),
+                ],
               }),
             }),
+            // Pestañas de estado sobre la tabla.
+            (0, B.jsx)(`div`, { className: `px-5`, children: (0, B.jsx)($c, { stage: `execution`, projects: f, value: i, onChange: a }) }),
             (0, B.jsx)(ColumnsDrawer, {
               open: oc,
               cols: il_cols.filter(([c]) => c !== `executionInitiative`).map(([c]) => ({ key: c, label: W(c) })),
@@ -3690,7 +3763,14 @@ function il() {
               onApply: svc,
               onClose: () => soc(!1),
             }),
+            vm === `cards` &&
+              p.length > 0 &&
+              (0, B.jsx)(`div`, {
+                className: `grid gap-4 p-5 sm:grid-cols-2 xl:grid-cols-3`,
+                children: T.rows.map((e) => (0, B.jsx)(il_card, { project: e, proposal: n.find((t) => t.id === e.id) }, e.id)),
+              }),
             // Primera columna (Iniciativa) fija; el resto se desplaza con la barra horizontal, como en Planificación.
+            vm === `tabla` &&
             (0, B.jsx)(`div`, {
               className: `pmo-scroll-x`,
               role: `region`,
@@ -5085,11 +5165,13 @@ function _l() {
     c = t.find((t) => t.id === e),
     l = n.find((t) => t.id === e),
     u = gl.find((e) => e === o.get(`tab`)) ?? gl[0],
-    d = a === `leader` && l?.owner === `Camila Rojas`
+    d = a === `leader` && l?.owner === `Camila Rojas`,
+    [op, po] = (0, k.useState)(!1)
   if (!c || !l || l.stage !== `execution` || (a === `leader` && !d))
     return (0, B.jsxs)(nl, {
       title: `execution`,
       counts: r,
+      hideTabs: !0,
       back: { label: W(`executionBack`), to: `/proyectos/cartera-activa` },
       children: (0, B.jsxs)(`div`, {
         className: `space-y-5`,
@@ -5099,62 +5181,144 @@ function _l() {
         ],
       }),
     })
-  let f = { proposal: c, project: l, editable: d, save: i }
-  return (0, B.jsx)(nl, {
+  let f = { proposal: c, project: l, editable: d, save: i },
+    pep = (() => {
+      let p = [...new Set(Es(c, l).map((e) => e.pep).filter(Boolean))]
+      if (!p.length) return l.id
+      let root = p[0].replace(/-\d+$/, ``)
+      return p.every((e) => e.startsWith(root)) ? root : p[0]
+    })(),
+    cnt = (e) => (e === `executionRequests` && c.execution?.requests.length ? c.execution.requests.length : void 0)
+  return (0, B.jsxs)(nl, {
     title: `execution`,
     counts: r,
+    hideTabs: !0,
     heading: l.title,
-    subtitle: W(`executionWorkspace`),
+    // Encabezado: nombre, luego el PEP y luego el estado.
+    subtitle: (0, B.jsxs)(`span`, {
+      className: `flex flex-wrap items-center gap-2 text-sm`,
+      children: [
+        (0, B.jsxs)(`span`, { children: [`PEP `, (0, B.jsx)(`strong`, { className: `font-semibold text-foreground`, children: pep })] }),
+        (0, B.jsx)(`span`, { 'aria-hidden': `true`, className: `opacity-50`, children: `·` }),
+        (0, B.jsx)(Io, { tone: il_tone[l.status] ?? `neutral`, children: W(l.status) }),
+        (0, B.jsx)(Go, { project: l }),
+      ],
+    }),
     crumbs: [{ label: W(`execution`), to: `/proyectos/cartera-activa` }],
     back: { label: W(`executionBack`), to: `/proyectos/cartera-activa` },
-    children: (0, B.jsxs)(`div`, {
-      className: `space-y-5`,
+    actions: (0, B.jsxs)(B.Fragment, {
       children: [
-        (0, B.jsxs)(`div`, {
-          className: `flex flex-wrap items-center justify-between gap-3`,
-          children: [
-            (0, B.jsxs)(`p`, {
-              className: `flex items-center gap-2 text-xs text-muted-foreground`,
-              children: [l.id, ` · `, (0, B.jsx)(Go, { project: l })],
-            }),
-            // Acciones de la ficha juntas, a la derecha: reportar (líder), solicitudes y propuesta aprobada.
-            (0, B.jsxs)(`div`, {
-              className: `flex flex-wrap items-center gap-3`,
-              children: [
-                d && (0, B.jsx)(V, { onClick: () => s({ tab: `executionDelivery` }), children: W(`executionReport`) }),
-                (0, B.jsx)(V, { variant: `outline`, onClick: () => s({ tab: `executionRequests` }), children: W(`executionRequests`) }),
-                (0, B.jsx)(Button, {
-                  variant: `outline`,
-                  asChild: !0,
-                  children: (0, B.jsx)(Hi, {
-                    to: `/proyectos/planificacion/propuesta/` + e + `?from=execution`,
-                    children: W(`executionOriginal`),
+        d && (0, B.jsx)(V, { onClick: () => s({ tab: `executionDelivery` }), children: W(`executionReport`) }),
+        (0, B.jsxs)(V, {
+          variant: `outline`,
+          onClick: () => po(!0),
+          children: [(0, B.jsx)(Icon, { name: `eye`, size: 16, color: `currentColor` }), W(`executionViewApproved`)],
+        }),
+      ],
+    }),
+    children: [
+      (0, B.jsxs)(`div`, {
+        className: `space-y-5`,
+        children: [
+          (0, B.jsx)(Ks, { readOnly: !d }),
+          // Secciones de la ficha en un menú vertical, como en Planificación.
+          (0, B.jsxs)(`div`, {
+            className: `grid items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)]`,
+            children: [
+              (0, B.jsxs)(`nav`, {
+                'aria-label': W(`executionWorkspace`),
+                className: `lg:sticky lg:top-4`,
+                children: [
+                  (0, B.jsx)(PSelect, {
+                    'aria-label': W(`executionWorkspace`),
+                    value: u,
+                    onChange: (e) => s({ tab: e.target.value }),
+                    className: `mb-3 w-full lg:hidden`,
+                    children: gl.map((e, t) => (0, B.jsxs)(`option`, { value: e, children: [t + 1, `. `, W(e)] }, e)),
                   }),
-                }),
-              ],
+                  (0, B.jsx)(`div`, {
+                    className: `hidden space-y-1 lg:block`,
+                    children: gl.map((e, t) =>
+                      (0, B.jsxs)(
+                        `button`,
+                        {
+                          type: `button`,
+                          onClick: () => s({ tab: e }),
+                          'aria-current': u === e ? `page` : void 0,
+                          className: z(
+                            `flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-xs`,
+                            u === e ? `bg-primary text-primary-foreground` : `bg-white hover:bg-background`,
+                          ),
+                          children: [
+                            (0, B.jsxs)(`span`, { children: [t + 1, `.`] }),
+                            (0, B.jsx)(`span`, { className: `min-w-0 flex-1 font-semibold`, children: W(e) }),
+                            cnt(e) &&
+                              (0, B.jsx)(`span`, {
+                                className: z(`rounded-full px-2 text-[11px] font-bold`, u === e ? `bg-white/20` : `bg-info-surface text-primary`),
+                                children: cnt(e),
+                              }),
+                          ],
+                        },
+                        e,
+                      ),
+                    ),
+                  }),
+                ],
+              }),
+              (0, B.jsxs)(`div`, {
+                className: `min-w-0 space-y-5`,
+                children: [
+                  u === `executionOverview` && (0, B.jsx)(al, { ...f }),
+                  u === `executionDelivery` && (0, B.jsx)(sl, { ...f }, e),
+                  u === `executionBudget` && (0, B.jsx)(cl, { ...f }, e),
+                  u === `executionRequests` && (0, B.jsx)(ll, { ...f }, e),
+                  u === `executionRisks` && (0, B.jsx)(ul, { ...f }, e),
+                  u === `executionValue` && (0, B.jsx)(ml, { ...f }),
+                  u === `executionClosure` && (0, B.jsx)(hl, { ...f }, e),
+                ],
+              }),
+            ],
+          }),
+        ],
+      }),
+      // Propuesta aprobada en un drawer: el resumen de Planificación en modo consulta.
+      (0, B.jsx)(PmoDrawer, {
+        open: op,
+        onClose: () => po(!1),
+        eyebrow: W(`executionViewApproved`),
+        title: c.general.name || l.title,
+        subtitle: `${l.id} · ${W(`proposalApprovedVersion`)}`,
+        footer: (0, B.jsxs)(`div`, {
+          className: `flex flex-wrap justify-end gap-2`,
+          children: [
+            (0, B.jsx)(Rm, { proposal: c }),
+            (0, B.jsx)(Button, {
+              variant: `outline`,
+              asChild: !0,
+              children: (0, B.jsx)(Hi, { to: `/proyectos/planificacion/propuesta/` + e + `?from=execution`, children: W(`executionOpenFull`) }),
             }),
           ],
         }),
-        (0, B.jsx)(Ks, { readOnly: !d }),
-        (0, B.jsx)(PmoTabs, {
-          label: W(`executionWorkspace`),
-          value: u,
-          onChange: (e) => s({ tab: e }),
-          options: gl.map((e) => ({
-            value: e,
-            label: W(e),
-            count: e === `executionRequests` && c.execution?.requests.length ? c.execution.requests.length : void 0,
-          })),
-        }),
-        u === `executionOverview` && (0, B.jsx)(al, { ...f }),
-        u === `executionDelivery` && (0, B.jsx)(sl, { ...f }, e),
-        u === `executionBudget` && (0, B.jsx)(cl, { ...f }, e),
-        u === `executionRequests` && (0, B.jsx)(ll, { ...f }, e),
-        u === `executionRisks` && (0, B.jsx)(ul, { ...f }, e),
-        u === `executionValue` && (0, B.jsx)(ml, { ...f }),
-        u === `executionClosure` && (0, B.jsx)(hl, { ...f }, e),
-      ],
-    }),
+        children: op
+          ? (0, B.jsx)(`div`, {
+              className: `space-y-5`,
+              children: Ds.map((t, n) =>
+                (0, B.jsxs)(
+                  `section`,
+                  {
+                    className: `space-y-3`,
+                    children: [
+                      (0, B.jsxs)(`h3`, { className: `text-base font-bold text-primary`, children: [n + 1, `. `, Ml(t.title)] }),
+                      (0, B.jsx)(Rl_Body, { e: c, r: n }),
+                    ],
+                  },
+                  `${t.key}-${n}`,
+                ),
+              ),
+            })
+          : null,
+      }),
+    ],
   })
 }
 function vl() {
@@ -8744,7 +8908,6 @@ function Bl() {
                           Ds.map((e, t) => (0, B.jsxs)(`option`, { value: t, children: [t + 1, `. `, Ml(e.title)] }, e.key)),
                           (0, B.jsx)(`option`, { value: STEP_REVIEW, children: W(`reviewProposal`) }),
                           (0, B.jsx)(`option`, { value: STEP_FIN, children: W(`financialAnalysis`) }),
-                          (0, B.jsx)(`option`, { value: STEP_BRIEF, children: W(`briefEvolution`) }),
                         ],
                       }),
                       (0, B.jsxs)(`div`, {
@@ -8788,12 +8951,6 @@ function Bl() {
                             className: `mt-2 w-full`,
                             onClick: () => k_(STEP_FIN),
                             children: W(`financialAnalysis`),
-                          }),
-                          (0, B.jsx)(V, {
-                            variant: `ghost`,
-                            className: `mt-2 w-full`,
-                            onClick: () => k_(STEP_BRIEF),
-                            children: W(`briefEvolution`),
                           }),
                         ],
                       }),
@@ -8974,19 +9131,6 @@ function Zm_card({ project: e, general: r, adjustments: o, onSelect: t, onAdjust
           ),
         ),
       }),
-      o &&
-        (0, B.jsxs)(`div`, {
-          className: `mt-3 rounded-lg bg-warning-surface/40 p-2.5`,
-          children: [
-            (0, B.jsx)(`p`, { className: `line-clamp-2 text-[11px] leading-relaxed whitespace-pre-wrap`, children: o.note || W(`adjustmentsMissing`) }),
-            (0, B.jsx)(`button`, {
-              type: `button`,
-              onClick: () => i(e),
-              className: `mt-1 text-left text-[11px] font-semibold text-primary hover:underline`,
-              children: W(`tableExpandAdjustments`),
-            }),
-          ],
-        }),
       (0, B.jsx)(`div`, { className: `flex-1` }),
       (0, B.jsxs)(`div`, {
         className: `mt-3 flex items-center justify-between gap-2 border-t border-border pt-2.5`,
@@ -9103,31 +9247,12 @@ function Zm({ projects: e, onSelect: t, onClear: n, header: r, onAdjustments: i,
                               (0, B.jsx)(`p`, { className: J.secondary, children: e.id }),
                             ],
                           }),
-                          (0, B.jsxs)(PTd, {
-                            className: `min-w-72 max-w-80`,
-                            children: [
-                              (0, B.jsx)(`div`, {
-                                className: `flex items-center gap-2 whitespace-nowrap`,
-                                children: o
-                                  ? (0, B.jsx)(Io, { tone: `warning`, children: W(`planningDraftAdjustments`) })
-                                  : (0, B.jsx)(Go, { project: e }),
-                              }),
-                              o &&
-                                (0, B.jsxs)(`div`, {
-                                  className: `mt-2`,
-                                  children: [
-                                    (0, B.jsx)(`p`, {
-                                      className: `line-clamp-2 whitespace-pre-wrap text-[11px] leading-relaxed`,
-                                      children: o.note || W(`adjustmentsMissing`),
-                                    }),
-                                    (0, B.jsx)(`button`, {
-                                      onClick: (v) => (v.stopPropagation(), i(e)),
-                                      className: `mt-1 text-left text-[11px] font-semibold text-primary hover:underline`,
-                                      children: W(`tableExpandAdjustments`),
-                                    }),
-                                  ],
-                                }),
-                            ],
+                          // Estado: solo el badge; el detalle de los ajustes se consulta dentro de la propuesta.
+                          (0, B.jsx)(PTd, {
+                            className: `whitespace-nowrap`,
+                            children: o
+                              ? (0, B.jsx)(Io, { tone: `warning`, children: W(`planningDraftAdjustments`) })
+                              : (0, B.jsx)(Go, { project: e }),
                           }),
                           (0, B.jsx)(PTd, { className: `whitespace-nowrap`, children: (0, B.jsx)(Zm_conditionChip, { project: e }) }),
                           s.map((e, t) =>

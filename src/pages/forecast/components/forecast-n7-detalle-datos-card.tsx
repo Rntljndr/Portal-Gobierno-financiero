@@ -49,7 +49,7 @@ export function ForecastN7DetalleDatosCard({ round, n4, n7, identidad }: Forecas
           <div className="grid grid-cols-3 gap-5">
             <DataField label="Llave de Distribución Plan" value={`${calcLlavePlanPct(n4.n4Codigo, n7.n7Codigo).toFixed(1)}%`} />
             <DataField label="Llave de Distribución Forecast" value={`${identidad.llaveDistribucionPct.toFixed(1)}%`} />
-            <DataField label="Usuario Última Edición" value={isManual ? 'Andrea Morales' : '—'} />
+            <DataField label="Usuario Última Edición" value={isManual ? 'Renato Galecio' : '—'} />
           </div>
         </div>
       )}
