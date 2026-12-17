@@ -1878,6 +1878,7 @@ var Lo = {
     executionRestricted: `Este proyecto no está asignado al líder.`,
     executionNotActive: `Este proyecto no pertenece a Cartera Activa.`,
     executionReportDate: `Último reporte`,
+    executionNoReportYet: `Todavía no hay reportes de avance para este proyecto.`,
     executionNoReport: `Sin reporte`,
     executionApprovedEnd: `Fin aprobado`,
     executionActual: `Avance real`,
@@ -1890,6 +1891,7 @@ var Lo = {
     executionReport: `Reportar avance`,
     executionSaveReport: `Guardar reporte de avance`,
     executionReportHint: `Actualiza el avance de cada tarea y describe el estado del proyecto. El avance global usa una ponderación por duración de tareas para esta demostración; fórmula definitiva por validar.`,
+    executionTaskProgressShort: `Avance`,
     executionTaskProgress: `Avance de la tarea %`,
     executionTaskComment: `Comentario`,
     executionReportRequired: `Completa fecha, estado actual y próximos pasos. Los porcentajes deben estar entre 0 y 100 y la fecha no puede ser futura ni anterior al último reporte.`,
@@ -3776,21 +3778,21 @@ function al({ proposal: e, project: t }) {
   return (0, B.jsxs)(`div`, {
     className: `space-y-4`,
     children: [
+      // Indicadores con la KpiCard del portal (misma tarjeta que el resumen del listado).
       (0, B.jsx)(`div`, {
-        className: `grid gap-3 sm:grid-cols-3`,
+        className: `grid gap-4 sm:grid-cols-3`,
         children: [
-          [`executionExpected`, t.expected],
-          [`executionActual`, t.progress],
-          [`executionImplementation`, t.implementation],
-        ].map(([e, t]) =>
-          (0, B.jsxs)(
-            H,
+          [`executionExpected`, t.expected, `calendar`],
+          [`executionActual`, t.progress, `trendup`],
+          [`executionImplementation`, t.implementation, `circle_check`],
+        ].map(([e, t, ic]) =>
+          (0, B.jsx)(
+            KpiCard,
             {
-              className: `p-5`,
-              children: [
-                (0, B.jsx)(`p`, { className: `text-xs text-muted-foreground`, children: W(e) }),
-                (0, B.jsxs)(`p`, { className: `mt-2 text-2xl font-bold text-primary`, children: [t, `%`] }),
-              ],
+              label: W(e),
+              value: `${t}%`,
+              icon: (0, B.jsx)(Icon, { name: ic, size: 16, color: `currentColor` }),
+              iconBg: `#EEF1FB`,
             },
             e,
           ),
@@ -3803,18 +3805,18 @@ function al({ proposal: e, project: t }) {
           children: [
             [`leader`, t.owner],
             [`sponsor`, e.general.sponsor],
-            [`executionApprovedEnd`, e.general.end],
+            [`executionApprovedEnd`, Xm(e.general.end)],
             [`businessUnit`, t.unit],
-            [`executionReportDate`, n?.date || W(`executionNoReport`)],
+            [`executionReportDate`, n?.date ? Xm(n.date) : W(`executionNoReport`)],
             [`phase`, t.phase ? W(t.phase) : `—`],
           ].map(([e, n]) =>
             (0, B.jsxs)(
               `div`,
               {
                 children: [
-                  (0, B.jsx)(`dt`, { className: `text-xs text-muted-foreground`, children: W(e) }),
+                  (0, B.jsx)(`dt`, { className: `text-xs font-medium text-muted-foreground`, children: W(e) }),
                   (0, B.jsx)(`dd`, {
-                    className: `mt-1 text-sm font-semibold`,
+                    className: `mt-1 text-sm font-semibold text-foreground`,
                     children: e === `phase` ? (0, B.jsx)(Go, { project: t }) : n,
                   }),
                 ],
@@ -3851,7 +3853,7 @@ function al({ proposal: e, project: t }) {
               {
                 className: `mt-3 rounded-lg border border-border p-3 text-xs`,
                 children: [
-                  (0, B.jsxs)(PSummary, { children: [e.date, ` · `, e.progress, `% · `, e.author] }),
+                  (0, B.jsxs)(PSummary, { children: [Xm(e.date), ` · `, e.progress, `% · `, e.author] }),
                   (0, B.jsx)(`p`, { className: `mt-2`, children: e.summary }),
                   (0, B.jsx)(`p`, { className: `mt-2`, children: e.next }),
                 ],
@@ -3859,7 +3861,7 @@ function al({ proposal: e, project: t }) {
               e.id,
             ),
           ),
-          !e.execution?.reports.length && (0, B.jsx)(`p`, { className: `mt-3 text-xs`, children: W(`executionNoReport`) }),
+          !e.execution?.reports.length && (0, B.jsx)(PEmpty, { text: W(`executionNoReportYet`) }),
         ],
       }),
     ],
@@ -4001,7 +4003,7 @@ function sl({ proposal: e, project: t, editable: n, save: r }) {
               className: `grid gap-4 sm:grid-cols-2`,
               children: [
                 (0, B.jsxs)(`label`, {
-                  className: `text-xs`,
+                  className: `block text-xs font-semibold`,
                   children: [
                     W(`measurementDate`),
                     (0, B.jsx)(PInput, {
@@ -4009,12 +4011,12 @@ function sl({ proposal: e, project: t, editable: n, save: r }) {
                       value: c,
                       max: _s(),
                       onChange: (e) => l(e.target.value),
-                      className: `mt-1 w-full rounded-lg border border-border p-2`,
+                      className: `mt-1.5 w-full`,
                     }),
                   ],
                 }),
                 (0, B.jsxs)(`label`, {
-                  className: `text-xs`,
+                  className: `block text-xs font-semibold`,
                   children: [
                     W(`executionImplementation`),
                     ` %`,
@@ -4024,34 +4026,34 @@ function sl({ proposal: e, project: t, editable: n, save: r }) {
                       max: `100`,
                       value: m,
                       onChange: (e) => h(e.target.value),
-                      className: `mt-1 w-full rounded-lg border border-border p-2`,
+                      className: `mt-1.5 w-full`,
                     }),
                   ],
                 }),
                 (0, B.jsxs)(`label`, {
-                  className: `text-xs`,
+                  className: `block text-xs font-semibold`,
                   children: [
                     W(`executionSummary`),
                     (0, B.jsx)(PTextarea, {
                       value: u,
                       onChange: (e) => d(e.target.value),
-                      className: `mt-1 w-full rounded-lg border border-border p-2`,
+                      className: `mt-1.5 w-full`,
                     }),
                   ],
                 }),
                 (0, B.jsxs)(`label`, {
-                  className: `text-xs`,
+                  className: `block text-xs font-semibold`,
                   children: [
                     W(`executionNext`),
                     (0, B.jsx)(PTextarea, {
                       value: f,
                       onChange: (e) => p(e.target.value),
-                      className: `mt-1 w-full rounded-lg border border-border p-2`,
+                      className: `mt-1.5 w-full`,
                     }),
                   ],
                 }),
                 (0, B.jsxs)(`label`, {
-                  className: `text-xs`,
+                  className: `block text-xs font-semibold`,
                   children: [
                     W(`executionCaptured`),
                     (0, B.jsx)(PInput, {
@@ -4059,26 +4061,55 @@ function sl({ proposal: e, project: t, editable: n, save: r }) {
                       min: `0`,
                       value: g,
                       onChange: (e) => _(e.target.value),
-                      className: `mt-1 w-full rounded-lg border border-border p-2`,
+                      className: `mt-1.5 w-full`,
                     }),
                   ],
                 }),
                 (0, B.jsx)(`p`, { className: `self-center text-xs text-muted-foreground`, children: W(`executionCapturedHint`) }),
               ],
             }),
+          !n &&
+            !!i.length &&
+            (0, B.jsx)(`ul`, {
+              className: `divide-y divide-border rounded-lg border border-border`,
+              children: i.map((e) =>
+                (0, B.jsxs)(
+                  `li`,
+                  {
+                    className: `grid items-center gap-3 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_240px]`,
+                    children: [
+                      (0, B.jsxs)(`div`, {
+                        className: `min-w-0`,
+                        children: [
+                          (0, B.jsx)(`p`, { className: `text-sm font-semibold text-foreground`, children: e.name }),
+                          (0, B.jsxs)(`p`, {
+                            className: `mt-0.5 text-xs text-muted-foreground`,
+                            children: [e.deliveryName, ` · `, e.owner, o[e.id]?.comment ? ` · ${o[e.id].comment}` : ``],
+                          }),
+                        ],
+                      }),
+                      (0, B.jsx)(ProgressBar, { value: Number(o[e.id]?.progress) || 0, label: W(`executionTaskProgressShort`) }),
+                    ],
+                  },
+                  e.id,
+                ),
+              ),
+            }),
+          n &&
           i.map((e) =>
             (0, B.jsxs)(
-              `fieldset`,
+              `section`,
               {
-                className: `rounded-xl border border-border p-4`,
+                className: `rounded-lg border border-border bg-white p-4`,
+                'aria-label': e.name,
                 children: [
-                  (0, B.jsx)(`legend`, { className: `px-1 text-sm font-semibold`, children: e.name }),
-                  (0, B.jsxs)(`p`, { className: `mb-3 text-xs text-muted-foreground`, children: [e.deliveryName, ` · `, e.owner] }),
+                  (0, B.jsx)(`h3`, { className: `text-sm font-semibold text-foreground`, children: e.name }),
+                  (0, B.jsxs)(`p`, { className: `mt-0.5 mb-3 text-xs text-muted-foreground`, children: [e.deliveryName, ` · `, e.owner] }),
                   (0, B.jsxs)(`div`, {
                     className: `grid gap-3 sm:grid-cols-2`,
                     children: [
                       (0, B.jsxs)(`label`, {
-                        className: `text-xs`,
+                        className: `block text-xs font-semibold`,
                         children: [
                           W(`executionTaskProgress`),
                           (0, B.jsx)(PInput, {
@@ -4088,19 +4119,19 @@ function sl({ proposal: e, project: t, editable: n, save: r }) {
                             max: `100`,
                             value: o[e.id]?.progress ?? ``,
                             onChange: (t) => b(e.id, `progress`, t.target.value),
-                            className: `mt-1 w-full rounded-lg border border-border p-2`,
+                            className: `mt-1.5 w-full`,
                           }),
                         ],
                       }),
                       (0, B.jsxs)(`label`, {
-                        className: `text-xs`,
+                        className: `block text-xs font-semibold`,
                         children: [
                           W(`executionTaskComment`),
                           (0, B.jsx)(PInput, {
                             disabled: !n,
                             value: o[e.id]?.comment ?? ``,
                             onChange: (t) => b(e.id, `comment`, t.target.value),
-                            className: `mt-1 w-full rounded-lg border border-border p-2`,
+                            className: `mt-1.5 w-full`,
                           }),
                         ],
                       }),
@@ -4125,11 +4156,15 @@ function sl({ proposal: e, project: t, editable: n, save: r }) {
             (0, B.jsx)(`p`, { className: `text-xs text-muted-foreground`, children: W(`executionReplanHint`) }),
             i.map((e) =>
               (0, B.jsxs)(
-                `fieldset`,
+                `section`,
                 {
-                  className: `rounded-lg border border-border p-3`,
+                  className: `rounded-lg border border-border bg-white p-4`,
+                  'aria-label': e.name,
                   children: [
-                    (0, B.jsx)(`legend`, { className: `text-xs`, children: e.name }),
+                    (0, B.jsxs)(`h3`, {
+                      className: `mb-3 text-sm font-semibold text-foreground`,
+                      children: [e.name, (0, B.jsxs)(`span`, { className: `ml-2 text-xs font-normal text-muted-foreground`, children: [`Entre el `, Xm(e.deliveryStart), ` y el `, Xm(e.deliveryEnd)] })],
+                    }),
                     (0, B.jsx)(`div`, {
                       className: `grid gap-3 sm:grid-cols-2`,
                       children: [
@@ -4139,7 +4174,7 @@ function sl({ proposal: e, project: t, editable: n, save: r }) {
                         (0, B.jsxs)(
                           `label`,
                           {
-                            className: `text-xs`,
+                            className: `block text-xs font-semibold`,
                             children: [
                               W(n),
                               (0, B.jsx)(PInput, {
@@ -4148,7 +4183,7 @@ function sl({ proposal: e, project: t, editable: n, save: r }) {
                                 max: e.deliveryEnd,
                                 value: o[e.id]?.[t] ?? ``,
                                 onChange: (n) => b(e.id, t, n.target.value),
-                                className: `mt-1 w-full rounded-lg border border-border p-2`,
+                                className: `mt-1.5 w-full`,
                               }),
                             ],
                           },
@@ -4203,21 +4238,21 @@ function cl({ proposal: e, project: t, editable: n, save: r }) {
         children: [
           (0, B.jsx)(`h2`, { className: `text-lg font-bold text-primary`, children: W(`executionFunding`) }),
           (0, B.jsx)(`div`, {
-            className: `grid gap-3 sm:grid-cols-4`,
+            className: `mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4`,
             children: [
-              [`sapApproved`, t.sap],
-              [`real`, t.sap === null ? null : t.spent],
-              [`committed`, t.sap === null ? null : t.committed],
-              [`available`, t.sap === null ? null : t.sap - t.spent - t.committed],
-            ].map(([e, t]) =>
-              (0, B.jsxs)(
-                `div`,
+              [`sapApproved`, t.sap, `dollar`],
+              [`real`, t.sap === null ? null : t.spent, `chart`],
+              [`committed`, t.sap === null ? null : t.committed, `lock`],
+              [`available`, t.sap === null ? null : t.sap - t.spent - t.committed, `circle_check`],
+            ].map(([e, t, ic]) =>
+              (0, B.jsx)(
+                KpiCard,
                 {
-                  className: `rounded-lg bg-info-surface p-3`,
-                  children: [
-                    (0, B.jsx)(`p`, { className: `text-xs`, children: W(e) }),
-                    (0, B.jsx)(`strong`, { children: t === null ? `—` : q(Number(t)) }),
-                  ],
+                  label: W(e),
+                  value: t === null ? `—` : q(Number(t)),
+                  valueSize: `md`,
+                  icon: (0, B.jsx)(Icon, { name: ic, size: 16, color: `currentColor` }),
+                  iconBg: `#EEF1FB`,
                 },
                 e,
               ),
@@ -4226,12 +4261,12 @@ function cl({ proposal: e, project: t, editable: n, save: r }) {
           (0, B.jsx)(`div`, {
             className: `mt-4 overflow-auto`,
             children: (0, B.jsxs)(`table`, {
-              className: `w-full min-w-[650px] text-left text-xs`,
+              className: `w-full min-w-[650px] text-left text-sm`,
               children: [
                 (0, B.jsx)(PThead, {
                   children: (0, B.jsx)(PTr, {
-                    children: [`executionPep`, `scope`, `concept`, `sapApproved`, `real`, `committed`, `available`].map((e) =>
-                      (0, B.jsx)(PTh, { className: `p-3`, children: W(e === `concept` ? `Concepto` : e) }, e),
+                    children: [`executionPep`, `scope`, `concept`, `sapApproved`, `real`, `committed`, `available`].map((e, i) =>
+                      (0, B.jsx)(PTh, { className: z(`p-3`, i > 2 && `text-right`), children: W(e === `concept` ? `Concepto` : e) }, e),
                     ),
                   }),
                 }),
@@ -4247,7 +4282,7 @@ function cl({ proposal: e, project: t, editable: n, save: r }) {
                           (0, B.jsxs)(PTd, { className: `p-3`, children: [e.country, ` · `, s_area || e.unit] }),
                           (0, B.jsx)(PTd, { className: `p-3`, children: e.concept }),
                           [e.budget, e.real, e.committed, e.budget === null ? null : e.budget - (e.real ?? 0) - (e.committed ?? 0)].map(
-                            (e, t) => (0, B.jsx)(PTd, { className: `p-3`, children: e === null ? `—` : q(e) }, t),
+                            (e, t) => (0, B.jsx)(PTd, { className: `p-3 text-right tabular-nums`, children: e === null ? `—` : q(e) }, t),
                           ),
                         ],
                       },
@@ -4273,7 +4308,7 @@ function cl({ proposal: e, project: t, editable: n, save: r }) {
                     className: `grid gap-3 sm:grid-cols-2`,
                     children: [
                       (0, B.jsxs)(`label`, {
-                        className: `text-xs`,
+                        className: `block text-xs font-semibold`,
                         children: [
                           W(`executionForecastStart`),
                           (0, B.jsx)(PInput, {
@@ -4282,12 +4317,12 @@ function cl({ proposal: e, project: t, editable: n, save: r }) {
                             disabled: !n,
                             value: u,
                             onChange: (e) => d(e.target.value),
-                            className: `mt-1 w-full rounded-lg border border-border p-2`,
+                            className: `mt-1.5 w-full`,
                           }),
                         ],
                       }),
                       (0, B.jsxs)(`label`, {
-                        className: `text-xs`,
+                        className: `block text-xs font-semibold`,
                         children: [
                           W(`executionForecastEnd`),
                           (0, B.jsx)(PInput, {
@@ -4295,21 +4330,21 @@ function cl({ proposal: e, project: t, editable: n, save: r }) {
                             disabled: !n,
                             value: f,
                             onChange: (e) => p(e.target.value),
-                            className: `mt-1 w-full rounded-lg border border-border p-2`,
+                            className: `mt-1.5 w-full`,
                           }),
                         ],
                       }),
                     ],
                   }),
                   (0, B.jsx)(`div`, {
-                    className: `grid grid-cols-2 gap-3 sm:grid-cols-4`,
+                    className: `grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-6`,
                     children: m.slice(0, 60).map((e) =>
                       (0, B.jsxs)(
                         `label`,
                         {
-                          className: `text-xs`,
+                          className: `block text-xs font-semibold`,
                           children: [
-                            e,
+                            Rl_mes(e),
                             (0, B.jsx)(PInput, {
                               'aria-label': `${W(`executionForecast`)} ${e}`,
                               type: `number`,
@@ -4318,7 +4353,7 @@ function cl({ proposal: e, project: t, editable: n, save: r }) {
                               disabled: !n,
                               value: o[e] ?? ``,
                               onChange: (t) => s((n) => ({ ...n, [e]: t.target.value })),
-                              className: `mt-1 w-full rounded-lg border border-border p-2`,
+                              className: `mt-1.5 w-full`,
                             }),
                           ],
                         },
@@ -4326,12 +4361,24 @@ function cl({ proposal: e, project: t, editable: n, save: r }) {
                       ),
                     ),
                   }),
-                  (0, B.jsxs)(`div`, {
-                    className: `flex flex-wrap gap-5 text-sm`,
+                  (0, B.jsx)(`dl`, {
+                    className: `grid gap-2 rounded-lg bg-info-surface px-4 py-3 text-sm sm:grid-cols-2`,
                     children: [
-                      (0, B.jsxs)(`p`, { children: [W(`executionForecastTotal`), `: `, (0, B.jsx)(`strong`, { children: q(g) })] }),
-                      (0, B.jsxs)(`p`, { children: [W(`executionToProject`), `: `, (0, B.jsx)(`strong`, { children: q(h - g) })] }),
-                    ],
+                      [`executionForecastTotal`, g],
+                      [`executionToProject`, h - g],
+                    ].map(([k, v]) =>
+                      (0, B.jsxs)(
+                        `div`,
+                        {
+                          className: `flex items-center justify-between gap-3`,
+                          children: [
+                            (0, B.jsx)(`dt`, { className: `font-semibold text-primary`, children: W(k) }),
+                            (0, B.jsx)(`dd`, { className: `font-bold text-primary tabular-nums`, children: q(v) }),
+                          ],
+                        },
+                        k,
+                      ),
+                    ),
                   }),
                   n && (0, B.jsx)(V, { onClick: _, children: W(`executionForecastSave`) }),
                 ],
@@ -4342,7 +4389,7 @@ function cl({ proposal: e, project: t, editable: n, save: r }) {
     ],
   })
 }
-function ll({ proposal: e, editable: t, save: n }) {
+function ll_body({ proposal: e, editable: t, save: n }) {
   let [r, i] = (0, k.useState)(`endDate`),
     [a, o] = (0, k.useState)(``),
     [s, c] = (0, k.useState)(``),
@@ -4382,49 +4429,42 @@ function ll({ proposal: e, editable: t, save: n }) {
   return (0, B.jsxs)(`div`, {
     className: `space-y-4`,
     children: [
-      (0, B.jsxs)(H, {
-        className: `p-5`,
-        children: [
-          (0, B.jsx)(`h2`, { className: `text-lg font-bold text-primary`, children: W(`executionRequests`) }),
-          (0, B.jsx)(`p`, { className: `mt-2 text-xs text-muted-foreground`, children: W(`executionRequestHelp`) }),
-        ],
-      }),
       t &&
         (0, B.jsxs)(H, {
           className: `space-y-3 p-5`,
           children: [
             (0, B.jsx)(`h3`, { className: `font-semibold text-primary`, children: W(`executionCreateRequest`) }),
             (0, B.jsxs)(`label`, {
-              className: `block max-w-sm text-xs`,
+              className: `block max-w-sm text-xs font-semibold`,
               children: [
                 W(`executionRequestType`),
                 (0, B.jsx)(PSelect, {
                   value: r,
                   onChange: (e) => i(e.target.value),
-                  className: `mt-1 w-full rounded-lg border border-border p-2`,
+                  className: `mt-1.5 w-full`,
                   children: ws.map((e) => (0, B.jsx)(`option`, { value: e, children: W(e) }, e)),
                 }),
               ],
             }),
             (0, B.jsxs)(`label`, {
-              className: `block text-xs`,
+              className: `block text-xs font-semibold`,
               children: [
                 W(`executionRequestReason`),
                 (0, B.jsx)(PTextarea, {
                   value: a,
                   onChange: (e) => o(e.target.value),
-                  className: `mt-1 w-full rounded-lg border border-border p-3`,
+                  className: `mt-1.5 w-full`,
                 }),
               ],
             }),
             (0, B.jsxs)(`label`, {
-              className: `block text-xs`,
+              className: `block text-xs font-semibold`,
               children: [
                 W(`executionRequestedChange`),
                 (0, B.jsx)(PTextarea, {
                   value: s,
                   onChange: (e) => c(e.target.value),
-                  className: `mt-1 w-full rounded-lg border border-border p-3`,
+                  className: `mt-1.5 w-full`,
                 }),
               ],
             }),
@@ -4443,13 +4483,10 @@ function ll({ proposal: e, editable: t, save: n }) {
                 className: `flex flex-wrap justify-between gap-3`,
                 children: [
                   (0, B.jsx)(`h3`, { className: `font-semibold text-primary`, children: W(e.type) }),
-                  (0, B.jsx)(`span`, {
-                    className: `rounded-full bg-warning-surface px-3 py-1 text-xs text-warning`,
-                    children: W(`executionRequestStatus`),
-                  }),
+                  (0, B.jsx)(Io, { tone: `warning`, children: W(`executionRequestStatus`) }),
                 ],
               }),
-              (0, B.jsxs)(`p`, { className: `text-xs text-muted-foreground`, children: [e.date, ` · `, e.id.slice(0, 8)] }),
+              (0, B.jsxs)(`p`, { className: `text-xs text-muted-foreground`, children: [Xm(e.date), ` · `, e.id.slice(0, 8)] }),
               (0, B.jsx)(`p`, { className: `text-sm`, children: e.reason }),
               (0, B.jsxs)(`dl`, {
                 className: `grid gap-3 sm:grid-cols-2`,
@@ -4477,7 +4514,28 @@ function ll({ proposal: e, editable: t, save: n }) {
           e.id,
         ),
       ),
-      !d.requests.length && (0, B.jsx)(H, { className: `p-6 text-sm text-muted-foreground`, children: W(`executionRequestEmpty`) }),
+    ],
+  })
+}
+// Solicitudes: encabezado, historial y vacío en una sola card, como las demás pestañas.
+function ll({ proposal: e, editable: t, save: n }) {
+  let d = vs(e)
+  return (0, B.jsxs)(`div`, {
+    className: `space-y-4`,
+    children: [
+      (0, B.jsxs)(H, {
+        className: `space-y-4 p-5`,
+        children: [
+          (0, B.jsxs)(`div`, {
+            children: [
+              (0, B.jsx)(`h2`, { className: `text-lg font-bold text-primary`, children: W(`executionRequests`) }),
+              (0, B.jsx)(`p`, { className: `mt-1 text-xs text-muted-foreground`, children: W(`executionRequestHelp`) }),
+            ],
+          }),
+          !d.requests.length && (0, B.jsx)(PEmpty, { text: W(`executionRequestEmpty`) }),
+        ],
+      }),
+      (0, B.jsx)(ll_body, { proposal: e, editable: t, save: n }),
     ],
   })
 }
@@ -4494,58 +4552,84 @@ function ul({ proposal: e, editable: t, save: n }) {
     let t = [...i, { ...o, id: crypto.randomUUID() }]
     ;(a(t), n(xs(e, { risks: t })), s({ type: `Riesgo`, status: `Abierto` }), (l(``), pmoToast(W(`executionSaved`))))
   }
+  // Riesgos: una card con la lista; el PMO ve el estado como badge y el líder lo cambia con el select del portal.
+  let tone = { Abierto: `danger`, 'En mitigación': `warning`, Pospuesto: `neutral`, Cerrado: `success` }
   return (0, B.jsxs)(`div`, {
     className: `space-y-4`,
     children: [
-      i.map((e) =>
-        (0, B.jsxs)(
-          H,
-          {
-            className: `space-y-3 p-5`,
+      (0, B.jsxs)(H, {
+        className: `space-y-4 p-5`,
+        children: [
+          (0, B.jsxs)(`div`, {
+            className: `flex flex-wrap items-baseline justify-between gap-2`,
             children: [
-              (0, B.jsx)(`h3`, { className: `font-semibold text-primary`, children: e.name }),
-              (0, B.jsxs)(`p`, { className: `text-xs`, children: [e.type, ` · `, e.owner, ` · `, e.due] }),
-              (0, B.jsx)(`p`, { className: `text-sm`, children: e.mitigation }),
-              (0, B.jsxs)(`label`, {
-                className: `block text-xs`,
-                children: [
-                  W(`executionRiskStatus`),
-                  (0, B.jsx)(PSelect, {
-                    disabled: !t,
-                    value: e.status,
-                    onChange: (t) => a((n) => n.map((n) => (n.id === e.id ? { ...n, status: t.target.value } : n))),
-                    className: `ml-3 rounded-lg border border-border p-2`,
-                    children: [`Abierto`, `En mitigación`, `Pospuesto`, `Cerrado`].map((e) => (0, B.jsx)(`option`, { children: e }, e)),
-                  }),
-                ],
-              }),
+              (0, B.jsx)(`h2`, { className: `text-lg font-bold text-primary`, children: W(`executionRisks`) }),
+              (0, B.jsxs)(`span`, { className: `text-xs text-muted-foreground`, children: [i.length, ` `, i.length === 1 ? `registro` : `registros`] }),
             ],
-          },
-          e.id,
-        ),
-      ),
-      t &&
-        (0, B.jsx)(V, {
-          variant: `outline`,
-          onClick: () => {
-            ;(n(xs(e, { risks: i })), (l(``), pmoToast(W(`executionSaved`))))
-          },
-          children: W(`executionRiskSave`),
-        }),
+          }),
+          !i.length && (0, B.jsx)(PEmpty, { text: W(`emptyRows`) }),
+          !!i.length &&
+            (0, B.jsx)(`ul`, {
+              className: `divide-y divide-border rounded-lg border border-border`,
+              children: i.map((e) =>
+                (0, B.jsxs)(
+                  `li`,
+                  {
+                    className: `grid gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_200px] sm:items-start`,
+                    children: [
+                      (0, B.jsxs)(`div`, {
+                        className: `min-w-0`,
+                        children: [
+                          (0, B.jsx)(`h3`, { className: `text-sm font-semibold text-foreground`, children: e.name }),
+                          (0, B.jsxs)(`p`, { className: `mt-0.5 text-xs text-muted-foreground`, children: [e.type, ` · `, e.owner, ` · `, Xm(e.due)] }),
+                          (0, B.jsx)(`p`, { className: `mt-2 text-sm`, children: e.mitigation }),
+                        ],
+                      }),
+                      t
+                        ? (0, B.jsxs)(`label`, {
+                            className: `block text-xs font-semibold`,
+                            children: [
+                              W(`executionRiskStatus`),
+                              (0, B.jsx)(PSelect, {
+                                value: e.status,
+                                onChange: (t) => a((n) => n.map((n) => (n.id === e.id ? { ...n, status: t.target.value } : n))),
+                                className: `mt-1.5 w-full`,
+                                children: [`Abierto`, `En mitigación`, `Pospuesto`, `Cerrado`].map((e) => (0, B.jsx)(`option`, { value: e, children: e }, e)),
+                              }),
+                            ],
+                          })
+                        : (0, B.jsx)(`div`, { className: `sm:text-right`, children: (0, B.jsx)(Io, { tone: tone[e.status] ?? `neutral`, children: e.status }) }),
+                    ],
+                  },
+                  e.id,
+                ),
+              ),
+            }),
+          t &&
+            !!i.length &&
+            (0, B.jsx)(V, {
+              variant: `outline`,
+              onClick: () => {
+                ;(n(xs(e, { risks: i })), (l(``), pmoToast(W(`executionSaved`))))
+              },
+              children: W(`executionRiskSave`),
+            }),
+        ],
+      }),
       t &&
         (0, B.jsxs)(H, {
           className: `space-y-3 p-5`,
           children: [
             (0, B.jsx)(`h3`, { className: `font-semibold text-primary`, children: W(`executionRiskNew`) }),
             (0, B.jsxs)(`label`, {
-              className: `block text-xs`,
+              className: `block max-w-xs text-xs font-semibold`,
               children: [
                 W(`executionRiskType`),
                 (0, B.jsxs)(PSelect, {
                   value: o.type,
                   onChange: (e) => s({ ...o, type: e.target.value }),
-                  className: `ml-3 rounded-lg border border-border p-2`,
-                  children: [(0, B.jsx)(`option`, { children: `Riesgo` }), (0, B.jsx)(`option`, { children: `Issue` })],
+                  className: `mt-1.5 w-full`,
+                  children: [(0, B.jsx)(`option`, { value: `Riesgo`, children: `Riesgo` }), (0, B.jsx)(`option`, { value: `Issue`, children: `Issue` })],
                 }),
               ],
             }),
@@ -4562,17 +4646,17 @@ function ul({ proposal: e, editable: t, save: n }) {
                   {
                     className:
                       e === `mitigation`
-                        ? `text-xs sm:col-span-2 xl:col-span-4`
+                        ? `block text-xs font-semibold sm:col-span-2 xl:col-span-4`
                         : e === `name`
-                          ? `text-xs xl:col-span-2`
-                          : `min-w-0 text-xs`,
+                          ? `block text-xs font-semibold xl:col-span-2`
+                          : `block min-w-0 text-xs font-semibold`,
                     children: [
                       W(t),
                       (0, B.jsx)(PInput, {
                         type: e === `due` ? `date` : `text`,
                         value: o[e] ?? ``,
                         onChange: (t) => s({ ...o, [e]: t.target.value }),
-                        className: `mt-1 w-full rounded-lg border border-border p-2`,
+                        className: `mt-1.5 w-full`,
                       }),
                     ],
                   },
@@ -4584,7 +4668,6 @@ function ul({ proposal: e, editable: t, save: n }) {
           ],
         }),
       (0, B.jsx)(PmoStatus, { className: ``, message: c }),
-      !i.length && !t && (0, B.jsx)(PEmpty, { text: W(`emptyRows`) }),
     ],
   })
 }
@@ -4628,7 +4711,7 @@ function dl({ proposal: e, metric: t, canReport: n }) {
             `div`,
             {
               children: [
-                (0, B.jsx)(`dt`, { className: `text-[10px] text-muted-foreground`, children: W(e) }),
+                (0, B.jsx)(`dt`, { className: `text-xs font-medium text-muted-foreground`, children: W(e) }),
                 (0, B.jsxs)(`dd`, { className: `mt-1 text-sm font-bold`, children: [n, ` `, e === `metricActual` && !p ? `` : t.unit] }),
               ],
             },
@@ -4638,7 +4721,7 @@ function dl({ proposal: e, metric: t, canReport: n }) {
       }),
       (0, B.jsxs)(`p`, {
         className: `text-xs text-muted-foreground`,
-        children: [W(`measurementStarts`), `: `, t.start, ` · `, W(`measurementValidator`), `: `, t.validator],
+        children: [W(`measurementStarts`), `: `, Xm(t.start), ` · `, W(`measurementValidator`), `: `, t.validator],
       }),
       (0, B.jsxs)(`p`, { className: `mt-2 text-xs`, children: [W(`measurementSource`), `: `, p?.source ?? t.source] }),
       n &&
@@ -4651,7 +4734,7 @@ function dl({ proposal: e, metric: t, canReport: n }) {
               className: `grid gap-3 sm:grid-cols-2`,
               children: [
                 (0, B.jsxs)(`label`, {
-                  className: `text-xs`,
+                  className: `block text-xs font-semibold`,
                   children: [
                     W(`measurementDate`),
                     (0, B.jsx)(PInput, {
@@ -4660,12 +4743,12 @@ function dl({ proposal: e, metric: t, canReport: n }) {
                       min: t.start,
                       value: o,
                       onChange: (e) => s(e.target.value),
-                      className: `mt-1 w-full rounded-lg border border-border p-2`,
+                      className: `mt-1.5 w-full`,
                     }),
                   ],
                 }),
                 (0, B.jsxs)(`label`, {
-                  className: `text-xs`,
+                  className: `block text-xs font-semibold`,
                   children: [
                     W(`measurementValue`),
                     ` · `,
@@ -4676,19 +4759,19 @@ function dl({ proposal: e, metric: t, canReport: n }) {
                       step: `any`,
                       value: i,
                       onChange: (e) => a(e.target.value),
-                      className: `mt-1 w-full rounded-lg border border-border p-2`,
+                      className: `mt-1.5 w-full`,
                     }),
                   ],
                 }),
                 (0, B.jsxs)(`label`, {
-                  className: `text-xs sm:col-span-2`,
+                  className: `block text-xs font-semibold sm:col-span-2`,
                   children: [
                     W(`measurementSource`),
                     (0, B.jsx)(PInput, {
                       'aria-label': W(`measurementSource`),
                       value: c,
                       onChange: (e) => l(e.target.value),
-                      className: `mt-1 w-full rounded-lg border border-border p-2`,
+                      className: `mt-1.5 w-full`,
                     }),
                   ],
                 }),
@@ -4707,13 +4790,22 @@ function dl({ proposal: e, metric: t, canReport: n }) {
               children: [W(`measurementHistory`), ` · `, f.length],
             }),
             (0, B.jsx)(`ul`, {
-              className: `mt-3 space-y-2`,
+              className: `mt-3 divide-y divide-border rounded-lg border border-border`,
               children: f.map((e) =>
                 (0, B.jsxs)(
                   `li`,
                   {
-                    className: `rounded-lg bg-info-surface p-3 text-xs`,
-                    children: [e.date, ` · `, e.value, ` `, t.unit, (0, B.jsx)(`p`, { className: `mt-1`, children: e.source })],
+                    className: `flex flex-wrap items-baseline justify-between gap-2 px-4 py-3 text-sm`,
+                    children: [
+                      (0, B.jsxs)(`span`, {
+                        className: `min-w-0`,
+                        children: [
+                          (0, B.jsx)(`span`, { className: `font-semibold`, children: Xm(e.date) }),
+                          (0, B.jsx)(`span`, { className: `block text-xs text-muted-foreground`, children: e.source }),
+                        ],
+                      }),
+                      (0, B.jsxs)(`strong`, { className: `tabular-nums`, children: [e.value, ` `, t.unit] }),
+                    ],
                   },
                   e.id,
                 ),
@@ -4810,13 +4902,13 @@ function ml({ proposal: e, editable: t }) {
     className: `space-y-4`,
     children: [
       (0, B.jsx)(fl, { projectId: e.id, canReport: t }),
-      (0, B.jsxs)(H, {
-        className: `p-5`,
-        children: [
-          (0, B.jsx)(`h3`, { className: `font-semibold text-primary`, children: W(`executionCaptured`) }),
-          (0, B.jsx)(`p`, { className: `mt-2 text-xl font-bold`, children: Ss(e) ? q(Number(Ss(e).captured) || 0) : W(`noMeasurement`) }),
-          (0, B.jsx)(`p`, { className: `mt-2 text-xs text-muted-foreground`, children: W(`executionCapturedHint`) }),
-        ],
+      (0, B.jsx)(KpiCard, {
+        label: W(`executionCaptured`),
+        value: Ss(e) ? q(Number(Ss(e).captured) || 0) : W(`noMeasurement`),
+        valueSize: `md`,
+        icon: (0, B.jsx)(Icon, { name: `trendup`, size: 16, color: `currentColor` }),
+        iconBg: `#EEF1FB`,
+        delta: (0, B.jsx)(`span`, { className: `text-muted-foreground`, children: W(`executionCapturedHint`) }),
       }),
       (0, B.jsxs)(H, {
         className: `p-5`,
@@ -4830,29 +4922,35 @@ function ml({ proposal: e, editable: t }) {
                 className: `mt-5`,
                 children: [
                   (0, B.jsx)(`h3`, { className: `text-sm font-semibold`, children: W(t === `benefits` ? `benefitTotal` : `postTotal`) }),
-                  e.rows[t].map((e) =>
-                    (0, B.jsxs)(
-                      `div`,
-                      {
-                        className: `mt-3 rounded-lg border border-border p-3 text-xs`,
-                        children: [
-                          (0, B.jsx)(`strong`, { children: e.concept || e.kpi }),
-                          (0, B.jsxs)(`p`, {
-                            className: `mt-1`,
-                            children: [
-                              e.country,
-                              ` · `,
-                              e.classification || e.type,
-                              ` · `,
-                              q(ks([e], [`y0`, `y1`, `y2`, `y3`, `y4`, `y5`])),
-                            ],
-                          }),
-                          (0, B.jsx)(`p`, { className: `mt-1`, children: e.description }),
-                        ],
-                      },
-                      e.id,
+                  (0, B.jsx)(`ul`, {
+                    className: `mt-3 divide-y divide-border rounded-lg border border-border`,
+                    children: e.rows[t].map((e, n) =>
+                      (0, B.jsxs)(
+                        `li`,
+                        {
+                          className: `px-4 py-3`,
+                          children: [
+                            (0, B.jsxs)(`div`, {
+                              className: `flex flex-wrap items-baseline gap-x-3 gap-y-1`,
+                              children: [
+                                (0, B.jsxs)(`span`, { className: `text-sm font-bold text-primary`, children: [n + 1, `. `, e.concept || e.kpi] }),
+                                (0, B.jsx)(`span`, {
+                                  className: `text-xs font-semibold text-muted-foreground`,
+                                  children: [e.classification || e.type, e.country, e.unit].filter(Boolean).join(` · `),
+                                }),
+                                (0, B.jsx)(`strong`, {
+                                  className: `ml-auto text-sm text-primary tabular-nums`,
+                                  children: q(ks([e], [`y0`, `y1`, `y2`, `y3`, `y4`, `y5`])),
+                                }),
+                              ],
+                            }),
+                            e.description && (0, B.jsx)(`p`, { className: `mt-1 text-xs text-muted-foreground`, children: e.description }),
+                          ],
+                        },
+                        e.id,
+                      ),
                     ),
-                  ),
+                  }),
                   (0, B.jsx)(pl, { proposal: e, section: t }),
                 ],
               },
@@ -4894,8 +4992,8 @@ function hl({ proposal: e, editable: t, save: n }) {
         children: [
           (0, B.jsx)(`h2`, { className: `text-lg font-bold text-primary`, children: W(`executionClosureState`) }),
           (0, B.jsx)(`p`, { className: `text-sm text-muted-foreground`, children: W(`executionClosureHint`) }),
-          (0, B.jsxs)(`div`, {
-            className: `flex items-center gap-3 text-sm`,
+          (0, B.jsxs)(`label`, {
+            className: `flex w-fit items-center gap-3 text-sm font-medium`,
             children: [
               (0, B.jsx)(Switch, {
                 label: W(`executionDeliveryAccepted`),
@@ -4913,15 +5011,15 @@ function hl({ proposal: e, editable: t, save: n }) {
             (0, B.jsxs)(
               `label`,
               {
-                className: `block text-xs`,
+                className: z(`block text-xs font-semibold`, e === `owner` && `max-w-md`),
                 children: [
                   W(n),
-                  (0, B.jsx)(PTextarea, {
-                    rows: e === `owner` ? 1 : 3,
+                  (0, B.jsx)(e === `owner` ? PInput : PTextarea, {
+                    rows: e === `owner` ? void 0 : 3,
                     disabled: !t,
                     value: i[e] ?? ``,
                     onChange: (t) => a({ ...i, [e]: t.target.value }),
-                    className: `mt-1 w-full rounded-lg border border-border p-3`,
+                    className: `mt-1.5 w-full`,
                   }),
                 ],
               },
@@ -4951,15 +5049,15 @@ function hl({ proposal: e, editable: t, save: n }) {
         children: [
           (0, B.jsx)(`h3`, { className: `font-semibold text-primary`, children: W(`executionFinancialClose`) }),
           (0, B.jsx)(`ul`, {
-            className: `mt-4 space-y-3`,
+            className: `mt-4 divide-y divide-border rounded-lg border border-border`,
             children: [`executionOpenOrders`, `executionHandover`, `executionRua`].map((e) =>
               (0, B.jsxs)(
                 `li`,
                 {
-                  className: `rounded-lg bg-info-surface p-3 text-sm`,
+                  className: `flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm`,
                   children: [
-                    W(e),
-                    (0, B.jsx)(`p`, { className: `mt-1 text-xs text-muted-foreground`, children: W(`executionClosurePending`) }),
+                    (0, B.jsx)(`span`, { className: `font-medium text-foreground`, children: W(e) }),
+                    (0, B.jsx)(Io, { tone: `neutral`, children: W(`executionClosurePending`) }),
                   ],
                 },
                 e,
@@ -5019,13 +5117,21 @@ function _l() {
               className: `flex items-center gap-2 text-xs text-muted-foreground`,
               children: [l.id, ` · `, (0, B.jsx)(Go, { project: l })],
             }),
-            (0, B.jsx)(Button, {
-              variant: `outline`,
-              asChild: !0,
-              children: (0, B.jsx)(Hi, {
-                to: `/proyectos/planificacion/propuesta/` + e + `?from=execution`,
-                children: W(`executionOriginal`),
-              }),
+            // Acciones de la ficha juntas, a la derecha: reportar (líder), solicitudes y propuesta aprobada.
+            (0, B.jsxs)(`div`, {
+              className: `flex flex-wrap items-center gap-3`,
+              children: [
+                d && (0, B.jsx)(V, { onClick: () => s({ tab: `executionDelivery` }), children: W(`executionReport`) }),
+                (0, B.jsx)(V, { variant: `outline`, onClick: () => s({ tab: `executionRequests` }), children: W(`executionRequests`) }),
+                (0, B.jsx)(Button, {
+                  variant: `outline`,
+                  asChild: !0,
+                  children: (0, B.jsx)(Hi, {
+                    to: `/proyectos/planificacion/propuesta/` + e + `?from=execution`,
+                    children: W(`executionOriginal`),
+                  }),
+                }),
+              ],
             }),
           ],
         }),
@@ -5040,27 +5146,7 @@ function _l() {
             count: e === `executionRequests` && c.execution?.requests.length ? c.execution.requests.length : void 0,
           })),
         }),
-        u === `executionOverview` &&
-          (0, B.jsxs)(B.Fragment, {
-            children: [
-              (0, B.jsxs)(`div`, {
-                className: `flex flex-wrap gap-3`,
-                children: [
-                  d &&
-                    (0, B.jsx)(V, {
-                      onClick: () => s({ tab: `executionDelivery` }),
-                      children: W(`executionReport`),
-                    }),
-                  (0, B.jsx)(V, {
-                    variant: `outline`,
-                    onClick: () => s({ tab: `executionRequests` }),
-                    children: W(`executionRequests`),
-                  }),
-                ],
-              }),
-              (0, B.jsx)(al, { ...f }),
-            ],
-          }),
+        u === `executionOverview` && (0, B.jsx)(al, { ...f }),
         u === `executionDelivery` && (0, B.jsx)(sl, { ...f }, e),
         u === `executionBudget` && (0, B.jsx)(cl, { ...f }, e),
         u === `executionRequests` && (0, B.jsx)(ll, { ...f }, e),
