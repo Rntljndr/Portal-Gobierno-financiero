@@ -2,7 +2,7 @@
  * Tablas, estado vacío, acordeón e íconos del módulo PMO con los patrones de Gestión de gastos: celdas de
  * Mis servicios / Forecast, encabezado ordenable (↑/↓), Pagination, EmptyState y acordeón tipo DataAccordion.
  */
-import { Children, isValidElement, useState, type HTMLAttributes, type ReactElement, type ReactNode, type TdHTMLAttributes, type ThHTMLAttributes } from 'react'
+import { Children, isValidElement, useEffect, useState, type HTMLAttributes, type ReactElement, type ReactNode, type TdHTMLAttributes, type ThHTMLAttributes } from 'react'
 import { EmptyState, Icon, Pagination, type IconName } from '@/shared/ui'
 import { cn } from '@/shared/lib/utils'
 import { CELL_VISUAL, TD, TH, layoutClasses } from './pmo-classes'
@@ -80,6 +80,10 @@ export function PDetails({
   onToggle?: (e: { currentTarget: { open: boolean } }) => void
 }) {
   const [open, setOpen] = useState(!!initial)
+  // Si quien lo usa cambia `open` (p. ej. al ir a un pendiente), el panel lo sigue.
+  useEffect(() => {
+    if (initial !== undefined) setOpen(!!initial)
+  }, [initial])
   const items = Children.toArray(children)
   const idx = items.findIndex((c) => isValidElement(c) && c.type === PSummary)
   const summary = idx >= 0 ? (items[idx] as ReactElement<{ children?: ReactNode }>).props.children : null

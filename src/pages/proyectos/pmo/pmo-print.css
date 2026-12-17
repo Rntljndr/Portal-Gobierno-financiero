@@ -205,3 +205,44 @@
     break-after:avoid;
   }
 }
+
+/* Ir a un pendiente: resalta por unos segundos el campo que falta (reunión Planning). */
+.pmo-reveal-flash {
+  outline: 2px solid #b42318;
+  outline-offset: 2px;
+  border-radius: 8px;
+  transition: outline-color .3s;
+}
+
+/* PDF de una propuesta no aprobada: banda y marca de agua «BORRADOR» en cada página (reunión Planning). */
+.proposal-full-pdf .pdf-watermark { display: none; }
+@media print {
+  .proposal-full-pdf.is-draft .pdf-watermark {
+    display: block;
+    position: fixed;
+    top: 42%;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 72pt;
+    font-weight: 800;
+    letter-spacing: 4pt;
+    color: rgba(180, 35, 24, .09);
+    transform: rotate(-30deg);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .proposal-full-pdf .pdf-draft-banner {
+    display: flex;
+    flex-direction: column;
+    gap: 2pt;
+    margin-bottom: 10pt;
+    padding: 6pt 10pt;
+    border: 1pt solid #f2c4bf;
+    border-radius: 6pt;
+    background: #fdecec;
+    color: #b42318;
+    font-size: 8.5pt;
+  }
+  .proposal-full-pdf .pdf-draft-banner strong { font-size: 10pt; letter-spacing: .5pt; }
+}
