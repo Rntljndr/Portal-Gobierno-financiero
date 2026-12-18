@@ -1753,7 +1753,7 @@ function Ms_v2(e) {
       if ([`workflowHistorySend`, `workflowHistoryResend`, `workflowHistoryApproved`, `workflowHistoryRejected`].includes(t.action)) return
     }
 }
-var Ns_v2 = [`name`, `projectId`, `initiative`, `category`, `manager`, `owner`, `responsible`, `countries`, `investmentCountries`, `units`, `capexUnit`, `phase`, `execStatus`, `health`, `reportStatus`, `sapStatus`],
+var Ns_v2 = [`name`, `projectId`, `initiative`, `category`, `manager`, `owner`, `responsible`, `focalPmo`, `countries`, `investmentCountries`, `units`, `capexUnit`, `phase`, `execStatus`, `health`, `reportStatus`, `sapStatus`],
   Ps_v2 = [
     `start`,
     `end`,
@@ -1786,6 +1786,7 @@ function Is_v2(e, t, n) {
       health: n ? (Zo(n) ? `Con alertas` : `Sin alertas`) : ``,
       // Cartera Activa: identificación y semáforo de estado del proyecto (Al día / En riesgo / Desviado).
       projectId: e.id,
+      focalPmo: e.general.pmo ?? ``,
       initiative: e.general.name ?? ``,
       execStatus: n?.status ? W(n.status) : ``,
       capexUnit: e.general.area || n?.unit || ``,
@@ -1859,6 +1860,8 @@ var Lo = {
     executionCapexUnit: `CAPEX UdN | Ud`,
     executionProjectId: `ID`,
     executionColumns: `Columnas`,
+    editing: `Edición`,
+    filterFocalPmo: `Focal PMO`,
     executionViewApproved: `Ver propuesta aprobada`,
     executionOpenFull: `Abrir ficha completa`,
     proposalApprovedVersion: `versión aprobada`,
@@ -2878,6 +2881,7 @@ var jl_v2 = {
   manager: `planningManager`,
   owner: `planningOwner`,
   responsible: `planningResponsible`,
+  focalPmo: `filterFocalPmo`,
   countries: `planningCountry`,
   investmentCountries: `filterInvestmentCountry`,
   units: `planningUnit`,
@@ -2905,7 +2909,7 @@ function Ml_v2({ proposals: e, projects: t = [], stage: n = `planning`, value: r
   ;(0, k.useEffect)(() => l(r), [r])
   let u = Ns_v2.filter((e) => e !== `name`).filter((e) =>
       n === `planning`
-        ? [`name`, `category`, `manager`, `owner`, `responsible`, `countries`, `investmentCountries`, `units`].includes(e)
+        ? [`name`, `category`, `manager`, `owner`, `responsible`, `focalPmo`, `countries`, `units`].includes(e)
         : n === `execution`
           ? [
               `projectId`,
@@ -2925,7 +2929,7 @@ function Ml_v2({ proposals: e, projects: t = [], stage: n = `planning`, value: r
     ),
     d = Ps_v2.filter((e) =>
       n === `planning`
-        ? [`start`, `end`, `investment`, `post`, `benefits`].includes(e)
+        ? [`start`, `end`].includes(e)
         : n === `execution`
           ? [`progress`, `expected`, `implementation`, `end`, `sap`, `spent`, `reportDate`, `requests`, `investment`, `benefits`].includes(e)
           : [`progress`, `expected`, `implementation`, `investment`].includes(e),
@@ -2998,7 +3002,7 @@ function Ml_v2({ proposals: e, projects: t = [], stage: n = `planning`, value: r
                     title: `filterIdentification`,
                     keys: [`projectId`, `initiative`, `phase`, `execStatus`, `category`, `countries`, `investmentCountries`, `units`, `capexUnit`],
                   },
-                  { title: `filterPeople`, keys: [`manager`, `owner`, `responsible`] },
+                  { title: `filterPeople`, keys: [`manager`, `owner`, `responsible`, `focalPmo`] },
                   {
                     title: `filterTracking`,
                     keys: [
@@ -3082,24 +3086,8 @@ function Ml_v2({ proposals: e, projects: t = [], stage: n = `planning`, value: r
                       )
                     : null
                 }),
-                n === `planning` &&
-                  (0, B.jsxs)(`div`, {
-                    children: [
-                      (0, B.jsx)(`span`, { className: `text-xs font-semibold text-muted-foreground`, children: `VAN` }),
-                      (0, B.jsx)(`p`, { className: `mt-2 text-xs text-muted-foreground`, children: W(`filterVanUnavailable`) }),
-                    ],
-                  }),
               ],
             }),
-            n === `planning` &&
-              (0, B.jsx)(`div`, {
-                className: `max-w-xs`,
-                children: (0, B.jsx)(PmoSwitchField, {
-                  label: W(`filterOnlyAdjustments`),
-                  checked: c.adjustments,
-                  onChange: (v) => l({ ...c, adjustments: v }),
-                }),
-              }),
             p && (0, B.jsx)(PmoStatus, { message: W(`filterInvalidRange`) }),
             (0, B.jsxs)(`div`, {
               className: `flex flex-wrap justify-end gap-2 pt-3`,
@@ -3192,10 +3180,12 @@ function Pl_v2({ title: e, description: t, count: n, actions: r }) {
   })
 }
 var ta = {
-  planning: [`draft`, `reviewAdmin`, `submittedAdmin`, `approvedAdmin`, `rejectedAdmin`, `deletedAdmin`],
+  planning: [`editing`, `submittedAdmin`, `approvedAdmin`, `rejectedAdmin`],
   execution: [`notStarted`, `development`, `rollout`, `suspended`, `cancelled`],
   implemented: [`closing`, `finished`],
 }
+// Pestaña de estado: «Edición» agrupa Borrador y Requiere revisión.
+var tabIs = (e, t) => (t === `editing` ? [`draft`, `reviewAdmin`].includes(na(e)) : na(e) === t)
 function na(e) {
   return e.stage === `planning` ? e.admin : e.phase
 }
@@ -3469,7 +3459,7 @@ function $c({ stage: e, projects: t, value: n, onChange: r }) {
     options: a.map((a) => ({
       value: a,
       label: i(a === `submittedAdmin` ? `sentFilter` : a === `notStarted` ? `notStartedFilter` : a || `allStates`),
-      count: t.filter((t) => t.stage === e && (!a || na(t) === a)).length,
+      count: t.filter((t) => t.stage === e && (!a || tabIs(t, a))).length,
     })),
   })
 }
@@ -3484,10 +3474,11 @@ var el = [
     { path: `Reportes`, label: `reports`, icon: gc },
     { path: `CentroApoyo`, label: `support`, icon: fc },
   ]
-function nl({ children: e, title: t = `overview`, counts: n = {}, heading: h, subtitle: s, crumbs: c, actions: a, back: b, hideTabs: ht = !1, hideDemo: hd = !1, crumbLabel: cl }) {
+function nl({ children: e, title: t = `overview`, counts: n = {}, heading: h, titleAddon: ta2, subtitle: s, crumbs: c, actions: a, back: b, hideTabs: ht = !1, hideDemo: hd = !1, crumbLabel: cl }) {
   let { t: i } = Uo()
   return (0, B.jsx)(PmoShell, {
     title: h ?? i(t),
+    titleAddon: ta2,
     subtitle: s,
     crumbs: c,
     actions: a,
@@ -4919,12 +4910,12 @@ function pl({ proposal: e, section: t }) {
       (0, B.jsxs)(
         `div`,
         {
-          className: `min-w-0 rounded-lg border border-border bg-[#FAFBFE] px-1.5 py-1.5`,
+          className: `min-w-0 rounded-lg border border-border bg-[#FAFBFE] px-3 py-2`,
           children: [
-            (0, B.jsx)(`dt`, { className: `truncate text-[10px] font-bold tracking-[0.04em] text-muted-foreground uppercase`, children: e }),
+            (0, B.jsx)(`dt`, { className: `truncate text-[11px] font-bold tracking-[0.04em] text-muted-foreground uppercase`, children: e }),
             (0, B.jsx)(`dd`, {
               title: q(t),
-              className: `text-[11px] leading-tight font-semibold whitespace-nowrap text-foreground tabular-nums`,
+              className: `mt-0.5 text-[13px] leading-tight font-semibold whitespace-nowrap text-foreground tabular-nums`,
               children: `${new Intl.NumberFormat(`en-US`, { maximumFractionDigits: 2 }).format(t / 1e6)}M`,
             }),
           ],
@@ -4950,19 +4941,13 @@ function pl({ proposal: e, section: t }) {
     className: `my-4 space-y-3 rounded-xl border border-border bg-white p-4`,
     'aria-label': W(`totalsSummary`),
     children: [
-      (0, B.jsx)(`h3`, { className: `text-xs font-bold text-primary`, children: W(`totalsSummary`) }),
       r || n.length
         ? (0, B.jsxs)(B.Fragment, {
             children: [
-              (0, B.jsxs)(`div`, {
-                className: `grid gap-4 lg:grid-cols-2 lg:divide-x lg:divide-border`,
-                children: [
-                  (0, B.jsx)(`div`, { className: `min-w-0 lg:pr-4`, children: view(W(`totalsProjectYears`), y, `0–5`) }),
-                  (0, B.jsx)(`div`, {
-                    className: `min-w-0 lg:pl-4`,
-                    children: view(W(`calendarSummary`), n, n.length > 1 ? `${n[0][0]}–${n.at(-1)[0]}` : n[0]?.[0] ?? ``),
-                  }),
-                ],
+              view(W(`totalsProjectYears`), y, `0–5`),
+              (0, B.jsx)(`div`, {
+                className: `border-t border-border pt-3`,
+                children: view(W(`calendarSummary`), n, n.length > 1 ? `${n[0][0]}–${n.at(-1)[0]}` : n[0]?.[0] ?? ``),
               }),
               (0, B.jsxs)(`div`, {
                 className: `flex items-center justify-between gap-3 rounded-lg bg-info-surface px-4 py-2 text-[13px]`,
@@ -5906,36 +5891,39 @@ function Em({ proposal: e }) {
     r = [...new Set([...ns(e.general.countries), ...t.map((e) => e.country).filter(Boolean)])],
     i = t.reduce((e, t) => e + (Number(t.amount) || 0), 0),
     a = (e) => t.reduce((t, n) => t + (Number(n[`m` + e]) || 0), 0),
-    o = [...new Set(n.map((e) => e.slice(0, 4)))]
+    o = [...new Set(n.map((e) => e.slice(0, 4)))],
+    mo = Rl_months(e)
   return (0, B.jsxs)(`section`, {
     className: `my-5 overflow-hidden rounded-xl border border-border bg-white`,
     'aria-label': W(`investmentRollup`),
     children: [
       (0, B.jsxs)(`div`, {
-        className: `flex flex-wrap items-start justify-between gap-4 border-b border-border p-5`,
-        children: [
-          (0, B.jsx)(`div`, { children: (0, B.jsx)(`h3`, { className: `font-bold text-primary`, children: W(`investmentRollup`) }) }),
-          (0, B.jsxs)(`div`, {
-            className: `text-right`,
-            children: [
-              (0, B.jsx)(`p`, { className: `text-xs text-muted-foreground`, children: W(`investmentGrandTotal`) }),
-              (0, B.jsx)(`strong`, { className: `text-2xl text-primary`, children: q(i) }),
-            ],
-          }),
-        ],
-      }),
-      (0, B.jsxs)(`div`, {
         className: `border-b border-border p-5`,
         children: [
-          (0, B.jsx)(`h4`, { className: `mb-3 text-sm font-semibold`, children: W(`investmentByCountry`) }),
-          (0, B.jsx)(`dl`, {
-            className: `grid grid-cols-[repeat(auto-fit,minmax(min(100%,130px),1fr))] gap-2`,
-            children: r.map((e) => {
+          (0, B.jsx)(`h3`, { className: `mb-3 font-bold text-primary`, children: W(`investmentRollup`) }),
+          // Un solo recuadro (presupuesto completo): Total inversión con la duración en meses y cada país, separados por líneas.
+          (0, B.jsxs)(`dl`, {
+            className: `flex flex-wrap overflow-hidden rounded-lg border border-border divide-x divide-border`,
+            children: [
+              (0, B.jsxs)(`div`, {
+                className: `min-w-[150px] flex-1 bg-info-surface p-3`,
+                children: [
+                  (0, B.jsxs)(`dt`, {
+                    className: `flex justify-between gap-2 text-xs text-primary`,
+                    children: [
+                      (0, B.jsx)(`span`, { className: `font-semibold`, children: W(`investmentGrandTotal`) }),
+                      mo !== null && (0, B.jsx)(`span`, { children: `${new Intl.NumberFormat(`es-CL`, { maximumFractionDigits: 1 }).format(mo)} meses` }),
+                    ],
+                  }),
+                  (0, B.jsx)(`dd`, { className: `mt-1 text-sm font-bold text-primary tabular-nums`, children: q(i) }),
+                ],
+              }),
+              ...r.map((e) => {
               let n = t.filter((t) => t.country === e).reduce((e, t) => e + (Number(t.amount) || 0), 0)
               return (0, B.jsxs)(
                 `div`,
                 {
-                  className: `rounded-lg border border-border p-3`,
+                  className: `min-w-[150px] flex-1 p-3`,
                   children: [
                     (0, B.jsxs)(`dt`, {
                       className: `flex justify-between gap-2 text-xs text-muted-foreground`,
@@ -5952,6 +5940,7 @@ function Em({ proposal: e }) {
                 e,
               )
             }),
+            ],
           }),
           !r.length && (0, B.jsx)(`p`, { className: `text-xs text-muted-foreground`, children: W(`investmentChooseScope`) }),
         ],
@@ -8803,6 +8792,33 @@ function Bl() {
         hideDemo: !0,
         crumbLabel: _ ? `Ficha de ${v.general.name || _}` : void 0,
         heading: v.general.name || W(`newProposal`),
+        // Tag de estado a la derecha del nombre; Descargar PDF, Compartir e Historial en la misma línea, a la derecha.
+        titleAddon: (0, B.jsx)(Io, {
+          tone: Ms_v2(v) ? `warning` : ({ draft: `neutral`, sent: `purple`, approved: `success`, rejected: `danger`, deleted: `danger` }[Vs(v)] ?? `info`),
+          children: W(
+            Vs(v) === `draft`
+              ? Ms_v2(v)
+                ? `reviewAdmin`
+                : `draftProposal`
+              : Vs(v) === `sent`
+                ? `workflowSent`
+                : Vs(v) === `approved`
+                  ? `workflowApproved`
+                  : Vs(v) === `rejected`
+                    ? `rejectedAdmin`
+                    : Vs(v) === `deleted`
+                      ? `deletedAdmin`
+                      : `workflowActive`,
+          ),
+        }),
+        actions: (0, B.jsxs)(B.Fragment, {
+          children: [
+            (0, B.jsx)(Rm, { proposal: v }),
+            // Compartir (iteración 2): solo el owner de la propuesta o PMO pueden abrir la visualización a otras personas.
+            (i === `pmo` || !v.general.owner || v.general.owner === xs_v2) && (0, B.jsx)(Pm, { proposal: v }),
+            (0, B.jsx)(Hm, { proposal: v }),
+          ],
+        }),
         // Bajada según el estado: solo lectura, revisión o edición por etapas.
         subtitle: w
           ? `Propuesta en modo consulta: no se puede editar en su estado actual.`
@@ -8827,34 +8843,8 @@ function Bl() {
                 className: `flex flex-wrap items-start justify-between gap-4`,
                 children: [
                   (0, B.jsxs)(`div`, {
-                    children: [
-                      (0, B.jsx)(Io, {
-                        tone: Ms_v2(v) ? `warning` : ({ draft: `neutral`, sent: `purple`, approved: `success`, rejected: `danger`, deleted: `danger` }[Vs(v)] ?? `info`),
-                        children: W(
-                          Vs(v) === `draft`
-                            ? Ms_v2(v)
-                              ? `reviewAdmin`
-                              : `draftProposal`
-                            : Vs(v) === `sent`
-                              ? `workflowSent`
-                              : Vs(v) === `approved`
-                                ? `workflowApproved`
-                                : Vs(v) === `rejected`
-                                  ? `rejectedAdmin`
-                                  : Vs(v) === `deleted`
-                                    ? `deletedAdmin`
-                                    : `workflowActive`,
-                        ),
-                      }),
-                    ],
-                  }),
-                  (0, B.jsxs)(`div`, {
                     className: `ml-auto flex flex-wrap items-center gap-3`,
                     children: [
-                      (0, B.jsx)(Rm, { proposal: v }),
-                      // Compartir (iteración 2): solo el owner de la propuesta o PMO pueden abrir la visualización a otras personas.
-                      (i === `pmo` || !v.general.owner || v.general.owner === xs_v2) && (0, B.jsx)(Pm, { proposal: v }),
-                      (0, B.jsx)(Hm, { proposal: v }),
                       (0, B.jsxs)(`label`, {
                         className: `flex shrink-0 items-center gap-2 text-xs text-muted-foreground`,
                         children: [
@@ -10301,7 +10291,7 @@ function Qp({ stage: e }) {
           (!o.length || o.some((t) => e.countries.includes(t))) &&
           `${e.title ?? t(e.name)} ${e.owner} ${e.id}`.toLocaleLowerCase().includes(c.toLocaleLowerCase()),
       ),
-    E = T.filter((t) => (!e || t.stage === e) && (!v || na(t) === v)),
+    E = T.filter((t) => (!e || t.stage === e) && (!v || tabIs(t, v))),
     D = E.filter((e) => !u || Zo(e)),
     O = Object.fromEntries(Yo.map((e) => [e, a.filter((t) => t.stage === e).length]))
   function k_() {

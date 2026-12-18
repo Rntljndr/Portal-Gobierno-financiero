@@ -12,6 +12,7 @@ import { TabCount } from './pmo-filters'
 interface PmoShellProps {
   title: string
   subtitle?: ReactNode
+  titleAddon?: ReactNode
   /** Migas intermedias entre "Gestión de Proyectos" y la pantalla (p. ej. Cartera Activa en un detalle). */
   crumbs?: Miga[]
   /** Pestañas del ciclo de vida; vacío para no mostrarlas (Planificación ya se navega desde el menú lateral). */
@@ -30,13 +31,14 @@ interface PmoShellProps {
   children: ReactNode
 }
 
-export function PmoShell({ title, subtitle, crumbs = [], tabs, demo, crumbLabel, lifecycleLabel, actions, onReset, resetLabel, back, children }: PmoShellProps) {
+export function PmoShell({ title, subtitle, titleAddon, crumbs = [], tabs, demo, crumbLabel, lifecycleLabel, actions, onReset, resetLabel, back, children }: PmoShellProps) {
   const navigate = useNavigate()
   return (
     <div className="flex min-h-full flex-col">
       <Breadcrumb modulo="/proyectos" items={[{ label: 'Gestión de Proyectos', to: '/proyectos' }, ...crumbs, { label: crumbLabel ?? title }]} />
       <PageHeader
         title={title}
+        titleAddon={titleAddon}
         subtitle={subtitle ?? 'PMO · Gestión de proyectos e inversión'}
         action={
           <>
