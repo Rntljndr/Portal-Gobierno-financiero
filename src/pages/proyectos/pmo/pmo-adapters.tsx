@@ -6,7 +6,7 @@
 import { Children, isValidElement, type HTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 import { Badge, Button, Card, Drawer, Select, Textarea } from '@/shared/ui'
 import { cn } from '@/shared/lib/utils'
-import { layoutClasses } from './pmo-classes'
+import { FIELD, layoutClasses } from './pmo-classes'
 
 /* ---------- Botón ---------- */
 type PmoButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'outline' | 'ghost' }
@@ -87,9 +87,7 @@ export function PSelect({ value, onChange, children, disabled, className, id, on
   )
 }
 
-/* ---------- Input nativo -> campo de formulario de Gestión de gastos (crear servicio / crear forecast) ---------- */
-const FIELD =
-  'h-10 rounded-lg border border-border bg-white px-3 text-[13px] text-foreground outline-none placeholder:text-muted-foreground hover:border-border-strong focus:border-primary disabled:cursor-not-allowed disabled:bg-surface-disabled disabled:text-text-disabled'
+/* ---------- Input nativo -> campo de formulario de Gestión de gastos (FIELD, en pmo-classes) ---------- */
 
 export function PInput({ className, type, ...props }: InputHTMLAttributes<HTMLInputElement>) {
   if (type === 'checkbox' || type === 'radio') return <input type={type} className={cn('size-4 accent-primary', className)} {...props} />

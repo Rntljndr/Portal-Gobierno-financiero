@@ -22,5 +22,10 @@ export const CELL_VISUAL = /^(p[trblxy]?-|text-(xs|sm|base|\[)|border|bg-|divide
 const TAB = '-mb-px flex items-center gap-2 border-b-2 border-transparent px-3.5 py-2.5 text-[13px] font-semibold text-muted-foreground hover:text-cs-gris-oscuro'
 export const tabClass = (active: boolean) => cn(TAB, active && 'border-primary text-primary')
 
+/** Campo de texto de formulario de Gestión de gastos (crear servicio / crear forecast). Úsalo en todo <input> de
+ * formularios nuevos: `className={cn(FIELD, 'w-full', error && 'border-destructive')}`. */
+export const FIELD =
+  'h-10 rounded-lg border border-border bg-white px-3 text-[13px] text-foreground outline-none placeholder:text-muted-foreground hover:border-border-strong focus:border-primary disabled:cursor-not-allowed disabled:bg-surface-disabled disabled:text-text-disabled'
+
 /** Campo de texto de los paneles de filtros (Forecast / Reales / Preliminares). */
 export const filterInputClass = 'h-[38px] w-full rounded-[10px] border-[1.5px] border-border bg-white px-3 text-[12.5px] outline-none placeholder:text-muted-foreground focus:border-primary'

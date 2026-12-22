@@ -56,7 +56,10 @@ export function marcarNavegacionMenu() {
  * desde otra pantalla, el camino que hizo el usuario hasta aquí. Si la pantalla ya estaba en ese camino (volver
  * por el breadcrumb, cambiar de vista o pestaña), el camino se corta en ella. */
 function prefijoDe(key: string, to: string, propias: Miga[], modulo?: string): Miga[] {
-  const guardado = leer(key)
+  // Toda carga completa de página (URL escrita, marcador, F5) tiene key 'default': no se guarda ni se reutiliza,
+  // o la segunda URL abierta en la pestaña heredaría las migas de la primera.
+  const recordable = key !== 'default'
+  const guardado = recordable ? leer(key) : null
   if (guardado) return guardado
   let previas = actual && actual.key !== key ? actual.migas : null
   // Un módulo aislado (p. ej. Gestión de Proyectos) no hereda el camino de pantallas de otro módulo.
@@ -67,7 +70,7 @@ function prefijoDe(key: string, to: string, propias: Miga[], modulo?: string): M
     prefijo = i >= 0 ? previas.slice(0, i) : previas
   }
   menuHasta = 0
-  guardar(key, prefijo)
+  if (recordable) guardar(key, prefijo)
   return prefijo
 }
 
