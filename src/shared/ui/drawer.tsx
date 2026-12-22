@@ -15,6 +15,8 @@ interface DrawerProps {
   /** Ancho extra (1260px) para contenido que no debe tener scroll lateral, p.ej. la tabla de Tasas de
    * Cambio con sus 12 columnas de mes. Tiene prioridad sobre `wide`. */
   xwide?: boolean
+  /** Ocupa la mitad de la pantalla. Tiene prioridad sobre `wide` y `xwide`. */
+  half?: boolean
   closeDisabled?: boolean
   footer?: ReactNode
   children: ReactNode
@@ -24,7 +26,7 @@ interface DrawerProps {
   headerVariant?: 'light' | 'dark'
 }
 
-export function Drawer({ open, onClose, title, titleExtra, eyebrow, subtitle, wide, xwide, closeDisabled, footer, children, headerVariant = 'light' }: DrawerProps) {
+export function Drawer({ open, onClose, title, titleExtra, eyebrow, subtitle, wide, xwide, half, closeDisabled, footer, children, headerVariant = 'light' }: DrawerProps) {
   const dark = headerVariant === 'dark'
   return (
     <Dialog.Root open={open} onOpenChange={(next) => !next && !closeDisabled && onClose()}>
@@ -35,7 +37,7 @@ export function Drawer({ open, onClose, title, titleExtra, eyebrow, subtitle, wi
           onPointerDownOutside={(e) => closeDisabled && e.preventDefault()}
           className={cn(
             'fixed inset-y-0 right-0 z-[9001] flex h-full max-w-[92vw] flex-col bg-white shadow-[0_0_40px_rgba(6,20,148,0.2)]',
-            xwide ? 'w-[1260px]' : wide ? 'w-[640px]' : 'w-[460px]',
+            half ? 'w-[50vw] min-w-[460px]' : xwide ? 'w-[1260px]' : wide ? 'w-[640px]' : 'w-[460px]',
           )}
         >
           <div className={cn('flex items-start justify-between p-[18px_22px]', dark ? 'bg-primary' : 'border-b border-border')}>

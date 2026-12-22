@@ -10,7 +10,7 @@ export function AiAssistantTopbarIcon({ assistant: a }: { assistant: AiAssistant
   return <AiAssistantIcon inline active={a.chatOpen && !a.minimized} onClick={a.toggle} unread={a.minimized ? a.unread : 0} />
 }
 
-/** Panel del agente acoplado a la izquierda del contenido; se despliega de izquierda a derecha. */
+/** Panel del agente acoplado a la derecha del contenido; se despliega desde el lado derecho. */
 export function AiAssistantDock({ assistant: a }: { assistant: AiAssistant }) {
   if (!a.chatOpen || a.minimized) return null
   return (

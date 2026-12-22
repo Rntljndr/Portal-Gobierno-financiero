@@ -3474,7 +3474,7 @@ var el = [
     { path: `Reportes`, label: `reports`, icon: gc },
     { path: `CentroApoyo`, label: `support`, icon: fc },
   ]
-function nl({ children: e, title: t = `overview`, counts: n = {}, heading: h, titleAddon: ta2, subtitle: s, crumbs: c, actions: a, back: b, hideTabs: ht = !1, hideDemo: hd = !1, crumbLabel: cl }) {
+function nl({ children: e, title: t = `overview`, counts: n = {}, heading: h, titleAddon: ta2, subtitle: s, crumbs: c, actions: a, back: b, hideTabs: ht = !1, crumbLabel: cl }) {
   let { t: i } = Uo()
   return (0, B.jsx)(PmoShell, {
     title: h ?? i(t),
@@ -3484,10 +3484,8 @@ function nl({ children: e, title: t = `overview`, counts: n = {}, heading: h, ti
     actions: a,
     back: b,
     crumbLabel: cl,
-    onReset: hd ? void 0 : vl,
-    resetLabel: i(`resetExamples`),
+    // Sin «Prototipo · Datos simulados» ni «Restablecer datos iniciales» (reunión de diseño).
     tabs: ht ? [] : el.map(({ path: e, label: t }) => ({ to: e, label: i(t), count: n[t] })),
-    demo: hd ? void 0 : i(`demo`),
     lifecycleLabel: i(`lifecycle`),
     children: e,
   })
@@ -5179,9 +5177,10 @@ function _l() {
     counts: r,
     hideTabs: !0,
     heading: l.title,
-    // Encabezado: nombre, luego el PEP y luego el estado.
-    subtitle: (0, B.jsxs)(`span`, {
-      className: `flex flex-wrap items-center gap-2 text-sm`,
+    // Encabezado en una línea: nombre, luego el PEP y luego los tags de estado.
+    subtitle: ``,
+    titleAddon: (0, B.jsxs)(`span`, {
+      className: `flex flex-wrap items-center gap-2 text-sm text-muted-foreground`,
       children: [
         (0, B.jsxs)(`span`, { children: [`PEP `, (0, B.jsx)(`strong`, { className: `font-semibold text-foreground`, children: pep })] }),
         (0, B.jsx)(`span`, { 'aria-hidden': `true`, className: `opacity-50`, children: `·` }),
@@ -5270,6 +5269,7 @@ function _l() {
       (0, B.jsx)(PmoDrawer, {
         open: op,
         onClose: () => po(!1),
+        half: !0,
         eyebrow: W(`executionViewApproved`),
         title: c.general.name || l.title,
         subtitle: `${l.id} · ${W(`proposalApprovedVersion`)}`,

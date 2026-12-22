@@ -102,9 +102,9 @@ export function PTextarea({ className, ...props }: TextareaHTMLAttributes<HTMLTe
 }
 
 /* ---------- Ficha lateral -> Drawer del portal ---------- */
-export function PmoDrawer({ open, onClose, eyebrow, title, subtitle, footer, children }: { open: boolean; onClose: () => void; eyebrow: string; title: string; subtitle: string; footer?: ReactNode; children: ReactNode }) {
+export function PmoDrawer({ open, onClose, eyebrow, title, subtitle, footer, half, children }: { open: boolean; onClose: () => void; eyebrow: string; title: string; subtitle: string; footer?: ReactNode; half?: boolean; children: ReactNode }) {
   return (
-    <Drawer open={open} onClose={onClose} eyebrow={eyebrow} title={title} subtitle={subtitle} footer={footer} wide>
+    <Drawer open={open} onClose={onClose} eyebrow={eyebrow} title={title} subtitle={subtitle} footer={footer} wide half={half}>
       {children}
     </Drawer>
   )

@@ -118,6 +118,7 @@ export const router = createRouter([
       { path: '/forecast/:id/subpep/:n4Codigo/:n7Codigo', element: <ForecastSubPepPage /> },
       { path: '/notificaciones', element: <NotificacionesPage /> },
       { path: '/reportes', element: <ReportesPage /> },
+      { path: '/reportes-a-medida', element: <Navigate to="/proyectos/reportes-a-medida" replace /> },
       { path: '/proyectos', children: proyectosRoutes },
       { path: '/solicitudes', element: <SolicitudesPage /> },
     ],

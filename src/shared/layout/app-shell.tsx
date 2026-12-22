@@ -7,11 +7,10 @@ import { RealesComparisonsProvider } from '@/pages/reales/lib/reales-comparisons
 import { useRastreoMigas } from '@/shared/lib/migas'
 import { Sidebar } from './sidebar'
 import { Topbar } from './topbar'
-import { PruebaMarca } from './prueba-marca'
 
 export function AppShell() {
   useRastreoMigas()
-  // El agente vive en la barra superior; al abrirse se acopla junto al sidebar, que se comprime.
+  // El agente vive en la barra superior; al abrirse se despliega desde la derecha y el sidebar se comprime.
   const assistant = useAiAssistant()
   const agentOpen = assistant.chatOpen && !assistant.minimized
   return (
@@ -21,14 +20,13 @@ export function AppShell() {
           <RealesComparisonsProvider>
             <div className="flex h-screen">
               <Sidebar forceCollapsed={agentOpen} />
-              <AiAssistantDock assistant={assistant} />
               <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
                 <Topbar assistant={assistant} />
                 <div className="flex-1 overflow-y-auto bg-background">
                   <Outlet />
                 </div>
               </div>
-              <PruebaMarca />
+              <AiAssistantDock assistant={assistant} />
             </div>
           </RealesComparisonsProvider>
         </MesCierreProvider>

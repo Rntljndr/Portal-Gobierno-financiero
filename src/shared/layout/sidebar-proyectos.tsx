@@ -12,6 +12,9 @@ const CICLO: { to: string; label: string; icon: IconName }[] = [
   { to: '/proyectos/implementados', label: 'Implementados', icon: 'flag' },
 ]
 
+/** Reportes del módulo: los que arma cada persona y la biblioteca de los publicados por el equipo. */
+const REPORTES: { to: string; label: string; icon: IconName }[] = [{ to: '/proyectos/reportes-a-medida', label: 'Reportes a medida', icon: 'chart' }]
+
 /** Accesos al sitio PMO actual (se abren en otra pestaña). */
 const ECOSISTEMA: { href: string; label: string; icon: IconName }[] = [
   { href: 'https://pmo-prd.cencosud.net/CentralAprobaciones', label: 'Mis Aprobaciones', icon: 'check' },
@@ -28,6 +31,10 @@ export function SidebarProyectos({ collapsed, pathname }: { collapsed: boolean; 
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto pb-2">
       {!collapsed && <div className={sectionLabel}>Ciclo de vida</div>}
       {CICLO.map((i) => (
+        <SidebarNavItem key={i.to} to={i.to} icon={i.icon} label={i.label} active={activo(pathname, i.to)} collapsed={collapsed} />
+      ))}
+      {collapsed ? <div className="mx-3 my-2 border-t border-white/12" /> : <div className={sectionLabel}>Reportes</div>}
+      {REPORTES.map((i) => (
         <SidebarNavItem key={i.to} to={i.to} icon={i.icon} label={i.label} active={activo(pathname, i.to)} collapsed={collapsed} />
       ))}
       {collapsed ? <div className="mx-3 my-2 border-t border-white/12" /> : <div className={sectionLabel}>Ecosistema PMO</div>}
