@@ -1,23 +1,17 @@
 import { Link } from 'react-router'
-import { Badge, Card } from '@/shared/ui'
+import { Badge } from '@/shared/ui'
 import { cn } from '@/shared/lib/utils'
 import { TD, TH } from '@/pages/proyectos/pmo/pmo-classes'
-import { PmoResultCount } from '@/pages/proyectos/pmo/pmo-filters'
 import type { ProyectoReporte } from '../../lib/proyectos-datos'
 import { brecha, enlaceProyecto, usd } from '../../lib/reporte-calculos'
 
 const BADGE: Record<string, 'success' | 'warning' | 'destructive' | 'neutral'> = { 'Al día': 'success', Completado: 'success', 'En riesgo': 'warning', Atrasado: 'destructive' }
 const NUM = 'text-right tabular-nums whitespace-nowrap'
 
-/** Tabla de los proyectos del reporte, con el estilo de las listas de Gestión de Proyectos. */
+/** Tabla de los proyectos del reporte, con el estilo de las listas de Gestión de Proyectos (sin marco: va dentro de un bloque). */
 export function ReporteTabla({ lista }: { lista: ProyectoReporte[] }) {
   return (
-    <Card className="min-w-0 overflow-hidden p-0">
-      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-        <h2 className="text-lg font-bold text-primary">Proyectos del reporte</h2>
-        <PmoResultCount count={lista.length} />
-      </div>
-      <div className="overflow-x-auto">
+      <div className="-mx-5 -mb-5 overflow-x-auto border-t border-border">
         <table className="w-full border-separate border-spacing-0">
           <thead>
             <tr>
@@ -59,6 +53,5 @@ export function ReporteTabla({ lista }: { lista: ProyectoReporte[] }) {
           </tbody>
         </table>
       </div>
-    </Card>
   )
 }

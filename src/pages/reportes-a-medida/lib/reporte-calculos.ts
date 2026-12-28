@@ -79,10 +79,19 @@ export function descargarCsv(nombre: string, lista: ProyectoReporte[]) {
   ]
   const filas = [columnas.map((c) => c[0]), ...lista.map((p) => columnas.map((c) => c[1](p)))]
   const csv = filas.map((f) => f.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(';')).join('\n')
-  const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' }))
+  descargarArchivo(`${nombreArchivo(nombre)}.csv`, `\uFEFF${csv}`, 'text/csv;charset=utf-8')
+}
+
+/** Nombre de archivo sin tildes ni espacios. */
+export function nombreArchivo(nombre: string) {
+  return nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase()
+}
+
+export function descargarArchivo(nombre: string, contenido: string, tipo: string) {
+  const url = URL.createObjectURL(new Blob([contenido], { type: tipo }))
   const a = document.createElement('a')
   a.href = url
-  a.download = `${nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').toLowerCase()}.csv`
+  a.download = nombre
   a.click()
   URL.revokeObjectURL(url)
 }

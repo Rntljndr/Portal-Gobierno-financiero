@@ -1,21 +1,19 @@
 import { useState } from 'react'
-import { Card, ChartBars, type TooltipState } from '@/shared/ui'
+import { ChartBars, type TooltipState } from '@/shared/ui'
 import { CHART_H, CHART_W, PAD_L, chartScale } from '@/shared/lib/chart-geometry'
 import type { ProyectoReporte } from '../../lib/proyectos-datos'
 import { evolucionMensual } from '../../lib/reporte-calculos'
 
 /** Avance promedio real (barra llena) y esperado (barra clara) mes a mes, con el gráfico de barras del portal. */
-export function ReporteEvolucion({ lista }: { lista: ProyectoReporte[] }) {
+export function EvolucionBarras({ lista }: { lista: ProyectoReporte[] }) {
   const [tip, setTip] = useState<TooltipState | null>(null)
   const meses = evolucionMensual(lista)
   const scale = chartScale(meses)
   const m = tip ? meses[tip.mi] : null
 
   return (
-    <Card className="min-w-0 p-5">
-      <h3 className="font-semibold text-primary">Evolución del avance</h3>
-      <p className="mt-1 text-xs text-muted-foreground">Avance promedio de los proyectos del reporte, por mes.</p>
-      <div className="relative mt-3">
+    <div>
+      <div className="relative">
         <svg viewBox={`0 0 ${CHART_W} ${CHART_H}`} width="100%" className="block overflow-visible text-[11px]" role="img" aria-label="Avance real y esperado por mes">
           {scale.yTicks.map((v, i) => (
             <g key={i}>
@@ -44,6 +42,6 @@ export function ReporteEvolucion({ lista }: { lista: ProyectoReporte[] }) {
         <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-primary" /> Avance real</span>
         <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-full bg-primary opacity-40" /> Avance esperado</span>
       </div>
-    </Card>
+    </div>
   )
 }

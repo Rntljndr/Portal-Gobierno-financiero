@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { bloquesDe, type Bloque } from './bloques'
 
 export type Fuente = 'Cartera Activa' | 'Planificación' | 'Implementados' | 'Beneficios'
 export type Plantilla = 'resumen' | 'evolucion' | 'ranking' | 'detalle'
@@ -17,6 +18,10 @@ export interface Reporte {
   vistas: number
   estado: EstadoReporte
   mio: boolean
+  /** Cómo está armado: bloques en orden, con su forma, ancho y cantidad de datos. */
+  bloques?: Bloque[]
+  /** País con el que se abre (lo fija el agente cuando se pide un país). */
+  pais?: string
 }
 
 export const USUARIO_ACTUAL = 'Renato Galecio'
@@ -54,16 +59,19 @@ const PROPIOS: Reporte[] = [
   { id: 'REP-016', titulo: 'Inversión aprobada vs. gastada', objetivo: 'Ver cuánto se ha gastado y comprometido de la inversión aprobada por proyecto.', autor: USUARIO_ACTUAL, area: 'PMO Corporativa', fuente: 'Cartera Activa', ejercicio: 2026, plantilla: 'detalle', actualizado: '21/12/2026', vistas: 0, estado: 'Borrador', mio: true },
 ]
 
-const CLAVE = 'reportes-a-medida:proyectos-v2'
+const CLAVE = 'reportes-a-medida:proyectos-v3'
+
+/** Los públicos traen el reporte completo (la mayor cantidad de información); los propios, el de su forma. */
+export const conBloques = (r: Reporte): Reporte => (r.bloques ? r : { ...r, bloques: bloquesDe(r.estado === 'Publicado' ? 'completo' : r.plantilla, r.fuente) })
 
 /** Reportes guardados en el navegador, para que lo creado no se pierda al recargar. */
 export function useReportes() {
   const [reportes, setReportes] = useState<Reporte[]>(() => {
     try {
       const guardado = localStorage.getItem(CLAVE)
-      return guardado ? (JSON.parse(guardado) as Reporte[]) : [...PROPIOS, ...BIBLIOTECA]
+      return (guardado ? (JSON.parse(guardado) as Reporte[]) : [...PROPIOS, ...BIBLIOTECA]).map(conBloques)
     } catch {
-      return [...PROPIOS, ...BIBLIOTECA]
+      return [...PROPIOS, ...BIBLIOTECA].map(conBloques)
     }
   })
   useEffect(() => {
