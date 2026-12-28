@@ -1,12 +1,17 @@
-import { pepN4Tablon } from './reporteria'
+import { monthKeys, pepN4Tablon } from './reporteria'
+import { REALES_LAST_CLOSED } from './reales'
 import { pepN4Meta } from './pep-n4-meta'
 import { buildSubPeps, CON_SUBPEPS, type PepSubPep } from './pep-subpeps'
 
-export const PRELIM_MES_ANTERIOR_LABEL = 'Julio 2026'
-export const PRELIM_MES_OPEN_LABEL = 'Agosto 2026'
+/** Clave del mes abierto en los datos mensuales ("dic"): el siguiente al último con real cerrado. */
+export const PRELIM_MES_KEY = monthKeys[REALES_LAST_CLOSED]
 
-/** Ajuste P3: meses que se van abriendo a medida que Control de Gestión ejecuta el Cierre Contable (manual, sin fecha automática). */
-export const PRELIM_MESES = ['Agosto 2026', 'Septiembre 2026', 'Octubre 2026', 'Noviembre 2026', 'Diciembre 2026']
+export const PRELIM_MES_ANTERIOR_LABEL = 'Noviembre 2026'
+export const PRELIM_MES_OPEN_LABEL = 'Diciembre 2026'
+
+/** Ajuste P3: meses que se van abriendo a medida que Control de Gestión ejecuta el Cierre Contable (manual, sin fecha
+ * automática). Enero a noviembre ya tienen cierre contable: queda diciembre, el último del ejercicio. */
+export const PRELIM_MESES = ['Diciembre 2026']
 
 export interface PrelimCierreSapFecha {
   /** Día del mes — permite ordenar de la fecha más próxima a la de mayor holgura sin parsear el texto. */
@@ -20,12 +25,13 @@ export interface PrelimCierreSapFecha {
  * muestran "sin fecha definida".
  */
 export const PRELIM_CIERRE_SAP_FECHAS: Record<string, Record<string, PrelimCierreSapFecha>> = {
-  'Agosto 2026': {
-    Argentina: { dia: 22, fecha: '22 agosto 2026' },
-    Chile: { dia: 24, fecha: '24 agosto 2026' },
-    Brasil: { dia: 26, fecha: '26 agosto 2026' },
-    Colombia: { dia: 27, fecha: '27 agosto 2026' },
-    Perú: { dia: 28, fecha: '28 agosto 2026' },
+  // El cierre contable de diciembre se hace en los primeros días hábiles de enero.
+  'Diciembre 2026': {
+    Argentina: { dia: 5, fecha: '5 enero 2027' },
+    Chile: { dia: 6, fecha: '6 enero 2027' },
+    Brasil: { dia: 7, fecha: '7 enero 2027' },
+    Colombia: { dia: 8, fecha: '8 enero 2027' },
+    Perú: { dia: 11, fecha: '11 enero 2027' },
   },
 }
 
@@ -125,8 +131,8 @@ function buildRow(
   metaCodigo: string,
 ): PreliminarRow {
   const meta = pepN4Meta[metaCodigo]
-  const acumReal = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul'].reduce((s, k) => s + (base.meses[k] || 0) * base.planFactor, 0) * 1000
-  const forecastMes = base.meses.ago * 0.96 * 1000
+  const acumReal = monthKeys.slice(0, REALES_LAST_CLOSED).reduce((s, k) => s + (base.meses[k] || 0) * base.planFactor, 0) * 1000
+  const forecastMes = (base.meses[PRELIM_MES_KEY] || 0) * 0.96 * 1000
   const preliminarMes = hasPrelim ? Math.round(forecastMes * preliminarFactor(codigo)) : 0
   return {
     codigo,

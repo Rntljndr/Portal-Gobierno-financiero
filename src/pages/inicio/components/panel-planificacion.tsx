@@ -28,7 +28,7 @@ export function PanelPlanificacion() {
             En planificación · plan abierto
           </Tag>
           <div className="mt-2 text-2xl font-bold tracking-tight text-primary">Ejercicio {nextExercise.year}</div>
-          <div className="text-sm text-muted-foreground">Cierre del plan: 1 de noviembre de 2026</div>
+          <div className="text-sm text-muted-foreground">Cierre del plan: 15 de enero de 2027</div>
         </div>
       </div>
 

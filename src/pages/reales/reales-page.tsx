@@ -19,13 +19,15 @@ import { RealesInfiniteFooter } from './components/reales-infinite-footer'
 import type { RealesN7Row, RealesRow } from '@/data/reales'
 import { MIGAS } from '@/shared/lib/migas'
 import { fijarAnioReales } from './lib/reales-anio'
+import { useMesCierre } from '@/shared/context/use-mes-cierre'
 
 export function RealesPage({ anteriores = false }: { anteriores?: boolean } = {}) {
   const navigate = useNavigate()
   const { anio, cerrado, setAnio } = useAnioReales(anteriores)
   const s = useReales()
   const { role } = useRole()
-  const isCdG = role === 'cdg' && !cerrado
+  const { cierreAnio } = useMesCierre()
+  const isCdG = role === 'cdg' && !cerrado && cierreAnio?.anio !== anio
   const [cargaMasivaOpen, setCargaMasivaOpen] = useState(false)
   const upload = useBulkUploadToast()
   // Ajuste R3: scroll infinito en la vista general (N4 y N7), con posición/cantidad cargada recordada por pestaña.
@@ -117,12 +119,24 @@ function Encabezado({ anio, cerrado, tab, onTab, onAnio }: EncabezadoProps) {
     <>
       <Breadcrumb items={[...(cerrado ? MIGAS.anteriores : MIGAS.enCurso), { label: cerrado ? `Reales ${anio}` : 'Reales' }]} />
       <RealesPageHeader tab={tab} onTabChange={onTab} selectorAnio={cerrado && <EjercicioSelect value={anio} onChange={onAnio} actual={currentExercise.year} soloCerrados />} />
+      <AvisoAnioCerrado anio={anio} />
       {cerrado && (
         <Alert className="mx-8 mb-4" title={`Ejercicio ${anio} cerrado`}>
           Los 12 meses son real contable de SAP. Es una consulta: no hay forecast ni preliminares, ni carga masiva.
         </Alert>
       )}
     </>
+  )
+}
+
+/** Aviso tras el Cierre de año hecho en esta pantalla: el ejercicio queda en solo lectura. */
+function AvisoAnioCerrado({ anio }: { anio: number }) {
+  const { cierreAnio } = useMesCierre()
+  if (cierreAnio?.anio !== anio) return null
+  return (
+    <Alert variant="success" className="mx-8 mb-4" title={<>Año <strong>{anio}</strong> cerrado</>}>
+      Lo cerró {cierreAnio.usuario} el {cierreAnio.fecha}. Los reales de {anio} quedan en solo lectura: ya no se pueden usar la Carga masiva N7 ni la de headcounts.
+    </Alert>
   )
 }
 

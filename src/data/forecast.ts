@@ -6,7 +6,7 @@ export type ForecastTipo = 'global' | 'parcial'
 
 export const forecastMeses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic']
 /** Índice (0-based) del primer mes proyectado; los meses anteriores ya tienen tasa real cerrada. */
-export const FORECAST_MES_ACTUAL = 7
+export const FORECAST_MES_ACTUAL = 11
 
 export const forecastPaisesMoneda = [
   { pais: 'Argentina', moneda: 'ARS' },
@@ -19,13 +19,13 @@ export const forecastPaisesMoneda = [
 ]
 
 export const forecastTasasHistoricas: Record<string, number[]> = {
-  ARS: [1162, 1184, 1203, 1218, 1231, 1245, 1258],
-  BRL: [5.12, 5.18, 5.22, 5.28, 5.31, 5.35, 5.38],
-  CLP: [953, 961, 969, 948, 944, 951, 958],
-  COP: [4120, 4155, 4180, 4210, 4240, 4265, 4290],
-  PEN: [3.78, 3.8, 3.82, 3.81, 3.83, 3.85, 3.84],
-  UYU: [39.2, 39.6, 40.1, 40.4, 40.8, 41.2, 41.5],
-  USD: [1, 1, 1, 1, 1, 1, 1],
+  ARS: [1162, 1184, 1203, 1218, 1231, 1245, 1258, 1272, 1289, 1301, 1316],
+  BRL: [5.12, 5.18, 5.22, 5.28, 5.31, 5.35, 5.38, 5.41, 5.39, 5.44, 5.47],
+  CLP: [953, 961, 969, 948, 944, 951, 958, 962, 955, 949, 957],
+  COP: [4120, 4155, 4180, 4210, 4240, 4265, 4290, 4305, 4322, 4338, 4351],
+  PEN: [3.78, 3.8, 3.82, 3.81, 3.83, 3.85, 3.84, 3.86, 3.85, 3.87, 3.88],
+  UYU: [39.2, 39.6, 40.1, 40.4, 40.8, 41.2, 41.5, 41.7, 42.0, 42.2, 42.5],
+  USD: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
 }
 
 /** Tasas de cambio por defecto: meses históricos con su valor real, meses proyectados con el último valor histórico (proyección plana). */
@@ -81,14 +81,14 @@ export const forecastRoundsIniciales: ForecastRound[] = [
     lineas: buildInitialLineas([], FORECAST_MES_ACTUAL),
   },
   {
-    id: 'F0_2026_JUL_V1',
-    titulo: 'Forecast Julio — 2026 (v1)',
-    descripcion: 'Primera versión del forecast de julio, revisada antes del cierre de mes.',
+    id: 'F0_2026_NOV_V1',
+    titulo: 'Forecast Noviembre — 2026 (v1)',
+    descripcion: 'Primera versión del forecast de noviembre, revisada antes del cierre de mes.',
     tipo: 'global',
     estado: 'Cerrado',
     cerradoManual: true,
-    fechaInicio: '2026-07-01',
-    fechaTermino: '2026-07-31',
+    fechaInicio: '2026-11-01',
+    fechaTermino: '2026-11-30',
     horaInicio: '09:00',
     horaTermino: '18:00',
     desvio: 3.0,
@@ -99,14 +99,14 @@ export const forecastRoundsIniciales: ForecastRound[] = [
     lineas: buildInitialLineas([], FORECAST_MES_ACTUAL),
   },
   {
-    id: 'F0_2026_JUL_V2',
-    titulo: 'Forecast Julio — 2026 (v2)',
+    id: 'F0_2026_NOV_V2',
+    titulo: 'Forecast Noviembre — 2026 (v2)',
     descripcion: 'Segunda versión, con ajuste de tasas de cambio a mitad de mes.',
     tipo: 'global',
     estado: 'Cerrado',
     cerradoManual: true,
-    fechaInicio: '2026-07-01',
-    fechaTermino: '2026-07-31',
+    fechaInicio: '2026-11-01',
+    fechaTermino: '2026-11-30',
     horaInicio: '09:00',
     horaTermino: '18:00',
     desvio: 3.0,
@@ -117,14 +117,14 @@ export const forecastRoundsIniciales: ForecastRound[] = [
     lineas: buildInitialLineas([], FORECAST_MES_ACTUAL),
   },
   {
-    id: 'F0_2026_JUL_V3',
-    titulo: 'Forecast Julio — 2026 (v3)',
-    descripcion: 'Versión final de julio, usada como base para abrir el Forecast 2.',
+    id: 'F0_2026_NOV_V3',
+    titulo: 'Forecast Noviembre — 2026 (v3)',
+    descripcion: 'Versión final de noviembre, usada como base para abrir el Forecast 2.',
     tipo: 'global',
     estado: 'Cerrado',
     cerradoManual: false,
-    fechaInicio: '2026-07-01',
-    fechaTermino: '2026-07-31',
+    fechaInicio: '2026-11-01',
+    fechaTermino: '2026-11-30',
     horaInicio: '09:00',
     horaTermino: '18:00',
     desvio: 3.0,
@@ -141,8 +141,8 @@ export const forecastRoundsIniciales: ForecastRound[] = [
     tipo: 'global',
     estado: 'Abierto',
     cerradoManual: false,
-    fechaInicio: '2026-04-01',
-    fechaTermino: '2026-10-31',
+    fechaInicio: '2026-12-01',
+    fechaTermino: '2026-12-31',
     horaInicio: '09:00',
     horaTermino: '18:00',
     desvio: 3.0,

@@ -16,8 +16,15 @@ import { PreliminaresTable } from './components/preliminares-table'
 import { CierreContableModal } from './components/cierre-contable-modal'
 import { GuardarDefinitivoModal } from './components/guardar-definitivo-modal'
 import { MIGAS } from '@/shared/lib/migas'
+import { PreliminaresSinMes } from './components/preliminares-sin-mes'
 
+/** Con diciembre ya cerrado no queda mes abierto: en vez de la tabla se muestra el paso siguiente (Cierre de año). */
 export function PreliminaresPage() {
+  const store = usePreliminaresStore()
+  return store.sinMesAbierto ? <PreliminaresSinMes /> : <PreliminaresVista />
+}
+
+function PreliminaresVista() {
   const navigate = useNavigate()
   const { role } = useRole()
   const isCdG = role === 'cdg'

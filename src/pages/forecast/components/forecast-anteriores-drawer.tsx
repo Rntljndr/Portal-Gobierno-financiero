@@ -52,7 +52,7 @@ export function ForecastAnteriorCard({ round, onVer }: { round: ForecastRound; o
 
 /** Drawer de "Anteriores": buscador de forecasts cerrados (solo lectura) con filtros Año → Mes →
  * Buscador — el mismo buscador también permite encontrar distintas versiones de un mismo mes (p.ej.
- * "Forecast Julio — 2026 (v1/v2/v3)", ver data/forecast.ts) filtrando por nombre. Seleccionar un
+ * "Forecast Noviembre — 2026 (v1/v2/v3)", ver data/forecast.ts) filtrando por nombre. Seleccionar un
  * anterior navega a la pantalla completa (/forecast/:id) en vez de mostrar sus datos acá mismo. */
 export function ForecastAnterioresDrawer({ open, onClose, rounds, activo }: ForecastAnterioresDrawerProps) {
   const navigate = useNavigate()

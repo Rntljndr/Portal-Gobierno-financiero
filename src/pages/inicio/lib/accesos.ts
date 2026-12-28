@@ -35,4 +35,4 @@ export const diasHasta = (iso: string) => Math.max(0, Math.ceil((new Date(`${iso
 export const fechaLarga = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('es-CL', { day: 'numeric', month: 'long' })
 
 /** Fecha de cierre del presupuesto del ejercicio en planificación (la misma del aviso de Mis líneas). */
-export const CIERRE_PRESUPUESTO = '2026-11-01'
+export const CIERRE_PRESUPUESTO = '2027-01-15'

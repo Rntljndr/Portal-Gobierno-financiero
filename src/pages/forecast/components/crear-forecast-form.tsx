@@ -50,7 +50,7 @@ export function CrearForecastFormFields({ form, setField, errors, selEquipos, on
 
       <div className="mb-4">
         <label className={label}>Título{!readOnly && <span className="text-[#E53E3E]"> *</span>}</label>
-        <input readOnly={readOnly} maxLength={100} value={form.titulo} placeholder="Forecast 3 — Ago 2026" onChange={(e) => setField('titulo', e.target.value)} className={cn(input, errors.titulo && inputErr)} />
+        <input readOnly={readOnly} maxLength={100} value={form.titulo} placeholder="Forecast 3 — Dic 2026" onChange={(e) => setField('titulo', e.target.value)} className={cn(input, errors.titulo && inputErr)} />
         {errors.titulo && <div className={errMsg}>{errors.titulo}</div>}
         {!readOnly && <div className={hint}>{form.titulo.length}/100 caracteres</div>}
       </div>

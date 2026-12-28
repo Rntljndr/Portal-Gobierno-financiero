@@ -1,3 +1,4 @@
+import { PRELIM_MES_KEY } from '@/data/preliminares'
 import type { PrelimEstado, PreliminarRow } from '@/data/preliminares'
 import { monthKeys, monthLabels, REALES_LAST_CLOSED } from '@/data/reales'
 
@@ -22,7 +23,7 @@ export interface PrelimRowTotals {
 
 /** Ajuste P2: Preliminar del mes como protagonista, comparado horizontalmente contra Plan y Forecast del mes. */
 export function calcPrelimRowTotals(row: PrelimRow): PrelimRowTotals {
-  const planMes = (row.meses.ago || 0) * 1000
+  const planMes = (row.meses[PRELIM_MES_KEY] || 0) * 1000
   const desvioPlanMonto = row.preliminarMes - planMes
   const desvioForecastMonto = row.preliminarMes - row.forecastMes
   return {

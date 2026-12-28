@@ -6,9 +6,9 @@ export { monthKeys, monthLabels }
 export type { PepSubPep, PepRubro }
 
 /** Meses ya cerrados (con real reportado); el resto del año queda en forecast. */
-export const REALES_LAST_CLOSED = 7
-export const REALES_MES_ABIERTO_LABEL = 'Agosto 2026'
-export const REALES_ULTIMO_REAL_LABEL = 'Julio 2026'
+export const REALES_LAST_CLOSED = 11
+export const REALES_MES_ABIERTO_LABEL = 'Diciembre 2026'
+export const REALES_ULTIMO_REAL_LABEL = 'Noviembre 2026'
 
 export type RealesTipoActualizacion = 'automatica' | 'manual'
 
@@ -50,7 +50,7 @@ export interface RealesN7Row extends RealesRow {
 
 function enrich(codigo: string, base: { nombre: string; pais: string; equipo: string; planFactor: number; meses: Record<string, number> }, metaCodigo: string): RealesRow {
   const meta = pepN4Meta[metaCodigo]
-  const subPeps = CON_SUBPEPS.has(codigo) ? buildSubPeps(codigo, base.nombre, (base.meses.ago || 0) * 1000) : undefined
+  const subPeps = CON_SUBPEPS.has(codigo) ? buildSubPeps(codigo, base.nombre, (base.meses[monthKeys[REALES_LAST_CLOSED]] || 0) * 1000) : undefined
   return { codigo, paisDestino: base.pais, ...base, ...meta, subPeps, tipoActualizacion: 'automatica' }
 }
 

@@ -25,7 +25,10 @@ export function CierreContableModal({ open, mesLabel, onClose, onConfirm }: Cier
       }
     >
       <p className="text-[13.5px] leading-relaxed text-cs-gris-oscuro">
-        ¿Confirmas el Cierre Contable de {mesLabel}? Todos los valores pasarán a Definitivo y serán publicados en el módulo de Reales. El siguiente mes comenzará a mostrar sus Preliminares.
+        ¿Confirmas el Cierre Contable de {mesLabel}? Todos los valores pasarán a Definitivo y serán publicados en el módulo de Reales.{' '}
+        {mesLabel.startsWith('Diciembre')
+          ? 'Con este cierre los 12 meses del ejercicio quedan cerrados; después podrás cerrar el año desde Reales.'
+          : 'El siguiente mes comenzará a mostrar sus Preliminares.'}
       </p>
     </Modal>
   )

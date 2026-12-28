@@ -23,7 +23,7 @@ export function GestionCards({ sub, lineas, moneda }: { sub: Sub; lineas: V3Line
 
 const pctVar = (a: number, b: number) => (b > 0 ? ((a - b) / b) * 100 : 0)
 const sumarVers = (xs: VersFcst[]): VersFcst => xs.reduce((t, v) => ({ plan: t.plan + v.plan, anterior: t.anterior + v.anterior, edicion: t.edicion + v.edicion }), { plan: 0, anterior: 0, edicion: 0 })
-const ABIERTOS = `${V3_MESES[V3_MESES_CERRADOS] ?? ''}–${V3_MESES[11]}`
+const ABIERTOS = V3_MESES_CERRADOS >= 11 ? V3_MESES[11] : `${V3_MESES[V3_MESES_CERRADOS]}–${V3_MESES[11]}`
 const fila = (label: string, base: string, valor: number, ref: number): FilaVariacion => ({ label, base, monto: valor - ref, pct: pctVar(valor, ref) })
 
 /** Resumen del Seguimiento del forecast (handoff, dic 2026): lo que se está proyectando (el forecast en edición en los
@@ -90,7 +90,7 @@ function TarjetasPreliminares({ lineas, moneda }: { lineas: V3Linea[]; moneda: M
     <>
       <TarjetaVariaciones titulo={`Preliminares de ${MES}`} detalle="Mes abierto" valor={p.preliminar} moneda={moneda} umbral={0} filas={filas(p.preliminar, p.planMes, p.forecastMes)} />
       <TarjetaVariaciones titulo="Acumulado con preliminares" detalle={`Real Ene a ${V3_MESES[V3_MES_EN_CURSO - 1]} + preliminar ${MES_CORTO}`} valor={a.acum} moneda={moneda} umbral={0} filas={filas(a.acum, a.planAcum, a.fcstAcum)} />
-      <TarjetaVariaciones titulo="Proyectado con preliminares" detalle={`Acum. + ${FCST_MES_EN_CURSO} (${V3_MESES[V3_MES_EN_CURSO + 1] ?? ''} a Dic)`} valor={a.proy} moneda={moneda} umbral={0} filas={filas(a.proy, a.planAnual, a.fcstAnual)} />
+      <TarjetaVariaciones titulo="Proyectado con preliminares" detalle={V3_MES_EN_CURSO >= 11 ? 'Igual al acumulado: diciembre es el último mes' : `Acum. + ${FCST_MES_EN_CURSO} (${V3_MESES[V3_MES_EN_CURSO + 1]} a Dic)`} valor={a.proy} moneda={moneda} umbral={0} filas={filas(a.proy, a.planAnual, a.fcstAnual)} />
     </>
   )
 }

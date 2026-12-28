@@ -16,6 +16,8 @@ export interface PreliminaresStore {
   /** Ajuste P3: mes abierto actual de Preliminares, avanza manualmente al ejecutar Cierre Contable. */
   mesAbierto: string
   mesAnterior: string
+  /** Diciembre ya tiene cierre contable: no queda ningún mes del ejercicio con reales preliminares. */
+  sinMesAbierto: boolean
   ejecutarCierreContable: () => void
 }
 

@@ -34,7 +34,7 @@ export function ForecastCard() {
       <div className="mb-3 rounded-lg border border-border p-[12px_14px]">
         <div className="mb-1.5 flex items-start justify-between gap-2">
           <div className="text-[13px] leading-snug font-semibold text-foreground">
-            Forecast Julio 2026 · Forecast Real · Último disponible
+            Forecast Noviembre 2026 · Forecast Real · Último disponible
           </div>
           <span className="shrink-0 rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-white">AUTO</span>
         </div>
@@ -47,7 +47,7 @@ export function ForecastCard() {
         <Icon name="circle_check" size={16} color="#16A34A" />
         <div>
           <div className="mb-0.5 text-[13px] font-bold text-[#15803D]">Forecast base identificado</div>
-          <div className="text-xs text-[#166534]">Forecast 2026 — Julio — Real: se usará como base de la propuesta del plan 2027.</div>
+          <div className="text-xs text-[#166534]">Forecast 2026 — Noviembre — Real: se usará como base de la propuesta del plan 2027.</div>
         </div>
       </div>
     </SettingsCard>

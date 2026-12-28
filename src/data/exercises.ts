@@ -10,12 +10,12 @@ export interface ExerciseSummary {
 
 export const currentExercise: ExerciseSummary = {
   year: 2026,
-  description: 'Preliminares a Marzo · 3.540 PEPs activos',
+  description: 'Preliminares a Diciembre · 3.540 PEPs activos',
 }
 
 export const nextExercise: ExerciseSummary = {
   year: 2027,
-  description: 'Preliminares a Marzo · 3.540 PEPs · $142.3M',
+  description: 'En planificación · 3.540 PEPs · $142.3M',
 }
 
 export const closedExercises: ClosedExercise[] = [

@@ -8,7 +8,7 @@ import { Dif } from './kpi'
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 const sumar = (xs: VersFcst[]): VersFcst => xs.reduce((t, m) => ({ plan: t.plan + m.plan, anterior: t.anterior + m.anterior, edicion: t.edicion + m.edicion }), { plan: 0, anterior: 0, edicion: 0 })
-const ABIERTOS = `${V3_MESES[V3_MESES_CERRADOS] ?? ''}–${V3_MESES[11]}`
+const ABIERTOS = V3_MESES_CERRADOS >= 11 ? V3_MESES[11] : `${V3_MESES[V3_MESES_CERRADOS]}–${V3_MESES[11]}`
 /** La línea vertical va antes del forecast anterior: separa el bloque contra el plan del bloque contra el anterior. */
 const SEPARA = 4
 const COLUMNAS = [FCST_EDICION, 'Plan', 'Var. vs plan', 'Var. %', FCST_ANTERIOR, `Var. vs ${FCST_ANTERIOR.toLowerCase()}`, 'Var. %']

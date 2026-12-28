@@ -7,7 +7,7 @@ import { servicios, convertMoneda } from '@/data/services'
 /** País usado para consolidar los montos de servicios (multi-moneda) en la Hero. */
 const PAIS_CONSOLIDACION = 'Chile' as const
 
-/** Meses ya cerrados con Real (ene..jul); el mes siguiente está en Preliminar y el resto en Forecast. */
+/** Meses ya cerrados con Real (enero al último cierre); el mes siguiente está en Preliminar y el resto en Forecast. */
 export const CUTOFF_MES = REALES_LAST_CLOSED
 export const MES_ABIERTO_LABEL = PRELIM_MES_OPEN_LABEL
 export const ULTIMO_REAL_LABEL = REALES_ULTIMO_REAL_LABEL

@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { preliminaresRows, PRELIM_MESES, type PreliminarN4Row } from '@/data/preliminares'
+import { preliminaresRows, PRELIM_MES_ANTERIOR_LABEL, PRELIM_MESES, type PreliminarN4Row } from '@/data/preliminares'
 import { EMPTY_PRELIM_FILTERS } from './preliminares-filters-types'
 import { PreliminaresContext, type PreliminaresStore } from './preliminares-context'
 import { useMesCierre } from '@/shared/context/use-mes-cierre'
@@ -35,8 +35,9 @@ export function PreliminaresProvider({ children }: { children: ReactNode }) {
   const [tab, setTab] = useState<'n4' | 'n7'>('n4')
   const [filters, setFilters] = useState(EMPTY_PRELIM_FILTERS)
   const [filtersOpen, setFiltersOpen] = useState(false)
-  const [mesIndex, setMesIndex] = useState(0)
   const mesCierre = useMesCierre()
+  const mesIndex = mesCierre.mesIndex
+  const sinMesAbierto = mesIndex >= PRELIM_MESES.length
 
   const markDefinitivo = (n7Codigos: string[]) => setRows((prev) => setEstadoDefinitivo(prev, new Set(n7Codigos)))
 
@@ -49,9 +50,9 @@ export function PreliminaresProvider({ children }: { children: ReactNode }) {
 
   /** Ajuste P3: cierre 100% manual — sin fecha automática. Cierra el mes actual y abre el siguiente ya en Preliminar. */
   const ejecutarCierreContable = () => {
+    if (sinMesAbierto) return
     setRows((prev) => resetTodoPreliminar(setTodoDefinitivo(prev)))
-    setMesIndex((i) => Math.min(i + 1, PRELIM_MESES.length - 1))
-    mesCierre.cerrarMes()
+    mesCierre.cerrarMes(PRELIM_MESES[mesIndex])
   }
 
   const store: PreliminaresStore = {
@@ -65,8 +66,9 @@ export function PreliminaresProvider({ children }: { children: ReactNode }) {
     clearFilters: () => setFilters(EMPTY_PRELIM_FILTERS),
     filtersOpen,
     setFiltersOpen,
-    mesAbierto: PRELIM_MESES[mesIndex],
-    mesAnterior: PRELIM_MESES[mesIndex - 1] ?? 'Julio 2026',
+    mesAbierto: PRELIM_MESES[Math.min(mesIndex, PRELIM_MESES.length - 1)],
+    sinMesAbierto,
+    mesAnterior: PRELIM_MESES[mesIndex - 1] ?? PRELIM_MES_ANTERIOR_LABEL,
     ejecutarCierreContable,
   }
 
