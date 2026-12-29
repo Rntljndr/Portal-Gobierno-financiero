@@ -22,7 +22,7 @@ export function AppShell() {
               <Sidebar forceCollapsed={agentOpen} />
               <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
                 <Topbar assistant={assistant} />
-                <div className="flex-1 overflow-y-auto bg-background">
+                <div className="flex-1 overflow-y-auto overscroll-y-contain bg-background">
                   <Outlet />
                 </div>
               </div>

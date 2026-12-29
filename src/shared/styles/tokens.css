@@ -143,6 +143,12 @@
   --color-sidebar-border: var(--sidebar-border);
 }
 
+/* Sin rebote elástico de la ventana: en Mac arrastraba las barras fijas (p. ej. acciones de la propuesta) y dejaba un hueco blanco. */
+html,
+body {
+  overscroll-behavior: none;
+}
+
 body {
   background-color: var(--color-background);
   color: var(--color-foreground);
