@@ -18,7 +18,8 @@ export function AppShell() {
       <ForecastProvider>
         <MesCierreProvider>
           <RealesComparisonsProvider>
-            <div className="flex h-screen">
+            {/* Fijo a la ventana: la página no puede desplazarse y dejar un hueco bajo las barras fijas. Al imprimir vuelve al flujo normal. */}
+            <div className="fixed inset-0 flex print:static print:h-auto">
               <Sidebar forceCollapsed={agentOpen} />
               <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
                 <Topbar assistant={assistant} />
