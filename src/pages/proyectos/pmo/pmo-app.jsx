@@ -6597,7 +6597,18 @@ function Ll({ proposal: e, index: t, update: n, showErrors: r, onGeneral: i, bar
   return (0, B.jsxs)(bb ? `div` : H, {
     className: bb ? `` : `p-5 md:p-7`,
     children: [
-      !bb && (0, B.jsx)(`h2`, { className: `text-lg font-bold text-primary`, children: Ml(a.title) }),
+      // Mismo ícono y numeración que la sección en Revisar propuesta.
+      !bb &&
+        (0, B.jsxs)(`div`, {
+          className: `flex items-center gap-3`,
+          children: [
+            (0, B.jsx)(`span`, {
+              className: `flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground`,
+              children: (0, B.jsx)(Km[t], { size: 20, 'aria-hidden': `true` }),
+            }),
+            (0, B.jsx)(`h2`, { className: `text-lg font-bold text-primary`, children: [t + 1, `. `, Ml(a.title)] }),
+          ],
+        }),
       (0, B.jsx)(`p`, {
         className: `mt-2 mb-5 text-sm leading-relaxed text-muted-foreground`,
         children: t === 2 ? W(`investmentSectionDescription`) : Ml(a.hint),
@@ -7056,147 +7067,19 @@ function Pm({ proposal: e }) {
   })
 }
 var Vl = { draft: `Borrador`, review: `Requiere revisión`, sent: `Enviado`, approved: `Aprobado`, active: `Cartera Activa`, deleted: `Eliminado`, rejected: `Rechazado` }
-function Im({ values: e }) {
-  return (0, B.jsx)(`dl`, {
-    className: `pdf-fields`,
-    children: e.map(([e, t]) =>
-      (0, B.jsxs)(
-        `div`,
-        {
-          className: (t?.length ?? 0) > 110 || /descripci|resumen|solución|mitigación|justificación/i.test(e) ? `pdf-field-wide` : ``,
-          children: [(0, B.jsx)(`dt`, { children: e }), (0, B.jsx)(`dd`, { children: t?.trim() || `Sin completar` })],
-        },
-        e,
-      ),
-    ),
-  })
-}
-function Lm({ proposal: e, section: t, row: n, index: r }) {
-  let i = Object.entries(n)
-    .filter(([e, t]) => /^m\d{4}-\d{2}$/.test(e) && t.trim())
-    .sort(([e], [t]) => e.localeCompare(t))
-  return (0, B.jsxs)(`article`, {
-    className: `pdf-record` + ([`risks`, `metrics`, `domains`].includes(t.key) ? ` pdf-record-compact` : ``),
-    children: [
-      t.repeat && (0, B.jsxs)(`h3`, { children: [r + 1, `. `, n.name || n.concept || n.kpi || n.domain || Ml(t.title)] }),
-      (0, B.jsx)(Im, {
-        values: t.fields
-          .filter((e) => e.key !== `probability` || n.classification === `Protección de ingresos`)
-          .map((t) => [
-            Ml(t.label),
-            t.type === `metric`
-              ? n[t.key]
-                  ?.split(`|`)
-                  .map((t) => e.rows.metrics.find((e) => e.id === t)?.name || t)
-                  .join(` · `)
-              : n[t.key]?.split(`|`).join(` · `),
-          ]),
-      }),
-      !!i.length &&
-        (0, B.jsxs)(B.Fragment, {
-          children: [
-            (0, B.jsx)(`h4`, { children: `Distribución mensual · USD` }),
-            (0, B.jsxs)(`table`, {
-              children: [
-                (0, B.jsx)(PThead, {
-                  children: (0, B.jsx)(PTr, { children: [0, 1, 2].map((e) => (0, B.jsx)(PTh, { children: `Mes / Monto USD` }, e)) }),
-                }),
-                (0, B.jsx)(`tbody`, {
-                  children: Array.from({ length: Math.ceil(i.length / 3) }, (e, t) =>
-                    (0, B.jsx)(
-                      PTr,
-                      {
-                        children: [0, 1, 2].map((e) => {
-                          let n = i[t * 3 + e]
-                          return (0, B.jsx)(
-                            PTd,
-                            {
-                              children:
-                                n &&
-                                (0, B.jsxs)(B.Fragment, {
-                                  children: [
-                                    (0, B.jsx)(`span`, { children: n[0].slice(1) }),
-                                    (0, B.jsx)(`strong`, { children: q(Number(n[1])) }),
-                                  ],
-                                }),
-                            },
-                            e,
-                          )
-                        }),
-                      },
-                      t,
-                    ),
-                  ),
-                }),
-              ],
-            }),
-          ],
-        }),
-      t.key === `deliverables` &&
-        t.linksOnly &&
-        (0, B.jsxs)(B.Fragment, {
-          children: [
-            (0, B.jsx)(`h4`, { children: `Partidas vinculadas` }),
-            (e.allocations?.[n.id] ?? []).map((t, n) => {
-              let r = e.rows[t.kind]?.find((e) => e.id === t.lineId)
-              return (0, B.jsx)(
-                Im,
-                {
-                  values: [
-                    [
-                      `Partida ${n + 1}`,
-                      `${t.kind === `investment` ? `Inversión` : t.kind === `post` ? `Gasto post` : `Beneficios`} · ${r?.concept || r?.kpi || t.lineId} · ${r?.country || ``}`,
-                    ],
-                    [`Monto asignado USD`, t.amount],
-                  ],
-                },
-                t.id || n,
-              )
-            }),
-            !e.allocations?.[n.id]?.length && (0, B.jsx)(`p`, { children: `Sin partidas vinculadas.` }),
-          ],
-        }),
-      t.key === `deliverables` &&
-        !t.linksOnly &&
-        (0, B.jsxs)(B.Fragment, {
-          children: [
-            (0, B.jsx)(`h4`, { children: `Tareas` }),
-            n.tasks && (0, B.jsx)(`p`, { children: n.tasks }),
-            (e.tasks?.[n.id] ?? []).map((e, t) =>
-              (0, B.jsxs)(
-                `div`,
-                {
-                  className: `pdf-task`,
-                  children: [
-                    (0, B.jsxs)(`h4`, { children: [`Tarea `, t + 1, `: `, e.name || `Sin nombre`] }),
-                    (0, B.jsx)(Im, {
-                      values: [
-                        [`Descripción`, e.description],
-                        [`Responsable`, e.owner],
-                        [`Inicio`, e.start],
-                        [`Fin`, e.end],
-                      ],
-                    }),
-                  ],
-                },
-                e.id || t,
-              ),
-            ),
-            !e.tasks?.[n.id]?.length && !n.tasks && (0, B.jsx)(`p`, { children: `Sin tareas registradas.` }),
-          ],
-        }),
-    ],
-  })
-}
 function Rm({ proposal: e }) {
   let [t, n] = (0, k.useState)(!1),
     // Reunión Planning: mientras no esté aprobada, el PDF se marca como borrador para que no se confunda con uno oficial.
     dr = ![`approved`, `active`].includes(Vs(e)),
     when = new Intl.DateTimeFormat(`es-CL`, { dateStyle: `short`, timeStyle: `short`, timeZone: `America/Santiago` }).format(new Date())
   function r() {
+    // A4 horizontal: el ancho alcanza para el mismo diseño de dos columnas de la pestaña Revisar.
+    let pg = document.createElement(`style`)
+    pg.textContent = `@page { size: A4 landscape; }`
+    document.head.appendChild(pg)
     ;((0, ReactDOM.flushSync)(() => n(!0)), (document.body.dataset.proposalPrint = `full`))
     let e = () => {
-      ;(delete document.body.dataset.proposalPrint, n(!1))
+      ;(delete document.body.dataset.proposalPrint, pg.remove(), n(!1))
     }
     window.addEventListener(`afterprint`, e, { once: !0 })
     try {
@@ -7211,7 +7094,7 @@ function Rm({ proposal: e }) {
       t &&
         (0, ReactDOM.createPortal)(
           (0, B.jsxs)(`div`, {
-            className: z(`proposal-full-pdf`, dr && `is-draft`),
+            className: z(`proposal-full-pdf proposal-review-pdf`, dr && `is-draft`),
             children: [
               dr && (0, B.jsx)(`div`, { className: `pdf-watermark`, 'aria-hidden': `true`, children: `BORRADOR` }),
               dr &&
@@ -7242,48 +7125,8 @@ function Rm({ proposal: e }) {
                   }),
                 ],
               }),
-              Ds.map((t) =>
-                (0, B.jsxs)(
-                  `section`,
-                  {
-                    children: [
-                      (0, B.jsxs)(`h2`, {
-                        children: [(0, B.jsx)(`span`, { children: String(Ds.indexOf(t) + 1).padStart(2, `0`) }), Ml(t.title)],
-                      }),
-                      t.key === `benefits` &&
-                        (0, B.jsx)(Im, {
-                          values: [
-                            [
-                              `Evaluación del beneficio`,
-                              e.general.benefitMode === `financial`
-                                ? `Beneficios monetarios cuantificables`
-                                : e.general.benefitMode === `nonFinancial`
-                                  ? `Beneficios no monetarios`
-                                  : void 0,
-                            ],
-                            [`Justificación`, e.general.benefitReason],
-                          ],
-                        }),
-                      (t.repeat ? e.rows[t.key] : [e.general]).map((n, r) =>
-                        (0, B.jsx)(Lm, { proposal: e, section: t, row: n, index: r }, n.id || r),
-                      ),
-                      t.repeat && !e.rows[t.key].length && (0, B.jsx)(`p`, { children: `Sin registros.` }),
-                      t.key === `general` &&
-                        (0, B.jsxs)(B.Fragment, {
-                          children: [
-                            (0, B.jsx)(`h4`, { children: `Archivos adjuntos` }),
-                            (0, B.jsx)(`p`, {
-                              children:
-                                e.general.attachments?.split(`|`).join(`
-`) || `Sin archivos adjuntos.`,
-                            }),
-                          ],
-                        }),
-                    ],
-                  },
-                  t.key,
-                ),
-              ),
+              // Mismo diseño que la pestaña Revisar propuesta.
+              (0, B.jsx)(Rl, { proposal: e, onSection: () => {}, print: !0 }),
             ],
           }),
           document.body,
@@ -8572,7 +8415,8 @@ function Rl_Body({ e, r }) {
   )
 }
 // Revisar propuesta es solo informativa: resume lo completado y lo pendiente; las acciones llevan a la pestaña del formulario.
-function Rl({ proposal: e, onSection: t, onSend: n }) {
+// print: misma vista para el PDF descargado, sin botones ni enlaces.
+function Rl({ proposal: e, onSection: t, print: pr = !1 }) {
   let r = js(e),
     i = e.status !== `draft`,
     c = Rl_coherence(e)
@@ -8610,19 +8454,6 @@ function Rl({ proposal: e, onSection: t, onSend: n }) {
                         ? `Corrige los pendientes marcados para habilitar el envío.`
                         : `Todas las secciones están completas. Revisa el detalle y envíala a PMO.`,
                   }),
-                ],
-              }),
-              (0, B.jsxs)(`div`, {
-                className: `flex shrink-0 flex-wrap items-center gap-2`,
-                children: [
-                  (0, B.jsx)(Rm, { proposal: e }),
-                  !i &&
-                    (0, B.jsx)(V, {
-                      className: `shrink-0`,
-                      disabled: r.length > 0,
-                      onClick: n,
-                      children: W(Ms_v2(e) ? `resendProposal` : `sendProposal`),
-                    }),
                 ],
               }),
             ],
@@ -8663,6 +8494,7 @@ function Rl({ proposal: e, onSection: t, onSend: n }) {
             ),
           }),
           !!r.length &&
+            !pr &&
             (0, B.jsx)(`ul`, {
               className: `max-h-60 space-y-1.5 overflow-auto border-t border-border bg-white px-5 py-3`,
               children: r.map((e, n) =>
@@ -8689,8 +8521,8 @@ function Rl({ proposal: e, onSection: t, onSend: n }) {
         return (0, B.jsxs)(
           H,
           {
-            id: `review-section-${r}`,
-            tabIndex: -1,
+            id: pr ? void 0 : `review-section-${r}`,
+            tabIndex: pr ? void 0 : -1,
             className: `scroll-mt-5 overflow-hidden outline-none`,
             children: [
               (0, B.jsxs)(`div`, {
@@ -8700,7 +8532,7 @@ function Rl({ proposal: e, onSection: t, onSend: n }) {
                     className: `flex items-center gap-3`,
                     children: [
                       (0, B.jsx)(`span`, {
-                        className: `rounded-xl bg-primary p-2.5 text-primary-foreground`,
+                        className: `flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground`,
                         children: (0, B.jsx)(a, { size: 20, 'aria-hidden': `true` }),
                       }),
                       // Título y estado en una sola línea, con el mismo ícono del menú lateral.
@@ -8718,7 +8550,7 @@ function Rl({ proposal: e, onSection: t, onSend: n }) {
                       }),
                     ],
                   }),
-                  (0, B.jsx)(V, { variant: `ghost`, onClick: () => t(r), children: W(i ? `openProposal` : `editSection`) }),
+                  !pr && (0, B.jsx)(V, { variant: `ghost`, onClick: () => t(r), children: W(i ? `openProposal` : `editSection`) }),
                 ],
               }),
               // Indicadores visuales arriba y tabla consolidada abajo.
@@ -8752,6 +8584,7 @@ function Bl() {
     [p, m] = (0, k.useState)(!1),
     [h, g] = (0, k.useState)(``),
     { id: _ } = Sr(),
+    nav = vr(),
     v = _ && o.id !== _ ? (l.find((e) => e.id === _) ?? o) : o,
     y = (0, k.useRef)({ ...Os(), id: v.id })
   y.current.id !== v.id && (y.current = { ...Os(), id: v.id })
@@ -8782,6 +8615,28 @@ function Bl() {
       },
       { title: W(Ms_v2(v) ? `resendProposal` : `sendProposal`), confirmLabel: W(Ms_v2(v) ? `resendProposal` : `sendProposal`) },
     )
+  }
+  // Barra de acciones fija abajo, alineada con el área de contenido (menú lateral abierto o contraído).
+  let pie = (0, k.useRef)(null)
+  ;(0, k.useLayoutEffect)(() => {
+    let el = pie.current,
+      sc = el?.parentElement?.closest(`.overflow-y-auto`)
+    if (!el || !sc) return
+    let fit = () => {
+      let r = sc.getBoundingClientRect()
+      ;((el.style.left = `${r.left}px`), (el.style.right = `${Math.max(0, window.innerWidth - r.right)}px`))
+    }
+    fit()
+    let ro = new ResizeObserver(fit)
+    ro.observe(sc)
+    window.addEventListener(`resize`, fit)
+    return () => {
+      ;(ro.disconnect(), window.removeEventListener(`resize`, fit))
+    }
+  }, [d])
+  let volver = {
+    label: W(e.get(`from`) === `execution` ? `executionOpen` : `backPlanning`),
+    to: e.get(`from`) === `execution` ? `/proyectos/cartera-activa/` + v.id : `/proyectos/planificacion`,
   }
   return _ && !l.some((e) => e.id === _)
     ? (0, B.jsx)(Yr, { to: `/proyectos/planificacion`, replace: !0 })
@@ -8830,10 +8685,7 @@ function Bl() {
             ? { label: W(`execution`), to: `/proyectos/cartera-activa` }
             : { label: W(`planning`), to: `/proyectos/planificacion` },
         ],
-        back: {
-          label: W(e.get(`from`) === `execution` ? `executionOpen` : `backPlanning`),
-          to: e.get(`from`) === `execution` ? `/proyectos/cartera-activa/` + v.id : `/proyectos/planificacion`,
-        },
+        // «Volver» va en la barra fija de acciones (a la izquierda), no al fondo de la página.
         children: [
           (0, B.jsx)(Um, { dirty: S, onSave: () => c(v), onDiscard: () => s(b ?? Os()) }),
           (0, B.jsxs)(`div`, {
@@ -8970,18 +8822,16 @@ function Bl() {
                           : d === STEP_BRIEF
                             ? (0, B.jsx)(kl, { proposal: v })
                             : (0, B.jsx)(Rl, { proposal: T, onSection: k_, onSend: ee }),
-                      (d < STEP_REVIEW || !w) &&
-                        (0, B.jsxs)(`div`, {
+                      (0, B.jsxs)(`div`, {
+                          ref: pie,
                           'data-proposal-actions': !0,
-                          className: `fixed inset-x-0 bottom-0 z-30 flex flex-wrap items-center justify-between gap-2 border-t border-border bg-white px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))] shadow-lg lg:left-60 lg:px-8 print:hidden`,
+                          className: `fixed inset-x-0 bottom-0 z-30 flex flex-wrap items-center justify-between gap-2 border-t border-border bg-white px-4 py-3 pb-[max(12px,env(safe-area-inset-bottom))] shadow-lg lg:px-8 print:hidden`,
                           children: [
-                            d < STEP_REVIEW &&
-                              (0, B.jsx)(V, {
-                                variant: `outline`,
-                                disabled: d === 0,
-                                onClick: () => k_(d - 1),
-                                children: W(`previousSection`),
-                              }),
+                            (0, B.jsxs)(V, {
+                              variant: `outline`,
+                              onClick: () => nav(volver.to),
+                              children: [(0, B.jsx)(Icon, { name: `chevron_left`, size: 12, color: `currentColor` }), volver.label],
+                            }),
                             (0, B.jsxs)(`div`, {
                               className: `ml-auto flex flex-wrap items-center justify-end gap-2`,
                               children: [

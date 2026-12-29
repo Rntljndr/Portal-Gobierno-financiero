@@ -67,120 +67,13 @@
     color:var(--muted-foreground);
     font-size:8pt;
   }
-  .proposal-full-pdf h2 {
-    color:var(--primary);
-    background:var(--muted);
-    border-left:3pt solid var(--primary);
-    border-radius:4pt;
-    align-items:center;
-    gap:9pt;
-    margin:17pt 0 10pt;
-    padding:8pt 10pt;
-    font-size:13pt;
-    font-weight:700;
-    display:flex;
+  /* El cuerpo es la vista Revisar propuesta: tarjetas completas por página cuando caben. */
+  body[data-proposal-print=full] .proposal-review-pdf {
+    font-size:14px;
+    line-height:1.5;
   }
-  .proposal-full-pdf h2 span {
-    opacity:.65;
-    font-size:9pt;
-  }
-  .proposal-full-pdf h3 {
-    color:var(--color-cs-azul-oscuro);
-    margin:10pt 0 8pt;
-    font-size:11pt;
-    font-weight:700;
-  }
-  .proposal-full-pdf h4 {
-    color:var(--primary);
-    margin:10pt 0 6pt;
-    font-size:9pt;
-    font-weight:700;
-  }
-  .proposal-full-pdf h1,.proposal-full-pdf h2,.proposal-full-pdf h3,.proposal-full-pdf h4 {
-    break-after:avoid;
-  }
-  .proposal-full-pdf p,.proposal-full-pdf dd {
-    white-space:pre-wrap;
-    overflow-wrap:anywhere;
-    orphans:3;
-    widows:3;
-    margin:3pt 0 0;
-  }
-  .proposal-full-pdf p {
-    break-inside:avoid;
-  }
-  .proposal-full-pdf .pdf-fields {
-    flex-wrap:wrap;
-    gap:0 12pt;
-    margin:0;
-    display:flex;
-  }
-  .proposal-full-pdf .pdf-fields>div {
-    box-sizing:border-box;
-    border-bottom:.5pt solid var(--border);
-    break-inside:avoid;
-    page-break-inside:avoid;
-    flex:0 0 calc(50% - 6pt);
-    min-width:0;
-    padding:6pt 0 8pt;
-  }
-  .proposal-full-pdf .pdf-fields>.pdf-field-wide {
-    flex-basis:100%;
-  }
-  .proposal-full-pdf dt {
-    color:var(--muted-foreground);
-    break-after:avoid;
-    font-size:8pt;
-    font-weight:500;
-  }
-  .proposal-full-pdf dd {
-    font-weight:500;
-  }
-  .proposal-full-pdf .pdf-field-wide dd {
-    font-weight:400;
-  }
-  .proposal-full-pdf .pdf-record {
-    padding-bottom:9pt;
-  }
-  .proposal-full-pdf .pdf-record-compact {
-    break-inside:avoid;
-  }
-  .proposal-full-pdf .pdf-task {
-    break-inside:avoid;
-    border-left:2pt solid var(--border);
-    margin:9pt 0;
-    padding-left:9pt;
-  }
-  .proposal-full-pdf table {
-    table-layout:fixed;
-    border-collapse:collapse;
-    width:100%;
-    margin-bottom:10pt;
-    font-size:8pt;
-  }
-  .proposal-full-pdf th {
-    color:var(--primary);
-    background:var(--muted);
-    font-weight:600;
-  }
-  .proposal-full-pdf th,.proposal-full-pdf td {
-    border:.5pt solid var(--border);
-    text-align:left;
-    padding:6pt;
-  }
-  .proposal-full-pdf td strong {
-    color:var(--color-cs-azul-oscuro);
-    margin-top:2pt;
-    display:block;
-  }
-  .proposal-full-pdf td span {
-    color:var(--muted-foreground);
-  }
-  .proposal-full-pdf thead {
-    display:table-header-group;
-  }
-  .proposal-full-pdf tr {
-    break-inside:avoid;
+  .proposal-review-pdf .space-y-5>* {
+    break-inside:avoid-page;
   }
 }
 @media print {
